@@ -1,0 +1,117 @@
+/**
+ * Strict types for src/data/portfolio.json.
+ * The file holds percentages and index levels only: never an amount, a price, a cost or a quantity.
+ */
+
+export type Lang = "en" | "fr";
+
+/** The same text in both languages. Both must be filled in (checked by `npm run check-data`). */
+export interface Bilingual {
+  en: string;
+  fr: string;
+}
+
+/** Instrument type, as shown in the positions table. */
+export type AssetType = "etf" | "stock" | "moneyMarket" | "cash";
+/** Type buckets of the allocation chart: money market and cash are shown together. */
+export type TypeBucket = "etf" | "stock" | "cash";
+/** Economic exposure (not the fund's legal domicile). */
+export type Region = "global" | "northAmerica" | "europe" | "asia";
+export type Sector =
+  | "diversified"
+  | "technology"
+  | "healthcare"
+  | "consumerStaples"
+  | "communication"
+  | "industrials"
+  | "gold"
+  | "governmentBonds"
+  | "cash";
+
+export const ASSET_TYPES: readonly AssetType[] = ["etf", "stock", "moneyMarket", "cash"];
+export const TYPE_BUCKETS: readonly TypeBucket[] = ["etf", "stock", "cash"];
+export const REGIONS: readonly Region[] = ["global", "northAmerica", "europe", "asia"];
+export const SECTORS: readonly Sector[] = [
+  "diversified",
+  "technology",
+  "healthcare",
+  "consumerStaples",
+  "communication",
+  "industrials",
+  "gold",
+  "governmentBonds",
+  "cash"
+];
+
+/** One trading day. Both values are index levels, base 100 on the inception date. */
+export interface SeriesPoint {
+  /** ISO date, YYYY-MM-DD */
+  date: string;
+  portfolio: number;
+  benchmark: number;
+}
+
+export interface Slice<K extends string> {
+  key: K;
+  /** Percent of the portfolio, 0–100 */
+  weight: number;
+}
+
+/** What a statement is, so that facts, calculations and opinions are never mixed up. */
+export type StatementKind = "fact" | "calculation" | "opinion" | "rule";
+/** Which part of the thesis a statement belongs to. */
+export type ThesisPart = "why" | "risk" | "sell";
+
+export interface ThesisPoint {
+  part: ThesisPart;
+  kind: StatementKind;
+  /** Where a fact comes from (required for facts). */
+  source?: string;
+  text: Bilingual;
+}
+
+export interface Thesis {
+  /** The site only shows a thesis once Radu has approved it. */
+  approved: boolean;
+  points: ThesisPoint[];
+}
+
+export interface Position {
+  ticker: string;
+  name: Bilingual;
+  type: AssetType;
+  region: Region;
+  sector: Sector;
+  /** Percent of the portfolio, 0–100 */
+  weight: number;
+  /** Price change since purchase, in percent, in the line's trading currency. Null for cash. */
+  performance: number | null;
+  /** Null for cash. */
+  thesis: Thesis | null;
+}
+
+export interface Benchmark {
+  ticker: string;
+  name: string;
+  exchange: string;
+}
+
+export interface Portfolio {
+  /** True while the figures are sample data, not the real account. Shown as "SAMPLE" on the site. */
+  sample: boolean;
+  /** ISO date of the last valuation (the last point of the series). */
+  updated: string;
+  /** ISO date of the first point (base 100). */
+  inception: string;
+  /** Return method of the portfolio line. */
+  method: "TWR";
+  source: string;
+  benchmark: Benchmark;
+  series: SeriesPoint[];
+  allocation: {
+    type: Slice<TypeBucket>[];
+    region: Slice<Region>[];
+    sector: Slice<Sector>[];
+  };
+  positions: Position[];
+}

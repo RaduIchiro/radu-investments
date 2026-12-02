@@ -1,0 +1,263 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 12px 0;
+  border-top: 2px solid var(--gold);
+  border-bottom: 1px solid var(--line);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend strong {
+  font-weight: 500;
+}
+
+.swatch {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  margin-right: 2px;
+  vertical-align: middle;
+}
+
+.swP {
+  border-top: 2px solid var(--gold);
+}
+
+.swB {
+  border-top: 2px dashed var(--index);
+}
+
+.periods {
+  display: flex;
+  border: 1px solid var(--line);
+}
+
+.period {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 14px "Josefin Sans", sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.3s, background-color 0.3s;
+}
+
+.period + .period {
+  border-left: 1px solid var(--line);
+}
+
+.period:hover {
+  color: var(--gold);
+}
+
+.active,
+.active:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.figure {
+  margin: 0;
+}
+
+.box {
+  position: relative;
+  margin-top: 8px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.base {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.axis {
+  stroke: var(--line);
+}
+
+.tick {
+  fill: var(--muted);
+  font: 400 11.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pLine,
+.bLine {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.pLine {
+  stroke: var(--gold);
+  stroke-width: 2.25;
+}
+
+.bLine {
+  stroke: var(--index);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+/* wipe reveal: the outer layer slides in from the left while the inner one slides back by the
+   same amount, so the lines stay still and appear from left to right (transform only) */
+.wipe,
+.wipeInner {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.wipe {
+  overflow: hidden;
+}
+
+.wait {
+  transform: translateX(-100%);
+}
+
+.wait .wipeInner {
+  transform: translateX(100%);
+}
+
+.play {
+  animation: wipeOuter 1.6s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+.play .wipeInner {
+  animation: wipeInner 1.6s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+@keyframes wipeOuter {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes wipeInner {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.ends span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+}
+
+.ends {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s 1.5s;
+}
+
+.endsIn {
+  opacity: 1;
+}
+
+.dotP {
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+
+.dotB {
+  width: 7px;
+  height: 7px;
+  background: var(--index);
+}
+
+.cursor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.crosshair {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 190px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.tip b {
+  float: right;
+  font-weight: 500;
+}
+
+.tipDate {
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+
+.figure figcaption {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.figure figcaption p {
+  margin: 0 0 4px;
+}
+
+.history {
+  color: var(--ink);
+}

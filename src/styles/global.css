@@ -1,0 +1,207 @@
+/* "Analyst's desk, 1920": the portfolio palette (black, gold, cream, a touch of bordeaux)
+   laid out like a bank report. Limelight + Josefin Sans, IBM Plex Mono for every figure. */
+:root {
+  --bg: #121110;
+  --bg2: #1a1816;
+  --ink: #efe6d2;
+  --gold: #c9a24a;
+  --gold2: #e4c77a;
+  --muted: #a89e8a;
+  --red: #6e1423;
+  --line: rgba(201, 162, 74, 0.35);
+  --rule: rgba(201, 162, 74, 0.55);
+  /* chart and figure colours */
+  --index: rgba(239, 230, 210, 0.55);
+  --up: #8fb996;
+  --down: #d0857b;
+  --grid: rgba(239, 230, 210, 0.08);
+  --header-h: 64px;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #efe6d2;
+  --bg2: #e6dac1;
+  --ink: #1a1816;
+  --gold: #8c6a1e;
+  --gold2: #a9822c;
+  --muted: #6b6253;
+  --line: rgba(140, 106, 30, 0.4);
+  --rule: rgba(140, 106, 30, 0.6);
+  --index: rgba(26, 24, 22, 0.5);
+  --up: #2f6b40;
+  --down: #9c3b31;
+  --grid: rgba(26, 24, 22, 0.08);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  overflow-x: clip;
+  scroll-padding-top: var(--header-h);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 18px/1.6 "Josefin Sans", system-ui, sans-serif;
+  overflow-x: clip;
+  transition: background-color 0.4s, color 0.4s;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Limelight", Georgia, serif;
+  font-weight: 400;
+  margin: 0;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* very faint Art déco fan pattern behind everything (static fixed layer) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--gold);
+  opacity: 0.04;
+  -webkit-mask: url("/deco-pattern.svg") 0 0 / 80px 80px repeat;
+  mask: url("/deco-pattern.svg") 0 0 / 80px 80px repeat;
+}
+
+:root[data-theme="light"] body::before {
+  opacity: 0.03;
+}
+
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+.wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 max(5vw, 18px);
+}
+
+.band {
+  position: relative;
+  padding: clamp(56px, 7vw, 96px) 0;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 14px;
+  letter-spacing: 0.28em;
+  font-weight: 400;
+}
+
+/* every figure: monospaced, aligned digits */
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0;
+}
+
+.up {
+  color: var(--up);
+}
+
+.down {
+  color: var(--down);
+}
+
+.note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* thin double gold rule, as at the head of a printed report */
+.rule {
+  height: 4px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--line);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  text-decoration: none;
+  font: 400 14px "Josefin Sans", sans-serif;
+  letter-spacing: 0.14em;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+.btn:hover {
+  background: var(--gold2);
+  border-color: var(--gold2);
+  color: var(--bg);
+}
+
+/* scroll reveal (see components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s, transform 0.8s;
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

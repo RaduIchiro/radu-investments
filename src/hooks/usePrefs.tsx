@@ -1,0 +1,44 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { COPY, SETTINGS, type Copy, type Lang, type Theme } from "../content";
+import { storage } from "../lib/storage";
+
+interface Prefs {
+  lang: Lang;
+  theme: Theme;
+  t: Copy;
+  toggleLang: () => void;
+  toggleTheme: () => void;
+}
+
+const PrefsContext = createContext<Prefs | null>(null);
+
+const readLang = (): Lang => (storage.get("lang") === "fr" ? "fr" : storage.get("lang") === "en" ? "en" : SETTINGS.defaultLang);
+const readTheme = (): Theme => (storage.get("theme") === "light" ? "light" : storage.get("theme") === "dark" ? "dark" : SETTINGS.defaultTheme);
+
+export function PrefsProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(readLang);
+  const [theme, setTheme] = useState<Theme>(readTheme);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    storage.set("lang", lang);
+  }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    storage.set("theme", theme);
+  }, [theme]);
+
+  const toggleLang = useCallback(() => setLang((l) => (l === "en" ? "fr" : "en")), []);
+  const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+
+  const value = useMemo<Prefs>(() => ({ lang, theme, t: COPY[lang], toggleLang, toggleTheme }), [lang, theme, toggleLang, toggleTheme]);
+
+  return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
+}
+
+export function usePrefs(): Prefs {
+  const ctx = useContext(PrefsContext);
+  if (!ctx) throw new Error("usePrefs must be used inside <PrefsProvider>");
+  return ctx;
+}

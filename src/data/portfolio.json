@@ -1,0 +1,866 @@
+{
+  "sample": false,
+  "updated": "2026-12-01",
+  "inception": "2026-10-30",
+  "method": "TWR",
+  "source": "Interactive Brokers — PortfolioAnalyst",
+  "benchmark": {
+    "ticker": "IWDA",
+    "name": "iShares Core MSCI World UCITS ETF",
+    "exchange": "Euronext Amsterdam"
+  },
+  "series": [
+    {
+      "date": "2026-10-30",
+      "portfolio": 100,
+      "benchmark": 100
+    },
+    {
+      "date": "2026-11-02",
+      "portfolio": 98.75,
+      "benchmark": 100.19
+    },
+    {
+      "date": "2026-11-03",
+      "portfolio": 98.51,
+      "benchmark": 99.45
+    },
+    {
+      "date": "2026-11-04",
+      "portfolio": 99.18,
+      "benchmark": 100.61
+    },
+    {
+      "date": "2026-11-05",
+      "portfolio": 96.88,
+      "benchmark": 98.54
+    },
+    {
+      "date": "2026-11-06",
+      "portfolio": 98.29,
+      "benchmark": 98.17
+    },
+    {
+      "date": "2026-11-09",
+      "portfolio": 99.52,
+      "benchmark": 99.04
+    },
+    {
+      "date": "2026-11-10",
+      "portfolio": 99.42,
+      "benchmark": 99.2
+    },
+    {
+      "date": "2026-11-11",
+      "portfolio": 100.72,
+      "benchmark": 100.98
+    },
+    {
+      "date": "2026-11-12",
+      "portfolio": 100.3,
+      "benchmark": 101.5
+    },
+    {
+      "date": "2026-11-13",
+      "portfolio": 99.6,
+      "benchmark": 100.58
+    },
+    {
+      "date": "2026-11-16",
+      "portfolio": 98.18,
+      "benchmark": 100.22
+    },
+    {
+      "date": "2026-11-17",
+      "portfolio": 97.3,
+      "benchmark": 97.99
+    },
+    {
+      "date": "2026-11-18",
+      "portfolio": 96.79,
+      "benchmark": 98.01
+    },
+    {
+      "date": "2026-11-19",
+      "portfolio": 95.85,
+      "benchmark": 97.77
+    },
+    {
+      "date": "2026-11-20",
+      "portfolio": 91.98,
+      "benchmark": 94.63
+    },
+    {
+      "date": "2026-11-23",
+      "portfolio": 96.83,
+      "benchmark": 97.66
+    },
+    {
+      "date": "2026-11-24",
+      "portfolio": 95.46,
+      "benchmark": 96.05
+    },
+    {
+      "date": "2026-11-25",
+      "portfolio": 94.49,
+      "benchmark": 94.26
+    },
+    {
+      "date": "2026-11-26",
+      "portfolio": 95.62,
+      "benchmark": 97.02
+    },
+    {
+      "date": "2026-11-27",
+      "portfolio": 96.83,
+      "benchmark": 98.08
+    },
+    {
+      "date": "2026-11-30",
+      "portfolio": 98.03,
+      "benchmark": 99.24
+    },
+    {
+      "date": "2026-12-01",
+      "portfolio": 98.82,
+      "benchmark": 100.24
+    }
+  ],
+  "allocation": {
+    "type": [
+      {
+        "key": "etf",
+        "weight": 45.4
+      },
+      {
+        "key": "stock",
+        "weight": 39.74
+      },
+      {
+        "key": "cash",
+        "weight": 14.86
+      }
+    ],
+    "region": [
+      {
+        "key": "global",
+        "weight": 40.15
+      },
+      {
+        "key": "northAmerica",
+        "weight": 33.58
+      },
+      {
+        "key": "europe",
+        "weight": 23.8
+      },
+      {
+        "key": "asia",
+        "weight": 2.47
+      }
+    ],
+    "sector": [
+      {
+        "key": "diversified",
+        "weight": 35.19
+      },
+      {
+        "key": "cash",
+        "weight": 14.86
+      },
+      {
+        "key": "technology",
+        "weight": 14.43
+      },
+      {
+        "key": "healthcare",
+        "weight": 13.94
+      },
+      {
+        "key": "governmentBonds",
+        "weight": 5.25
+      },
+      {
+        "key": "gold",
+        "weight": 4.96
+      },
+      {
+        "key": "industrials",
+        "weight": 4.84
+      },
+      {
+        "key": "consumerStaples",
+        "weight": 4.06
+      },
+      {
+        "key": "communication",
+        "weight": 2.47
+      }
+    ]
+  },
+  "positions": [
+    {
+      "ticker": "IUSQ",
+      "name": {
+        "en": "iShares MSCI ACWI UCITS ETF",
+        "fr": "iShares MSCI ACWI UCITS ETF"
+      },
+      "type": "etf",
+      "region": "global",
+      "sector": "diversified",
+      "weight": 35.19,
+      "performance": 2.11,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "iShares fund documentation",
+            "text": {
+              "en": "Tracks the MSCI ACWI index: large and mid-sized companies across developed and emerging markets.",
+              "fr": "Suit l'indice MSCI ACWI : les grandes et moyennes entreprises des pays développés et émergents."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "It is the core of the portfolio: one fund that carries the growth of the world economy, and the line that receives most of the monthly contributions.",
+              "fr": "C'est le cœur du portefeuille : un seul fonds qui porte la croissance de l'économie mondiale, et la ligne qui reçoit la plus grande part des versements mensuels."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "It falls with the global market in a crash, and large US technology companies weigh heavily in it.",
+              "fr": "Il baisse avec le marché mondial en cas de krach, et les grandes valeurs technologiques américaines y pèsent lourd."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "No company-level sell criterion: it is held for the whole horizon. It is only trimmed above 50% of the portfolio, or if the fund itself changes (fees, index, closure).",
+              "fr": "Aucun critère de vente lié à une société : il est gardé sur tout l'horizon. Il n'est allégé qu'au-delà de 50 % du portefeuille, ou si le fonds change (frais, indice, fermeture)."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "ARGX",
+      "name": {
+        "en": "argenx (ADR)",
+        "fr": "argenx (ADR)"
+      },
+      "type": "stock",
+      "region": "europe",
+      "sector": "healthcare",
+      "weight": 8.94,
+      "performance": 11.18,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "argenx annual report",
+            "text": {
+              "en": "argenx develops antibody treatments for severe autoimmune diseases; its main product is Vyvgart.",
+              "fr": "argenx développe des traitements à base d'anticorps contre des maladies auto-immunes graves ; son produit principal est Vyvgart."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "A growth holding that does not depend on the AI cycle, with room to extend its treatment to new diseases.",
+              "fr": "Une valeur de croissance qui ne dépend pas du cycle de l'IA, avec de la marge pour étendre son traitement à de nouvelles maladies."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Most of its revenue comes from one product, so a failed trial or a strong competitor would hit it hard.",
+              "fr": "L'essentiel de son chiffre d'affaires vient d'un seul produit : un essai raté ou un concurrent sérieux la toucherait durement."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if revenue growth stays below 15% for two quarters, operating margin falls below 20%, a major phase 3 trial fails, or debt exceeds one year of EBITDA.",
+              "fr": "Vendue si la croissance du chiffre d'affaires reste sous 15 % pendant deux trimestres, si la marge opérationnelle passe sous 20 %, si un grand essai de phase 3 échoue, ou si la dette dépasse un an d'EBITDA."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "NVDA",
+      "name": {
+        "en": "Nvidia",
+        "fr": "Nvidia"
+      },
+      "type": "stock",
+      "region": "northAmerica",
+      "sector": "technology",
+      "weight": 9.06,
+      "performance": -18.15,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "Nvidia, Q3 FY2027 results (17 Nov 2026)",
+            "text": {
+              "en": "Nvidia designs the processors most widely used to train and run AI models. Revenue for the quarter to October 2026 grew 103% year on year.",
+              "fr": "Nvidia conçoit les processeurs les plus utilisés pour entraîner et faire tourner les modèles d'IA. Son chiffre d'affaires du trimestre clos en octobre 2026 a progressé de 103 % sur un an."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "The most direct exposure to AI computing, kept at a limited weight because it is also the most volatile line.",
+              "fr": "L'exposition la plus directe au calcul pour l'IA, avec un poids limité car c'est aussi la ligne la plus volatile."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "A slowdown in AI spending, US–China export rules, big customers designing their own chips, and governance questions after the change of CEO in November 2026.",
+              "fr": "Un ralentissement des dépenses en IA, les règles d'export entre les États-Unis et la Chine, les grands clients qui conçoivent leurs propres puces, et les questions de gouvernance après le changement de directeur général en novembre 2026."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Halved if revenue growth stays below 25% for two quarters; sold if GAAP gross margin falls below 68%, guidance misses consensus twice, a major cloud customer moves most of its AI chips in-house, or US authorities sanction the company.",
+              "fr": "Réduite de moitié si la croissance reste sous 25 % pendant deux trimestres ; vendue si la marge brute GAAP passe sous 68 %, si les prévisions ratent deux fois le consensus, si un grand client du cloud passe l'essentiel de ses puces d'IA en interne, ou si les autorités américaines sanctionnent la société."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "AVGO",
+      "name": {
+        "en": "Broadcom",
+        "fr": "Broadcom"
+      },
+      "type": "stock",
+      "region": "northAmerica",
+      "sector": "technology",
+      "weight": 5.37,
+      "performance": 0.04,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "Broadcom annual report",
+            "text": {
+              "en": "Broadcom designs custom AI chips for large cloud companies, networking chips and infrastructure software.",
+              "fr": "Broadcom conçoit des puces d'IA sur mesure pour les grands acteurs du cloud, des puces réseau et des logiciels d'infrastructure."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "A second way into AI computing, less tied to a single product than Nvidia, with strong cash generation.",
+              "fr": "Une deuxième porte vers le calcul pour l'IA, moins liée à un seul produit que Nvidia, avec une forte génération de trésorerie."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Revenue is concentrated in a few very large customers, and AI spending could slow.",
+              "fr": "Le chiffre d'affaires est concentré sur quelques très gros clients, et les dépenses en IA peuvent ralentir."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if AI semiconductor revenue declines for two quarters, non-GAAP gross margin falls below 72%, free cash flow falls below 38% of revenue, net debt exceeds twice EBITDA, or a major custom-chip customer is lost.",
+              "fr": "Vendue si le chiffre d'affaires des puces d'IA recule deux trimestres de suite, si la marge brute non-GAAP passe sous 72 %, si le flux de trésorerie disponible tombe sous 38 % du chiffre d'affaires, si la dette nette dépasse deux fois l'EBITDA, ou si un grand client de puces sur mesure est perdu."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "PEP",
+      "name": {
+        "en": "PepsiCo",
+        "fr": "PepsiCo"
+      },
+      "type": "stock",
+      "region": "northAmerica",
+      "sector": "consumerStaples",
+      "weight": 4.06,
+      "performance": 0.78,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "PepsiCo annual report",
+            "text": {
+              "en": "PepsiCo sells snacks and drinks worldwide, including Frito-Lay, Pepsi and Quaker.",
+              "fr": "PepsiCo vend des snacks et des boissons dans le monde entier, dont Frito-Lay, Pepsi et Quaker."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "A defensive dividend holding: demand for its products moves little with the economy, which cushions the portfolio in a downturn.",
+              "fr": "Une valeur de dividende défensive : la demande pour ses produits varie peu avec l'économie, ce qui amortit le portefeuille en cas de baisse."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Slow growth, cheaper store brands, and weight-loss drugs that could reduce snack consumption.",
+              "fr": "Une croissance lente, la concurrence des marques de distributeur, et les médicaments contre l'obésité qui pourraient réduire la consommation de snacks."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if the dividend is cut.",
+              "fr": "Vendue si le dividende est réduit."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KDDIY",
+      "name": {
+        "en": "KDDI (ADR)",
+        "fr": "KDDI (ADR)"
+      },
+      "type": "stock",
+      "region": "asia",
+      "sector": "communication",
+      "weight": 2.47,
+      "performance": -4.78,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "KDDI annual report",
+            "text": {
+              "en": "KDDI is one of Japan's largest mobile operators, under the au brand.",
+              "fr": "KDDI est l'un des plus grands opérateurs mobiles du Japon, sous la marque au."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "Steady dividend income and a small exposure to Asia and the yen, outside the US technology cycle.",
+              "fr": "Un revenu de dividende régulier et une petite exposition à l'Asie et au yen, hors du cycle technologique américain."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "A mature home market, price pressure from the Japanese government, currency swings, and lower liquidity because the ADR trades over the counter.",
+              "fr": "Un marché national mature, la pression du gouvernement japonais sur les prix, les variations de change, et une liquidité plus faible car l'ADR se négocie hors cote."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if the dividend is cut or if the company ends its policy of raising it every year.",
+              "fr": "Vendue si le dividende est réduit ou si la société abandonne sa politique de hausse annuelle."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "JNJ",
+      "name": {
+        "en": "Johnson & Johnson",
+        "fr": "Johnson & Johnson"
+      },
+      "type": "stock",
+      "region": "northAmerica",
+      "sector": "healthcare",
+      "weight": 2.66,
+      "performance": -1.37,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "Johnson & Johnson annual report; Radu's investment file",
+            "text": {
+              "en": "Johnson & Johnson develops medicines and medical devices. It replaced Nestlé in the portfolio on 3 November 2026.",
+              "fr": "Johnson & Johnson développe des médicaments et des dispositifs médicaux. Elle a remplacé Nestlé dans le portefeuille le 3 novembre 2026."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "A defensive dividend holding in healthcare, a sector whose demand does not depend on the economic cycle.",
+              "fr": "Une valeur de dividende défensive dans la santé, un secteur dont la demande ne dépend pas du cycle économique."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Talc litigation, and patents expiring on some of its main drugs.",
+              "fr": "Les litiges sur le talc, et l'expiration des brevets de certains de ses principaux médicaments."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if the dividend is cut.",
+              "fr": "Vendue si le dividende est réduit."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "PL",
+      "name": {
+        "en": "Planet Labs",
+        "fr": "Planet Labs"
+      },
+      "type": "stock",
+      "region": "northAmerica",
+      "sector": "industrials",
+      "weight": 1.98,
+      "performance": -7.28,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "Planet Labs annual report",
+            "text": {
+              "en": "Planet Labs operates a large fleet of Earth-imaging satellites and sells the data to governments and companies.",
+              "fr": "Planet Labs exploite une grande flotte de satellites d'observation de la Terre et vend ses images aux États et aux entreprises."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "A small-cap bet on space data, sized small so that a failure stays bearable.",
+              "fr": "Un pari de petite capitalisation sur les données spatiales, avec un poids faible pour qu'un échec reste supportable."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Not yet consistently profitable, dependent on government contracts, and may issue new shares.",
+              "fr": "Pas encore rentable de façon régulière, dépendante des contrats publics, et susceptible d'émettre de nouvelles actions."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if growth stays below 20% for two quarters, free cash flow is negative for two quarters, dilution exceeds 12% a year, or no catalyst has happened 24 months after purchase.",
+              "fr": "Vendue si la croissance reste sous 20 % pendant deux trimestres, si le flux de trésorerie disponible est négatif deux trimestres de suite, si la dilution dépasse 12 % par an, ou si aucun catalyseur ne s'est produit 24 mois après l'achat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KRMN",
+      "name": {
+        "en": "Karman Holdings",
+        "fr": "Karman Holdings"
+      },
+      "type": "stock",
+      "region": "northAmerica",
+      "sector": "industrials",
+      "weight": 2.86,
+      "performance": -23.03,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "Karman, Q3 2026 results (5 Nov 2026)",
+            "text": {
+              "en": "Karman Holdings makes components and subsystems for missiles, space launch and defence programmes. Organic growth was 25% in the third quarter of 2026.",
+              "fr": "Karman Holdings fabrique des composants et sous-systèmes pour les missiles, les lanceurs spatiaux et les programmes de défense. Sa croissance organique a été de 25 % au troisième trimestre 2026."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "A small-cap position on rising defence and space budgets.",
+              "fr": "Une position de petite capitalisation sur la hausse des budgets de défense et du spatial."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Defence budgets depend on politics, a short-seller report in September 2026 questioned its internal controls, and its debt is high.",
+              "fr": "Les budgets de défense dépendent de la politique, un rapport de vendeur à découvert a mis en cause ses contrôles internes en septembre 2026, et sa dette est élevée."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if organic growth stays below 15% for two quarters, operating margin falls below 12%, net debt exceeds six times EBITDA, or no catalyst has happened 24 months after purchase.",
+              "fr": "Vendue si la croissance organique reste sous 15 % pendant deux trimestres, si la marge opérationnelle passe sous 12 %, si la dette nette dépasse six fois l'EBITDA, ou si aucun catalyseur ne s'est produit 24 mois après l'achat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "VKTX",
+      "name": {
+        "en": "Viking Therapeutics",
+        "fr": "Viking Therapeutics"
+      },
+      "type": "stock",
+      "region": "northAmerica",
+      "sector": "healthcare",
+      "weight": 2.34,
+      "performance": 18.14,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "Viking Therapeutics filings",
+            "text": {
+              "en": "Viking Therapeutics develops treatments for obesity and metabolic diseases; its lead candidate is in phase 3 trials.",
+              "fr": "Viking Therapeutics développe des traitements contre l'obésité et les maladies métaboliques ; son principal candidat est en essais de phase 3."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "A small, high-risk position on obesity treatment, one of the fastest-growing areas of medicine.",
+              "fr": "Une petite position à haut risque sur le traitement de l'obésité, l'un des domaines de la médecine qui croissent le plus vite."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "No approved product yet: the value depends on clinical results and on access to funding.",
+              "fr": "Aucun produit encore approuvé : la valeur dépend des résultats cliniques et de l'accès au financement."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "Sold if a phase 3 trial is stopped or delayed by more than six months, if weight loss at 78 weeks is below 15%, or if cash covers less than 12 months. No buying in the 60 days before a clinical readout.",
+              "fr": "Vendue si un essai de phase 3 est arrêté ou retardé de plus de six mois, si la perte de poids à 78 semaines est inférieure à 15 %, ou si la trésorerie couvre moins de 12 mois. Aucun achat dans les 60 jours avant une publication clinique."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "XEON",
+      "name": {
+        "en": "Xtrackers EUR Overnight Rate Swap (money market)",
+        "fr": "Xtrackers EUR Overnight Rate Swap (monétaire)"
+      },
+      "type": "moneyMarket",
+      "region": "europe",
+      "sector": "cash",
+      "weight": 14.79,
+      "performance": -0.59,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "Xtrackers fund documentation; European Central Bank",
+            "text": {
+              "en": "A money-market ETF that earns the euro overnight interest rate. The ECB deposit rate has been 2.50% since September 2026.",
+              "fr": "Un ETF monétaire qui rapporte le taux au jour le jour de l'euro. Le taux de dépôt de la BCE est de 2,50 % depuis septembre 2026."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "The reserve: money kept ready to buy more of the core if markets fall sharply.",
+              "fr": "La réserve : de l'argent prêt à renforcer le cœur du portefeuille si les marchés baissent fortement."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Its return falls when the ECB cuts rates, and inflation can be higher than it.",
+              "fr": "Son rendement baisse quand la BCE réduit ses taux, et l'inflation peut le dépasser."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "No sell criterion. If the world index falls 35% from its high, part of the reserve moves into the world ETF.",
+              "fr": "Aucun critère de vente. Si l'indice mondial baisse de 35 % depuis son plus haut, une partie de la réserve passe dans l'ETF monde."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "EGLN",
+      "name": {
+        "en": "iShares Physical Gold ETC",
+        "fr": "iShares Physical Gold ETC"
+      },
+      "type": "etf",
+      "region": "global",
+      "sector": "gold",
+      "weight": 4.96,
+      "performance": -5.71,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "iShares product documentation",
+            "text": {
+              "en": "An exchange-traded commodity backed by physical gold.",
+              "fr": "Un ETC adossé à de l'or physique."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "Protection: gold has often held up when equities and currencies are under stress.",
+              "fr": "Une protection : l'or a souvent résisté quand les actions et les monnaies étaient sous pression."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "It pays no income and can fall for long periods.",
+              "fr": "Il ne verse aucun revenu et peut baisser pendant de longues périodes."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "No company-level criterion; trimmed only if it rises above 10% of the portfolio.",
+              "fr": "Aucun critère lié à une société ; allégé seulement s'il dépasse 10 % du portefeuille."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "IS04",
+      "name": {
+        "en": "iShares USD Treasury Bond 20+yr UCITS ETF",
+        "fr": "iShares USD Treasury Bond 20+yr UCITS ETF"
+      },
+      "type": "etf",
+      "region": "northAmerica",
+      "sector": "governmentBonds",
+      "weight": 5.25,
+      "performance": 0.01,
+      "thesis": {
+        "approved": false,
+        "points": [
+          {
+            "part": "why",
+            "kind": "fact",
+            "source": "iShares fund documentation",
+            "text": {
+              "en": "An ETF of US Treasury bonds with more than 20 years to maturity, not hedged against the dollar.",
+              "fr": "Un ETF d'obligations du Trésor américain à plus de 20 ans, non couvert contre le dollar."
+            }
+          },
+          {
+            "part": "why",
+            "kind": "opinion",
+            "text": {
+              "en": "Protection against a deflationary recession, when long-term rates usually fall and these bonds rise.",
+              "fr": "Une protection contre une récession déflationniste, quand les taux longs baissent en général et que ces obligations montent."
+            }
+          },
+          {
+            "part": "risk",
+            "kind": "opinion",
+            "text": {
+              "en": "Very sensitive to rising rates and inflation, and exposed to the dollar against the euro.",
+              "fr": "Très sensible à la hausse des taux et à l'inflation, et exposé au dollar face à l'euro."
+            }
+          },
+          {
+            "part": "sell",
+            "kind": "rule",
+            "text": {
+              "en": "No company-level criterion; trimmed only if it rises above 10% of the portfolio.",
+              "fr": "Aucun critère lié à une société ; allégé seulement s'il dépasse 10 % du portefeuille."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "CASH",
+      "name": {
+        "en": "Cash",
+        "fr": "Liquidités"
+      },
+      "type": "cash",
+      "region": "europe",
+      "sector": "cash",
+      "weight": 0.07,
+      "performance": null,
+      "thesis": null
+    }
+  ]
+}

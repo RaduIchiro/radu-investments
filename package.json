@@ -1,0 +1,36 @@
+{
+  "name": "radu-investments",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Long-term investment portfolio of Radu Ichiro Serban Nakamura — percentages only, updated monthly from Interactive Brokers.",
+  "homepage": "https://radu-investments.vercel.app",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "check-data": "node --experimental-strip-types --no-warnings scripts/check-data.ts",
+    "compute-data": "node --experimental-strip-types --no-warnings scripts/compute-data.ts",
+    "build": "npm run check-data && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/josefin-sans": "^5.3.0",
+    "@fontsource/limelight": "^5.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "puppeteer-core": "^23.11.1",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
+  }
+}
