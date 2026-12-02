@@ -8,7 +8,7 @@ import { useWidth } from "../hooks/useWidth";
 import { linePath, niceTicks, periodWindow } from "../lib/chart";
 import { longDate, num, shortDate, signedPct } from "../lib/format";
 import { cx } from "../lib/css";
-import { clickOn, Hint } from "./Hint";
+import { Hint } from "./Hint";
 import { Window } from "./Window";
 import styles from "./Performance.module.css";
 
@@ -89,13 +89,12 @@ export function Performance() {
                 {t.performance.periods[id]}
               </button>
             ))}
-            <Hint id="periods" priority={5} align="end" at={{ x: "40%", y: "70%" }} text={t.hints.periods.text} action={{ label: t.hints.periods.action, run: clickOn('[data-period="1m"]') }} />
           </div>
         </div>
 
         <figure className={styles.figure} aria-describedby="perf-summary">
           <div ref={boxRef} className={styles.box} style={{ height }} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
-            <Hint id="chart" priority={7} at={{ x: "58%", y: "38%" }} text={t.hints.chart.text} />
+            <Hint id="chart" priority={2} at={{ x: "58%", y: "38%" }} text={t.hints.chart.text} />
             {geo && (
               <>
                 {/* grid, axes and labels stay put */}

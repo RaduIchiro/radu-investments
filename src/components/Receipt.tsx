@@ -108,7 +108,7 @@ export function Receipt() {
                     {p.ticker === firstWithThesis && !isOpen && (
                       <Hint
                         id="receipt"
-                        priority={8}
+                        priority={3}
                         at={{ x: "26%", y: "62%" }}
                         text={t.hints.receipt.text}
                         action={{ label: t.hints.receipt.action, run: clickOn(`[aria-controls="thesis-${p.ticker}"]`) }}

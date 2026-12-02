@@ -51,15 +51,9 @@ export interface Copy {
   hints: {
     name: string;
     close: string;
-    lang: { text: string; action: string };
-    dock: { text: string };
     pause: { text: string; action: string };
-    themeToDark: { text: string; action: string };
-    themeToLight: { text: string; action: string };
-    periods: { text: string; action: string };
     chart: { text: string };
     receipt: { text: string; action: string };
-    back: { text: string; action: string };
   };
   hero: {
     /** The title is written in three parts: the middle one is shown as selected text */
@@ -163,15 +157,9 @@ export const COPY: Record<Lang, Copy> = {
     hints: {
       name: "Radu",
       close: "Close the tip",
-      lang: { text: "Prefer French? Switch the language here.", action: "Switch to French" },
-      dock: { text: "This dock is the menu: each icon opens a section." },
       pause: { text: "Too much movement? Pause the animations here.", action: "Pause" },
-      themeToDark: { text: "Reading at night? Switch to dark mode here.", action: "Try it" },
-      themeToLight: { text: "Prefer a light page? Switch to day mode here.", action: "Try it" },
-      periods: { text: "Change the period: 1 month, 3 months or since the start.", action: "Show 1 month" },
       chart: { text: "Move over the curve (or touch it) to read each day." },
-      receipt: { text: "Tap a line of the receipt to read why I own it.", action: "Open the first line" },
-      back: { text: "My full portfolio, with my experience and CV, is one click away.", action: "Go" }
+      receipt: { text: "Tap a line of the receipt to read why I own it.", action: "Open the first line" }
     },
     hero: {
       titleBefore: "",
@@ -291,15 +279,9 @@ export const COPY: Record<Lang, Copy> = {
     hints: {
       name: "Radu",
       close: "Fermer l'astuce",
-      lang: { text: "Vous préférez l'anglais ? Changez de langue ici.", action: "Passer en anglais" },
-      dock: { text: "Ce dock, c'est le menu : chaque icône ouvre une section." },
       pause: { text: "Trop de mouvement ? Mettez les animations en pause ici.", action: "Pause" },
-      themeToDark: { text: "Vous lisez le soir ? Passez en mode nuit ici.", action: "Essayer" },
-      themeToLight: { text: "Vous préférez une page claire ? Passez en mode jour ici.", action: "Essayer" },
-      periods: { text: "Changez la période : 1 mois, 3 mois ou depuis le début.", action: "Voir 1 mois" },
       chart: { text: "Passez la souris sur la courbe (ou touchez-la) pour lire chaque jour." },
-      receipt: { text: "Touchez une ligne du ticket pour lire pourquoi je la détiens.", action: "Ouvrir la 1re ligne" },
-      back: { text: "Mon portfolio complet, avec mon parcours et mon CV, est à un clic.", action: "Y aller" }
+      receipt: { text: "Touchez une ligne du ticket pour lire pourquoi je la détiens.", action: "Ouvrir la 1re ligne" }
     },
     hero: {
       titleBefore: "portefeuille ",

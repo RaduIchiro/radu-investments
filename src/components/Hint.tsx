@@ -23,7 +23,8 @@ interface Props {
   delay?: number;
 }
 
-const SHOW_MS = 7500;
+/** The bubble stays 4 s on screen; it opens 850 ms after the cursor starts moving. */
+const SHOW_MS = 850 + 4000;
 
 /**
  * Guide cursor, as on a shared design canvas: a named cursor glides to a small control and opens
