@@ -5,33 +5,39 @@ import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { pct } from "../lib/format";
 import { cx, type CSSVars } from "../lib/css";
-import { DecoDivider } from "./DecoDivider";
-import { SectionHeading } from "./SectionHeading";
+import { Window } from "./Window";
 import styles from "./Allocation.module.css";
 
-interface PanelProps<K extends string> {
+/** Segment colours, in order of size. Soft, distinct, readable in both themes. */
+const SWATCH = ["#2f6feb", "#2c9a5c", "#f2b532", "#e9679a", "#8b7cf6", "#2bb3a6", "#ef7d57", "#7fb3f5", "#a3a3ab"];
+
+interface BarProps<K extends string> {
   title: string;
   slices: Slice<K>[];
   label: (key: K) => string;
 }
 
-function Panel<K extends string>({ title, slices, label }: PanelProps<K>) {
+/** One "storage" bar: the whole portfolio, split into coloured segments, with its legend. */
+function StorageBar<K extends string>({ title, slices, label }: BarProps<K>) {
   const { lang } = usePrefs();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { threshold: 0.3, once: true });
-  /* the longest bar fills its track, so small weights stay readable */
-  const max = Math.max(...slices.map((s) => s.weight), 1);
+  const inView = useInView(ref, { threshold: 0.4, once: true });
   return (
-    <div ref={ref} className={cx(styles.panel, inView && styles.in)}>
+    <div ref={ref} className={cx(styles.row, inView && styles.in)}>
       <h3>{title}</h3>
-      <ul aria-label={title}>
+      <div className={styles.track} aria-hidden="true">
+        <div className={styles.fill}>
+          {slices.map((s, i) => (
+            <span key={s.key} style={{ width: `${s.weight}%`, background: SWATCH[i % SWATCH.length] }} />
+          ))}
+        </div>
+      </div>
+      <ul className={styles.legend}>
         {slices.map((s, i) => (
-          <li key={s.key} style={{ "--i": i } as CSSVars}>
+          <li key={s.key} style={{ "--c": SWATCH[i % SWATCH.length] } as CSSVars}>
+            <span className={styles.dot} aria-hidden="true" />
             <span className={styles.name}>{label(s.key)}</span>
             <span className={cx("num", styles.value)}>{pct(s.weight, lang, 1)}</span>
-            <span className={styles.track} aria-hidden="true">
-              <span className={styles.fill} style={{ transform: inView ? `scaleX(${s.weight / max})` : "scaleX(0)" }} />
-            </span>
           </li>
         ))}
       </ul>
@@ -43,17 +49,13 @@ export function Allocation() {
   const { t } = usePrefs();
   const a = PORTFOLIO.allocation;
   return (
-    <section className="band" id="allocation" aria-labelledby="allocation-title">
-      <DecoDivider />
-      <div className="wrap">
-        <SectionHeading id="allocation-title" kicker={t.allocation.kicker} title={t.allocation.title} intro={t.allocation.intro} align="left" />
-        <div className={styles.grid}>
-          <Panel title={t.allocation.byType} slices={a.type} label={(k) => t.allocation.types[k]} />
-          <Panel title={t.allocation.byRegion} slices={a.region} label={(k) => t.allocation.regions[k]} />
-          <Panel title={t.allocation.bySector} slices={a.sector} label={(k) => t.allocation.sectors[k]} />
-        </div>
-        <p className="note">{t.allocation.note}</p>
+    <Window id="allocation" file={t.allocation.file} title={t.allocation.title} intro={t.allocation.intro}>
+      <div className={styles.rows}>
+        <StorageBar title={t.allocation.byType} slices={a.type} label={(k) => t.allocation.types[k]} />
+        <StorageBar title={t.allocation.byRegion} slices={a.region} label={(k) => t.allocation.regions[k]} />
+        <StorageBar title={t.allocation.bySector} slices={a.sector} label={(k) => t.allocation.sectors[k]} />
       </div>
-    </section>
+      <p className="note">{t.allocation.note}</p>
+    </Window>
   );
 }

@@ -2,21 +2,21 @@
 
 **Site en ligne : https://radu-investments.vercel.app**
 
-Vitrine publique de mon portefeuille d'investissement long terme chez Interactive Brokers : performance face au MSCI World, répartition, positions avec leurs thèses, et méthode. Une seule page, en anglais et en français, style « bureau d'analyste 1920 » repris de [mon portfolio](https://radu-portfolio-dusky.vercel.app).
+Vitrine publique de mon portefeuille d'investissement long terme chez Interactive Brokers : performance face au MSCI World, répartition, positions avec leurs thèses, et méthode. Une seule page, en anglais et en français, au style « bureau du trader » : un écran d'ordinateur clair (barre de menu, dossiers, dock, fenêtres, texte sélectionné) avec des objets en papier posés dessus (ticket de caisse, post-it, surligneurs). Lien retour vers [mon portfolio](https://radu-portfolio-dusky.vercel.app).
 
 **Aucun montant n'est publié** : seulement des pourcentages et des courbes en base 100. Ce n'est pas un conseil en investissement.
 
-**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 5 · CSS Modules · polices auto-hébergées (Limelight, Josefin Sans, IBM Plex Mono). Graphiques en SVG faits main, sans bibliothèque.
+**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 5 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Graphiques en SVG faits main, sans bibliothèque.
 
 ## Fonctionnalités
 
-- Chiffre clé : performance pondérée dans le temps depuis le début, face au MSCI World sur la même période
-- Courbe du portefeuille et de l'indice en base 100, sur 1 mois, 3 mois ou depuis le début, avec info-bulle au survol
-- Répartition par type, région et secteur (barres)
-- Tableau des positions ; chaque ligne s'ouvre sur sa thèse (affichée seulement une fois validée)
-- Bouton anglais / français, thème nuit / jour (préférences mémorisées)
-- Animations discrètes (courbes qui se tracent, chiffres qui défilent, barres qui se remplissent), uniquement en `transform` et `opacity`, jouées une fois à l'arrivée sur la section ; aucune animation en boucle ; respecte « réduire les animations »
-- Résumé texte et tableau de données pour les lecteurs d'écran ; tableau défilant dans son cadre sur téléphone
+- Accueil façon bureau : titre « sélectionné », widget du chiffre clé (performance pondérée dans le temps face au MSCI World), menu clic droit de raccourcis, dossiers vers chaque section
+- Navigation par un dock en bas de l'écran (un point indique la section affichée) et barre de menu avec langue, thème et heure de Nagoya
+- Sommaire en quatre objets dessinés en SVG (calculatrice, graphique, ticket, bloc-notes)
+- Chaque section est une fenêtre : courbe en base 100 (1 mois, 3 mois, depuis le début), répartition en barres de « stockage », positions imprimées sur un ticket de caisse (chaque ligne s'ouvre sur sa thèse), méthode en post-it
+- Bouton anglais / français, thème jour / nuit (préférences mémorisées)
+- Animations discrètes (sélection qui s'étend, courbes qui se tracent, chiffres qui défilent, barres qui se remplissent, ticket qui s'imprime), uniquement en `transform` et `opacity`, jouées une fois ; aucune animation en boucle ; respecte « réduire les animations »
+- Résumé texte et tableau de données pour les lecteurs d'écran ; le ticket tient sur un écran de téléphone sans défilement horizontal
 
 ## Prérequis
 

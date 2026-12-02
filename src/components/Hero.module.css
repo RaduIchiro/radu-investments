@@ -1,113 +1,283 @@
 .hero {
-  padding-top: calc(var(--header-h) + clamp(40px, 7vw, 96px));
+  padding: calc(var(--menubar-h) + clamp(36px, 7vw, 90px)) 0 clamp(30px, 5vw, 60px);
+}
+
+.desk {
+  position: relative;
+}
+
+.center {
+  position: relative;
+  z-index: 1;
+  text-align: center;
 }
 
 .sample {
   display: inline-block;
-  margin: 0 0 20px;
-  padding: 4px 12px;
-  border: 1px solid var(--red);
-  background: color-mix(in srgb, var(--red) 25%, transparent);
-  font-size: 13px;
-  letter-spacing: 0.16em;
+  margin: 0 0 18px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--hl-pink);
+  color: var(--hl-ink);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
-.masthead h1 {
-  font-size: clamp(40px, 7vw, 84px);
-  line-height: 1.02;
-  margin: 14px 0 18px;
-  color: var(--ink);
-}
-
-.masthead :global(.rule) {
-  max-width: 560px;
+.title {
+  font-size: clamp(46px, 10vw, 124px);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
 }
 
 .lede {
-  max-width: 60ch;
-  margin: 18px 0 0;
-  font-size: clamp(18px, 1.7vw, 21px);
-  font-weight: 300;
-}
-
-/* the key-figures panel reads like the summary box of an analyst report */
-.sheet {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  margin-top: clamp(36px, 5vw, 56px);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--gold);
-  background: color-mix(in srgb, var(--bg2) 70%, transparent);
-}
-
-.key {
-  padding: clamp(20px, 3vw, 32px);
-  border-right: 1px solid var(--line);
-}
-
-.label,
-.facts dt {
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.since {
+  max-width: 54ch;
+  margin: 22px auto 0;
   color: var(--muted);
-  letter-spacing: 0.06em;
-  text-transform: none;
+  font-size: clamp(15px, 1.5vw, 17px);
+}
+
+/* ---------- widget + context menu ---------- */
+
+.stage {
+  position: relative;
+  display: inline-block;
+  margin-top: clamp(30px, 5vw, 52px);
+  text-align: left;
+}
+
+.widget {
+  width: min(380px, 86vw);
+  padding: 18px 20px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 0.6s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.widget.in,
+.menu.in {
+  opacity: 1;
+  transform: none;
+}
+
+.wTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.wSince {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.wLabel {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .big {
   display: block;
-  margin: 8px 0 6px;
-  font-size: clamp(48px, 7vw, 80px);
+  font-size: clamp(46px, 7vw, 64px);
   line-height: 1.05;
   font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
 .facts {
-  margin: 0;
   display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 0;
 }
 
 .facts > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding: 16px clamp(18px, 2.5vw, 28px);
-  border-bottom: 1px solid var(--line);
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface2);
 }
 
-.facts > div:last-child {
-  border-bottom: 0;
+.facts dt {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.3;
 }
 
 .facts dd {
-  margin: 0;
-  font-size: 20px;
-  text-align: right;
+  margin: 2px 0 0;
+  font-size: 18px;
 }
 
-@media (max-width: 760px) {
-  .sheet {
-    grid-template-columns: 1fr;
+.wNote {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.wUpdated {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.wUpdated span {
+  color: var(--ink);
+}
+
+.menu {
+  position: absolute;
+  top: 46%;
+  left: calc(100% - 34px);
+  width: 230px;
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transform-origin: top left;
+  transition: opacity 0.35s 0.9s, transform 0.35s 0.9s;
+}
+
+.menu ul {
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+}
+
+.menu a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.menu a:hover,
+.menu a:focus-visible,
+.hot {
+  background: var(--accent);
+  color: #fff;
+}
+
+.menu ul:hover .hot:not(:hover) {
+  background: transparent;
+  color: inherit;
+}
+
+.cursor {
+  position: absolute;
+  left: 150px;
+  top: 44px;
+  width: 18px;
+  pointer-events: none;
+}
+
+/* ---------- folders ---------- */
+
+.folders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folders li {
+  position: absolute;
+  z-index: 2;
+  animation: drop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.25s + var(--i) * 0.08s);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.f0 {
+  top: 4%;
+  left: 2%;
+}
+
+.f1 {
+  top: 58%;
+  left: 6%;
+}
+
+.f2 {
+  top: 8%;
+  right: 3%;
+}
+
+.f3 {
+  top: 62%;
+  right: 7%;
+}
+
+.folder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 13px;
+  text-align: center;
+}
+
+.folder:hover span,
+.folder:focus-visible span {
+  background: var(--accent);
+  color: #fff;
+}
+
+.folder span {
+  padding: 0 6px;
+  border-radius: 5px;
+}
+
+.folderIcon {
+  width: 58px;
+  transition: transform 0.25s;
+}
+
+.folder:hover .folderIcon {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 1060px) {
+  .folders {
+    display: none;
   }
 
-  .key {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  .menu {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(380px, 86vw);
+    margin-top: 10px;
   }
 
-  .facts > div {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-
-  .facts dd {
-    text-align: left;
+  .cursor {
+    left: auto;
+    right: 30px;
+    top: 30px;
   }
 }

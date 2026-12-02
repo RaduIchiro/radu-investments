@@ -8,8 +8,7 @@ import { useWidth } from "../hooks/useWidth";
 import { linePath, niceTicks, periodWindow } from "../lib/chart";
 import { longDate, num, shortDate, signedPct } from "../lib/format";
 import { cx } from "../lib/css";
-import { DecoDivider } from "./DecoDivider";
-import { SectionHeading } from "./SectionHeading";
+import { Window } from "./Window";
 import styles from "./Performance.module.css";
 
 const PERIODS: PeriodId[] = ["1m", "3m", "all"];
@@ -69,10 +68,7 @@ export function Performance() {
   const hp = hover !== null ? points[hover] : undefined;
 
   return (
-    <section className="band" id="performance" aria-labelledby="performance-title">
-      <DecoDivider />
-      <div className="wrap">
-        <SectionHeading id="performance-title" kicker={t.performance.kicker} title={t.performance.title} intro={t.performance.intro} align="left" />
+    <Window id="performance" file={t.performance.file} title={t.performance.title} intro={t.performance.intro}>
 
         <div className={styles.toolbar}>
           <ul className={styles.legend}>
@@ -188,7 +184,6 @@ export function Performance() {
             ))}
           </tbody>
         </table>
-      </div>
-    </section>
+    </Window>
   );
 }

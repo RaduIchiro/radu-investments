@@ -1,0 +1,67 @@
+.sel {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.08em;
+}
+
+.bg {
+  position: absolute;
+  inset: 0.08em 0 0.02em;
+  background: var(--select);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+}
+
+.text {
+  position: relative;
+}
+
+.handle {
+  position: absolute;
+  top: 0.02em;
+  bottom: -0.04em;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--handle);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.3s 0.85s;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 0.22em;
+  height: 0.22em;
+  min-width: 9px;
+  min-height: 9px;
+  border-radius: 50%;
+  background: var(--handle);
+  transform: translateX(-50%);
+}
+
+.start {
+  left: 0;
+}
+
+.start::after {
+  top: -0.16em;
+}
+
+.end {
+  left: 100%;
+}
+
+.end::after {
+  bottom: -0.16em;
+}
+
+.on .bg {
+  transform: none;
+}
+
+.on .handle {
+  opacity: 1;
+}

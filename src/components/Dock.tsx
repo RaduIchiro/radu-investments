@@ -1,0 +1,29 @@
+import { SECTION_ORDER, SETTINGS } from "../content";
+import { useActiveSection } from "../hooks/useActiveSection";
+import { usePrefs } from "../hooks/usePrefs";
+import { cx } from "../lib/css";
+import { AppIcon } from "./Objects";
+import styles from "./Dock.module.css";
+
+const IDS = SECTION_ORDER.map((s) => s.id);
+
+/** The dock: the site's navigation. A dot shows the section on screen, like a running app. */
+export function Dock() {
+  const { t } = usePrefs();
+  const active = useActiveSection(IDS);
+  return (
+    <nav className={styles.dock} aria-label={t.dockLabel}>
+      {SECTION_ORDER.map(({ id }) => (
+        <a key={id} className={cx(styles.app, active === id && styles.active)} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
+          <AppIcon id={id} className={styles.icon} />
+          <span className={styles.tip}>{t.sections[id]}</span>
+        </a>
+      ))}
+      <span className={styles.sep} aria-hidden="true" />
+      <a className={styles.app} href={SETTINGS.portfolioUrl}>
+        <AppIcon id="home" className={styles.icon} />
+        <span className={styles.tip}>{t.footer.back}</span>
+      </a>
+    </nav>
+  );
+}

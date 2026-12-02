@@ -4,19 +4,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px 24px;
-  padding: 12px 0;
-  border-top: 2px solid var(--gold);
-  border-bottom: 1px solid var(--line);
+  margin-top: 26px;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 8px 22px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .legend li {
@@ -38,42 +36,44 @@
 }
 
 .swP {
-  border-top: 2px solid var(--gold);
+  border-top: 3px solid var(--accent);
+  border-radius: 2px;
 }
 
 .swB {
   border-top: 2px dashed var(--index);
 }
 
+/* segmented control */
 .periods {
   display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface2);
   border: 1px solid var(--line);
 }
 
 .period {
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 30px;
+  padding: 0 12px;
   border: 0;
+  border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font: 400 14px "Josefin Sans", sans-serif;
-  letter-spacing: 0.06em;
+  font: 500 13px "Poppins", sans-serif;
   cursor: pointer;
-  transition: color 0.3s, background-color 0.3s;
-}
-
-.period + .period {
-  border-left: 1px solid var(--line);
+  transition: color 0.2s, background-color 0.2s;
 }
 
 .period:hover {
-  color: var(--gold);
+  color: var(--ink);
 }
 
 .active,
 .active:hover {
-  background: var(--gold);
-  color: var(--bg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .figure {
@@ -82,7 +82,7 @@
 
 .box {
   position: relative;
-  margin-top: 8px;
+  margin-top: 14px;
   touch-action: pan-y;
   cursor: crosshair;
 }
@@ -99,13 +99,13 @@
 }
 
 .base {
-  stroke: var(--line);
+  stroke: var(--line2);
   stroke-width: 1;
   stroke-dasharray: 2 4;
 }
 
 .axis {
-  stroke: var(--line);
+  stroke: var(--line2);
 }
 
 .tick {
@@ -123,13 +123,13 @@
 }
 
 .pLine {
-  stroke: var(--gold);
-  stroke-width: 2.25;
+  stroke: var(--accent);
+  stroke-width: 2.75;
 }
 
 .bLine {
   stroke: var(--index);
-  stroke-width: 1.5;
+  stroke-width: 1.6;
   stroke-dasharray: 5 4;
 }
 
@@ -180,19 +180,19 @@
   }
 }
 
-.ends span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
-}
-
 .ends {
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.5s 1.5s;
+}
+
+.ends span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
 }
 
 .endsIn {
@@ -202,8 +202,8 @@
 .dotP {
   width: 9px;
   height: 9px;
-  background: var(--gold);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .dotB {
@@ -222,7 +222,7 @@
   position: absolute;
   left: 0;
   width: 1px;
-  background: var(--line);
+  background: var(--line2);
 }
 
 .tip {
@@ -232,9 +232,10 @@
   width: 190px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-top: 2px solid var(--gold);
-  background: var(--bg);
-  font-size: 13px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
   line-height: 1.7;
 }
 
@@ -244,8 +245,7 @@
 }
 
 .tipDate {
-  color: var(--gold);
-  letter-spacing: 0.06em;
+  font-weight: 600;
 }
 
 .figure figcaption {

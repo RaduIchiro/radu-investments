@@ -1,24 +1,28 @@
 import { Allocation } from "./components/Allocation";
+import { Contents } from "./components/Contents";
+import { Dock } from "./components/Dock";
 import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
+import { MenuBar } from "./components/MenuBar";
 import { Method } from "./components/Method";
 import { Performance } from "./components/Performance";
-import { Positions } from "./components/Positions";
+import { Receipt } from "./components/Receipt";
 import { PrefsProvider } from "./hooks/usePrefs";
 
 export function App() {
   return (
     <PrefsProvider>
-      <Header />
+      <MenuBar />
       <main id="top">
         <Hero />
+        <Contents />
         <Performance />
         <Allocation />
-        <Positions />
+        <Receipt />
         <Method />
       </main>
       <Footer />
+      <Dock />
     </PrefsProvider>
   );
 }

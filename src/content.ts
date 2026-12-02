@@ -2,7 +2,7 @@
  * All editable text of the site lives in this file (English and French).
  * Figures live in src/data/portfolio.json.
  */
-import type { Region, Sector, StatementKind, ThesisPart, TypeBucket, AssetType } from "./data/types";
+import type { AssetType, Region, Sector, StatementKind, ThesisPart, TypeBucket } from "./data/types";
 
 export type Lang = "en" | "fr";
 export type Theme = "dark" | "light";
@@ -13,6 +13,7 @@ export interface Settings {
   initials: string;
   /** Link back to the main portfolio site */
   portfolioUrl: string;
+  linkedin: string;
   defaultLang: Lang;
   defaultTheme: Theme;
 }
@@ -22,35 +23,50 @@ export const SETTINGS: Settings = {
   name2: "Serban Nakamura",
   initials: "RN",
   portfolioUrl: "https://radu-portfolio-dusky.vercel.app",
+  linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
   defaultLang: "en",
-  defaultTheme: "dark"
+  defaultTheme: "light"
 };
 
 export type SectionId = "performance" | "allocation" | "positions" | "method";
 export type PeriodId = "1m" | "3m" | "all";
+/** Highlighter colour of a label */
+export type Ink = "yellow" | "green" | "pink" | "lilac" | "blue";
 
 export interface Copy {
-  nav: { id: SectionId; label: string }[];
+  /** Section names, used by the dock, the folders and the table of contents */
+  sections: Record<SectionId, string>;
   langButton: string;
   langLabel: string;
   themeToDark: string;
   themeToLight: string;
-  menu: string;
+  appName: string;
+  clockCity: string;
+  dockLabel: string;
   backToPortfolio: string;
   sampleBanner: string;
   hero: {
-    eyebrow: string;
-    title: string;
+    /** The title is written in three parts: the middle one is shown as selected text */
+    titleBefore: string;
+    titleSelected: string;
+    titleAfter: string;
     lede: string;
+    widgetTitle: string;
     keyLabel: string;
     keyNote: string;
     benchLabel: string;
     diffLabel: string;
     updated: string;
     since: string;
+    menu: { label: string; target: SectionId }[];
+    menuLabel: string;
+  };
+  contents: {
+    title: string;
+    intro: string;
   };
   performance: {
-    kicker: string;
+    file: string;
     title: string;
     intro: string;
     periods: Record<PeriodId, string>;
@@ -64,7 +80,7 @@ export interface Copy {
     date: string;
   };
   allocation: {
-    kicker: string;
+    file: string;
     title: string;
     intro: string;
     byType: string;
@@ -76,12 +92,13 @@ export interface Copy {
     note: string;
   };
   positions: {
-    kicker: string;
+    file: string;
     title: string;
     intro: string;
-    ticker: string;
-    name: string;
-    type: string;
+    shop: string;
+    shopSub: string;
+    ticket: string;
+    item: string;
     weight: string;
     performance: string;
     types: Record<AssetType, string>;
@@ -90,15 +107,22 @@ export interface Copy {
     pending: string;
     parts: Record<ThesisPart, string>;
     kinds: Record<StatementKind, string>;
+    total: string;
+    subtotals: string;
+    thanks: string;
     note: string;
-    scrollHint: string;
   };
   method: {
-    kicker: string;
+    file: string;
     title: string;
     items: { title: string; text: string }[];
   };
   footer: {
+    ctaBefore: string;
+    ctaSelected: string;
+    ctaAfter: string;
+    ctaText: string;
+    linkedin: string;
     disclaimer: string;
     source: (source: string, date: string, benchmark: string) => string;
     back: string;
@@ -108,35 +132,44 @@ export interface Copy {
 
 export const COPY: Record<Lang, Copy> = {
   en: {
-    nav: [
-      { id: "performance", label: "Performance" },
-      { id: "allocation", label: "Allocation" },
-      { id: "positions", label: "Positions" },
-      { id: "method", label: "Method" }
-    ],
+    sections: { performance: "Performance", allocation: "Allocation", positions: "Positions", method: "Method" },
     langButton: "FR",
     langLabel: "Français",
     themeToDark: "Night",
     themeToLight: "Day",
-    menu: "Menu",
+    appName: "Long-term portfolio",
+    clockCity: "Nagoya",
+    dockLabel: "Sections",
     backToPortfolio: "Portfolio",
     sampleBanner: "SAMPLE — illustrative figures, not the real account",
     hero: {
-      eyebrow: "◆  INTERACTIVE BROKERS  ·  REPORT  ◆",
-      title: "Long-term portfolio",
+      titleBefore: "",
+      titleSelected: "long-term",
+      titleAfter: " portfolio",
       lede: "A 5 to 10-year horizon, regular monthly contributions, a diversified ETF core, and a smaller sleeve of growth companies.",
-      keyLabel: "Since inception",
+      widgetTitle: "Since inception",
+      keyLabel: "Portfolio",
       keyNote: "Time-weighted return: monthly contributions are not counted as gains.",
       benchLabel: "MSCI World, same period",
       diffLabel: "Difference",
-      updated: "Last updated",
-      since: "since"
+      updated: "Updated",
+      since: "since",
+      menu: [
+        { label: "Compare with the MSCI World", target: "performance" },
+        { label: "Open the positions", target: "positions" },
+        { label: "Read the method", target: "method" }
+      ],
+      menuLabel: "Shortcuts"
+    },
+    contents: {
+      title: "table of contents",
+      intro: "Four files on the desk."
     },
     performance: {
-      kicker: "I · PERFORMANCE",
-      title: "Performance over time",
+      file: "performance.chart",
+      title: "performance over time",
       intro: "Portfolio and MSCI World, both rebased to 100 at the start of the period.",
-      periods: { "1m": "1 month", "3m": "3 months", all: "Since inception" },
+      periods: { "1m": "1M", "3m": "3M", all: "Since inception" },
       periodsLabel: "Period",
       portfolio: "Portfolio",
       benchmark: "MSCI World",
@@ -147,9 +180,9 @@ export const COPY: Record<Lang, Copy> = {
       date: "Date"
     },
     allocation: {
-      kicker: "II · ALLOCATION",
-      title: "Allocation",
-      intro: "Share of the portfolio, in percent.",
+      file: "allocation.storage",
+      title: "allocation",
+      intro: "How the portfolio is filled, in percent.",
       byType: "By type",
       byRegion: "By region",
       bySector: "By sector",
@@ -169,26 +202,29 @@ export const COPY: Record<Lang, Copy> = {
       note: "Region shows economic exposure (a world fund counts as Global), not where a fund is legally based."
     },
     positions: {
-      kicker: "III · POSITIONS",
-      title: "Positions",
-      intro: "Every line, its weight and its change since purchase. Open a line to read the thesis.",
-      ticker: "Ticker",
-      name: "Name",
-      type: "Type",
+      file: "positions.receipt",
+      title: "positions",
+      intro: "Every line, its weight and its change since purchase. Tap a line to read the thesis.",
+      shop: "RADU · INVESTMENTS",
+      shopSub: "Long-term portfolio · Interactive Brokers",
+      ticket: "Ticket",
+      item: "Item",
       weight: "Weight",
-      performance: "Since purchase",
+      performance: "Since buy",
       types: { etf: "ETF", stock: "Stock", moneyMarket: "Money market", cash: "Cash" },
       open: "Show thesis",
       close: "Hide thesis",
       pending: "Thesis coming soon",
       parts: { why: "Why I own it", risk: "Risks", sell: "When I would sell" },
-      kinds: { fact: "Fact", calculation: "Calculation", opinion: "Opinion", rule: "Rule" },
-      note: "Change since purchase: price against average purchase price, in the line's trading currency, before currency effects.",
-      scrollHint: "Scroll sideways to see every column."
+      kinds: { fact: "Fact", calculation: "Calc.", opinion: "Opinion", rule: "Rule" },
+      total: "TOTAL",
+      subtotals: "Of which",
+      thanks: "Thank you · Not investment advice",
+      note: "Change since purchase: price against average purchase price, in the line's trading currency, before currency effects."
     },
     method: {
-      kicker: "IV · METHOD",
-      title: "Method",
+      file: "method.notes",
+      title: "method",
       items: [
         { title: "Limit orders only", text: "Every order sets its maximum price in advance. No market orders." },
         { title: "Monthly contributions", text: "A fixed amount every month, invested on a set date, whatever the market is doing." },
@@ -197,42 +233,56 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     footer: {
+      ctaBefore: "let's ",
+      ctaSelected: "work",
+      ctaAfter: " together",
+      ctaText: "Global BBA student at NUCB, Nagoya. Looking for an investment banking internship, January to March 2027.",
+      linkedin: "LinkedIn",
       disclaimer: "This is not investment advice.",
       source: (s, d, b) => `Data: ${s}, updated ${d}. Benchmark: ${b}.`,
-      back: "Back to my portfolio",
+      back: "My portfolio",
       sample: "Sample data"
     }
   },
   fr: {
-    nav: [
-      { id: "performance", label: "Performance" },
-      { id: "allocation", label: "Répartition" },
-      { id: "positions", label: "Positions" },
-      { id: "method", label: "Méthode" }
-    ],
+    sections: { performance: "Performance", allocation: "Répartition", positions: "Positions", method: "Méthode" },
     langButton: "EN",
     langLabel: "English",
     themeToDark: "Nuit",
     themeToLight: "Jour",
-    menu: "Menu",
+    appName: "Portefeuille long terme",
+    clockCity: "Nagoya",
+    dockLabel: "Sections",
     backToPortfolio: "Portfolio",
     sampleBanner: "EXEMPLE — chiffres d'illustration, pas le vrai compte",
     hero: {
-      eyebrow: "◆  INTERACTIVE BROKERS  ·  RAPPORT  ◆",
-      title: "Portefeuille long terme",
+      titleBefore: "portefeuille ",
+      titleSelected: "long terme",
+      titleAfter: "",
       lede: "Un horizon de 5 à 10 ans, des versements mensuels réguliers, un socle d'ETF diversifiés et une part plus petite de valeurs de croissance.",
-      keyLabel: "Depuis le début",
+      widgetTitle: "Depuis le début",
+      keyLabel: "Portefeuille",
       keyNote: "Performance pondérée dans le temps : les versements mensuels ne comptent pas comme des gains.",
       benchLabel: "MSCI World, même période",
       diffLabel: "Écart",
-      updated: "Dernière mise à jour",
-      since: "depuis le"
+      updated: "Mis à jour le",
+      since: "depuis le",
+      menu: [
+        { label: "Comparer au MSCI World", target: "performance" },
+        { label: "Ouvrir les positions", target: "positions" },
+        { label: "Lire la méthode", target: "method" }
+      ],
+      menuLabel: "Raccourcis"
+    },
+    contents: {
+      title: "sommaire",
+      intro: "Quatre dossiers sur le bureau."
     },
     performance: {
-      kicker: "I · PERFORMANCE",
-      title: "Performance dans le temps",
+      file: "performance.graphique",
+      title: "performance dans le temps",
       intro: "Le portefeuille et le MSCI World, tous deux ramenés à 100 au début de la période.",
-      periods: { "1m": "1 mois", "3m": "3 mois", all: "Depuis le début" },
+      periods: { "1m": "1 M", "3m": "3 M", all: "Depuis le début" },
       periodsLabel: "Période",
       portfolio: "Portefeuille",
       benchmark: "MSCI World",
@@ -243,9 +293,9 @@ export const COPY: Record<Lang, Copy> = {
       date: "Date"
     },
     allocation: {
-      kicker: "II · RÉPARTITION",
-      title: "Répartition",
-      intro: "Part du portefeuille, en pourcentage.",
+      file: "repartition.stockage",
+      title: "répartition",
+      intro: "Comment le portefeuille est rempli, en pourcentage.",
       byType: "Par type",
       byRegion: "Par région",
       bySector: "Par secteur",
@@ -265,12 +315,13 @@ export const COPY: Record<Lang, Copy> = {
       note: "La région indique l'exposition économique (un fonds mondial compte comme « Monde »), pas le pays où le fonds est domicilié."
     },
     positions: {
-      kicker: "III · POSITIONS",
-      title: "Positions",
-      intro: "Chaque ligne, son poids et son évolution depuis l'achat. Ouvrez une ligne pour lire sa thèse.",
-      ticker: "Ticker",
-      name: "Nom",
-      type: "Type",
+      file: "positions.ticket",
+      title: "positions",
+      intro: "Chaque ligne, son poids et son évolution depuis l'achat. Touchez une ligne pour lire sa thèse.",
+      shop: "RADU · INVESTMENTS",
+      shopSub: "Portefeuille long terme · Interactive Brokers",
+      ticket: "Ticket",
+      item: "Article",
       weight: "Poids",
       performance: "Depuis l'achat",
       types: { etf: "ETF", stock: "Action", moneyMarket: "Monétaire", cash: "Liquidités" },
@@ -279,12 +330,14 @@ export const COPY: Record<Lang, Copy> = {
       pending: "Thèse à venir",
       parts: { why: "Pourquoi je la détiens", risk: "Risques", sell: "Quand je vendrais" },
       kinds: { fact: "Fait", calculation: "Calcul", opinion: "Opinion", rule: "Règle" },
-      note: "Évolution depuis l'achat : cours comparé au prix d'achat moyen, dans la devise de cotation de la ligne, hors effet de change.",
-      scrollHint: "Faites défiler sur le côté pour voir toutes les colonnes."
+      total: "TOTAL",
+      subtotals: "Dont",
+      thanks: "Merci · Pas un conseil en investissement",
+      note: "Évolution depuis l'achat : cours comparé au prix d'achat moyen, dans la devise de cotation de la ligne, hors effet de change."
     },
     method: {
-      kicker: "IV · MÉTHODE",
-      title: "Méthode",
+      file: "methode.notes",
+      title: "méthode",
       items: [
         { title: "Ordres à cours limité seulement", text: "Chaque ordre fixe à l'avance son prix maximum. Jamais d'ordre au marché." },
         { title: "Versements mensuels", text: "Un montant fixe chaque mois, investi à date fixe, quel que soit le marché." },
@@ -293,10 +346,23 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     footer: {
+      ctaBefore: "travaillons ",
+      ctaSelected: "ensemble",
+      ctaAfter: "",
+      ctaText: "Étudiant en Global BBA à la NUCB, à Nagoya. Je cherche un stage en banque d'investissement, de janvier à mars 2027.",
+      linkedin: "LinkedIn",
       disclaimer: "Ceci n'est pas un conseil en investissement.",
       source: (s, d, b) => `Données : ${s}, mises à jour le ${d}. Indice de comparaison : ${b}.`,
-      back: "Retour à mon portfolio",
+      back: "Mon portfolio",
       sample: "Données d'exemple"
     }
   }
 };
+
+/** Order of the sections, with their file icon and highlighter colour */
+export const SECTION_ORDER: { id: SectionId; ink: Ink }[] = [
+  { id: "performance", ink: "lilac" },
+  { id: "allocation", ink: "green" },
+  { id: "positions", ink: "yellow" },
+  { id: "method", ink: "pink" }
+];
