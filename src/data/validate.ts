@@ -1,12 +1,21 @@
 /**
  * Checks portfolio.json. Used by `npm run check-data` (and therefore by every build) and by the
  * site itself, so the page never renders data that has not passed these rules.
+ *
+ * Only the fields listed here may exist: anything else is rejected. Error messages name the field
+ * and the rule but never repeat the rejected content, so nothing private ends up in a log.
  */
 import { ASSET_TYPES, REGIONS, SECTORS, TYPE_BUCKETS } from "./types.ts";
 import type { Portfolio } from "./types.ts";
 
 /** Weights must add up to 100 % within this margin. */
 export const WEIGHT_TOLERANCE = 0.5;
+
+/** The only text an unapproved thesis may contain: drafts never go into the public repository. */
+export const DRAFT_PLACEHOLDER = { en: "To be written.", fr: "À rédiger." } as const;
+
+/** Looks like an Interactive Brokers account number or an IBAN. */
+const ACCOUNT_ID = /\bU\d{6,9}\b|\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/;
 
 /** Keys that would hold an amount, a price, a cost or a quantity. None may appear anywhere. */
 const FORBIDDEN_KEY = /(amount|value|nav|price|cost|quantity|qty|shares|balance|cash_?flow|deposit|eur|usd|money|pnl|market_?val)/i;
@@ -25,7 +34,15 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object
 const isNum = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 const isStr = (x: unknown): x is string => typeof x === "string";
 
+/** A field name that is safe to print (anything unusual is masked). */
+const safeName = (k: string) => (/^[A-Za-z_]{1,30}$/.test(k) ? k : "<hidden>");
+
+function onlyKeys(x: Record<string, unknown>, allowed: readonly string[], where: string, errors: Errors): void {
+  for (const k of Object.keys(x)) if (!allowed.includes(k)) errors.push(`${where}.${safeName(k)}: unknown field (not allowed)`);
+}
+
 function checkBilingual(x: unknown, where: string, errors: Errors): void {
+  if (isObj(x)) onlyKeys(x, ["en", "fr"], where, errors);
   if (!isObj(x)) {
     errors.push(`${where}: expected { en, fr }`);
     return;
@@ -42,11 +59,12 @@ function scanForMoney(x: unknown, path: string, errors: Errors): void {
     x.forEach((v, i) => scanForMoney(v, `${path}[${i}]`, errors));
   } else if (isObj(x)) {
     for (const [k, v] of Object.entries(x)) {
-      if (FORBIDDEN_KEY.test(k) && !ALLOWED_KEYS.has(k)) errors.push(`${path}.${k}: field name suggests an amount (not allowed)`);
-      scanForMoney(v, `${path}.${k}`, errors);
+      if (FORBIDDEN_KEY.test(k) && !ALLOWED_KEYS.has(k)) errors.push(`${path}.${safeName(k)}: field name suggests an amount (not allowed)`);
+      scanForMoney(v, `${path}.${safeName(k)}`, errors);
     }
   } else if (isStr(x)) {
-    if (CURRENCY_AMOUNT.test(x) || EURO_WORD.test(x)) errors.push(`${path}: text contains an amount or a currency sign: "${x.slice(0, 80)}"`);
+    if (CURRENCY_AMOUNT.test(x) || EURO_WORD.test(x)) errors.push(`${path}: text contains an amount or a currency sign`);
+    if (ACCOUNT_ID.test(x)) errors.push(`${path}: text looks like an account number`);
   }
 }
 
@@ -62,7 +80,8 @@ function checkSlices(x: unknown, allowed: readonly string[], where: string, erro
   }
   const seen = new Set<string>();
   x.forEach((s, i) => {
-    if (!isObj(s) || !isStr(s.key) || !allowed.includes(s.key)) errors.push(`${where}[${i}].key: unknown key ${JSON.stringify(isObj(s) ? s.key : s)}`);
+    if (isObj(s)) onlyKeys(s, ["key", "weight"], `${where}[${i}]`, errors);
+    if (!isObj(s) || !isStr(s.key) || !allowed.includes(s.key)) errors.push(`${where}[${i}].key: unknown key`);
     else if (seen.has(s.key)) errors.push(`${where}[${i}].key: duplicate "${s.key}"`);
     else seen.add(s.key);
     if (!isObj(s) || !isNum(s.weight) || s.weight < 0 || s.weight > 100) errors.push(`${where}[${i}].weight: expected a percentage 0–100`);
@@ -79,6 +98,8 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   if (!isObj(x)) return { ok: false, errors: ["portfolio.json must contain an object"] };
 
   scanForMoney(x, "portfolio", errors);
+  onlyKeys(x, ["sample", "updated", "inception", "method", "source", "benchmark", "series", "allocation", "positions"], "portfolio", errors);
+  if (isObj(x.benchmark)) onlyKeys(x.benchmark, ["ticker", "name", "exchange"], "benchmark", errors);
 
   if (typeof x.sample !== "boolean") errors.push("sample: expected true or false");
   for (const k of ["updated", "inception"] as const) {
@@ -94,6 +115,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   } else {
     let prev = "";
     x.series.forEach((p, i) => {
+      if (isObj(p)) onlyKeys(p, ["date", "portfolio", "benchmark"], `series[${i}]`, errors);
       if (!isObj(p) || !isStr(p.date) || !ISO_DATE.test(p.date)) {
         errors.push(`series[${i}].date: expected an ISO date`);
         return;
@@ -112,6 +134,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   /* allocation */
   if (!isObj(x.allocation)) errors.push("allocation: missing");
   else {
+    onlyKeys(x.allocation, ["type", "region", "sector"], "allocation", errors);
     checkSlices(x.allocation.type, TYPE_BUCKETS, "allocation.type", errors);
     checkSlices(x.allocation.region, REGIONS, "allocation.region", errors);
     checkSlices(x.allocation.sector, SECTORS, "allocation.sector", errors);
@@ -127,14 +150,15 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
         errors.push(`${w}: expected an object`);
         return;
       }
-      const name = isStr(p.ticker) ? `${w} (${p.ticker})` : w;
+      onlyKeys(p, ["ticker", "name", "type", "region", "sector", "weight", "performance", "thesis"], w, errors);
+      const name = isStr(p.ticker) && /^[A-Z0-9.]{1,8}$/.test(p.ticker) ? `${w} (${p.ticker})` : w;
       if (!isStr(p.ticker) || !/^[A-Z0-9.]{1,8}$/.test(p.ticker)) errors.push(`${w}.ticker: expected an upper-case ticker`);
       else if (tickers.has(p.ticker)) errors.push(`${name}: duplicate ticker`);
       else tickers.add(p.ticker);
       checkBilingual(p.name, `${name}.name`, errors);
-      if (!ASSET_TYPES.includes(p.type as never)) errors.push(`${name}.type: unknown type ${JSON.stringify(p.type)}`);
-      if (!REGIONS.includes(p.region as never)) errors.push(`${name}.region: unknown region ${JSON.stringify(p.region)}`);
-      if (!SECTORS.includes(p.sector as never)) errors.push(`${name}.sector: unknown sector ${JSON.stringify(p.sector)}`);
+      if (!ASSET_TYPES.includes(p.type as never)) errors.push(`${name}.type: unknown type`);
+      if (!REGIONS.includes(p.region as never)) errors.push(`${name}.region: unknown region`);
+      if (!SECTORS.includes(p.sector as never)) errors.push(`${name}.sector: unknown sector`);
       if (!isNum(p.weight) || p.weight < 0 || p.weight > 100) errors.push(`${name}.weight: expected a percentage 0–100`);
       if (p.performance !== null && !isNum(p.performance)) errors.push(`${name}.performance: expected a percentage or null`);
 
@@ -144,7 +168,9 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
       } else if (!isObj(p.thesis)) {
         errors.push(`${name}.thesis: missing (every holding needs a thesis, even a draft)`);
       } else {
-        if (typeof p.thesis.approved !== "boolean") errors.push(`${name}.thesis.approved: expected true or false`);
+        onlyKeys(p.thesis, ["approved", "points"], `${name}.thesis`, errors);
+        const approved = p.thesis.approved;
+        if (typeof approved !== "boolean") errors.push(`${name}.thesis.approved: expected true or false`);
         const points = p.thesis.points;
         if (!Array.isArray(points) || points.length === 0) errors.push(`${name}.thesis.points: expected at least one statement`);
         else {
@@ -154,6 +180,10 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
               errors.push(`${pw}: expected an object`);
               return;
             }
+            onlyKeys(pt, ["part", "kind", "source", "text"], pw, errors);
+            if (pt.source !== undefined && !isStr(pt.source)) errors.push(`${pw}.source: expected text`);
+            if (approved === false && (pt.source !== undefined || !isObj(pt.text) || pt.text.en !== DRAFT_PLACEHOLDER.en || pt.text.fr !== DRAFT_PLACEHOLDER.fr))
+              errors.push(`${pw}: an unapproved thesis may only contain the placeholder (keep drafts out of the repository)`);
             if (!["why", "risk", "sell"].includes(pt.part as string)) errors.push(`${pw}.part: expected why, risk or sell`);
             if (!["fact", "calculation", "opinion", "rule"].includes(pt.kind as string)) errors.push(`${pw}.kind: expected fact, calculation, opinion or rule`);
             if (pt.kind === "fact" && (!isStr(pt.source) || !pt.source.trim())) errors.push(`${pw}.source: a fact needs a source`);

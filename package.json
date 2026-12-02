@@ -10,9 +10,10 @@
     "typecheck": "tsc --noEmit",
     "check-data": "node --experimental-strip-types --no-warnings scripts/check-data.ts",
     "compute-data": "node --experimental-strip-types --no-warnings scripts/compute-data.ts",
-    "build": "npm run check-data && tsc --noEmit && vite build",
+    "build": "npm run check-data && npm test && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "test": "node --experimental-strip-types --no-warnings --test scripts/data.test.ts"
   },
   "engines": {
     "node": ">=22.12"
@@ -28,8 +29,8 @@
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
-    "puppeteer-core": "^23.11.1",
+    "puppeteer-core": "^26.0.0",
     "typescript": "^5.9.3",
-    "vite": "^5.4.21"
+    "vite": "^6.4.6"
   }
 }

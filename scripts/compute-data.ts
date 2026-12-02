@@ -1,25 +1,28 @@
 /**
- * Turns the read-only IBKR exports saved in .ibkr/ into src/data/portfolio.json.
- * Only percentages and base-100 index levels leave this script: amounts stay in .ibkr/ (git-ignored).
+ * Turns the read-only IBKR exports into src/data/portfolio.json.
+ * Only percentages and base-100 index levels leave this script: amounts stay in the export folder,
+ * which is outside the project (~/.radu-ibkr, or IBKR_DIR). Any missing or odd value stops the
+ * script: nothing is ever replaced by a zero.
  *
  * Inputs (see UPDATE.md for how each one is obtained):
- *   .ibkr/performance.json  get_pa_performance_all_periods (IBKR time-weighted return, base currency)
- *   .ibkr/positions.json    get_account_positions
- *   .ibkr/allocation.json   get_pa_allocation (FINANCIAL_INSTRUMENT or ALL) — for the cash balance
- *   .ibkr/benchmark.json    get_price_history of IWDA (Euronext Amsterdam, EUR), daily bars
- *   .ibkr/fx.json           get_price_history of EUR.USD (IDEALPRO), daily bars
+ *   performance.json  get_pa_performance_all_periods (IBKR time-weighted return, base currency)
+ *   positions.json    get_account_positions
+ *   allocation.json   get_pa_allocation (FINANCIAL_INSTRUMENT or ALL) — for the cash balance
+ *   benchmark.json    get_price_history of IWDA (Euronext Amsterdam, EUR), daily bars
+ *   fx.json           get_price_history of EUR.USD (IDEALPRO), daily bars
  *
  * Run: npm run compute-data
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { homedir } from "node:os";
+import { isAbsolute, relative, resolve } from "node:path";
 import { INSTRUMENTS, ORDER } from "./instruments.ts";
 import type { Portfolio, Position, Region, Sector, SeriesPoint, Slice, Thesis, TypeBucket } from "../src/data/types.ts";
 import { REGIONS, SECTORS, TYPE_BUCKETS } from "../src/data/types.ts";
-import { validatePortfolio } from "../src/data/validate.ts";
+import { DRAFT_PLACEHOLDER, validatePortfolio } from "../src/data/validate.ts";
 
 const root = resolve(import.meta.dirname, "..");
-const raw = (name: string): any => JSON.parse(readFileSync(resolve(root, ".ibkr", name), "utf8"));
+const IBKR_DIR = resolve(process.env.IBKR_DIR || resolve(homedir(), ".radu-ibkr"));
 const OUT = resolve(root, "src/data/portfolio.json");
 
 const round = (x: number, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
@@ -29,7 +32,38 @@ const fail = (msg: string): never => {
   process.exit(1);
 };
 
-const previous: Portfolio | null = existsSync(OUT) ? (JSON.parse(readFileSync(OUT, "utf8")) as Portfolio) : null;
+const fromRoot = relative(root, IBKR_DIR);
+if (!fromRoot.startsWith("..") && !isAbsolute(fromRoot)) fail("the IBKR export folder must be outside the project");
+if (existsSync(resolve(root, ".ibkr"))) fail("old .ibkr/ folder found inside the project: move it out (or delete it) first");
+
+const raw = (name: string): any => {
+  try {
+    return JSON.parse(readFileSync(resolve(IBKR_DIR, name), "utf8"));
+  } catch {
+    /* the parser's own message quotes the file, which holds amounts: never print it */
+    return fail(`cannot read ${name} in the IBKR export folder (missing file or invalid JSON)`);
+  }
+};
+const num = (x: unknown, what: string): number => (typeof x === "number" && Number.isFinite(x) ? x : fail(`missing or invalid number: ${what}`));
+const positive = (x: unknown, what: string): number => (num(x, what) > 0 ? (x as number) : fail(`expected a positive number: ${what}`));
+const list = (x: unknown, what: string): any[] => (Array.isArray(x) && x.length > 0 ? x : fail(`missing or empty list: ${what}`));
+const dated = (x: unknown, length: number, what: string): number[] => {
+  const values = list(x, what);
+  if (values.length !== length) fail(`${what}: one value per date expected`);
+  return values.map((v, i) => num(v, `${what}[${i}]`));
+};
+
+let previous: Portfolio | null = null;
+if (existsSync(OUT)) {
+  let published: unknown;
+  try {
+    published = JSON.parse(readFileSync(OUT, "utf8"));
+  } catch {
+    fail("the published portfolio.json is not valid JSON");
+  }
+  const checked = validatePortfolio(published);
+  previous = checked.ok ? checked.data : fail(`the published portfolio.json does not pass the checks:\n  - ${checked.errors.join("\n  - ")}`);
+}
 
 /* ---------- 1. Portfolio line: IBKR time-weighted return (deposits are not counted as gains) ---------- */
 
@@ -39,17 +73,21 @@ const periods = perf.accounts?.account?.periods ?? {};
 /* the longest window available: it must reach back to the last date already published */
 const period = ["1Y", "YTD", "1M"].map((k) => periods[k]).find((p) => p && Array.isArray(p.dates));
 if (!period) fail("performance.json has no 1Y, YTD or 1M period");
-const pDates: string[] = period.dates.map(isoFromIbkr);
-const cps: number[] = period.cps;
-const nav: number[] = period.nav;
+const pDates: string[] = list(period.dates, "performance dates").map((d: unknown) =>
+  typeof d === "string" && /^\d{8}$/.test(d) ? isoFromIbkr(d) : fail("performance dates: expected YYYYMMDD")
+);
+const cps = dated(period.cps, pDates.length, "performance returns (cps)");
+const nav = dated(period.nav, pDates.length, "performance values (nav)");
 
 /** Growth factor of the account at each date, from the period start (1 + cumulative return). */
-const growth = new Map<string, number>(pDates.map((d, i) => [d, 1 + (cps[i] ?? 0)]));
+const growth = new Map<string, number>(pDates.map((d, i) => [d, positive(1 + cps[i]!, `growth on ${d}`)]));
 
 /* ---------- 2. Benchmark: IWDA closes, matched to each portfolio date (last close on or before) ---------- */
 
 const bm = raw("benchmark.json");
-const bmCloses: [string, number][] = bm.time.map((t: string, i: number) => [t.slice(0, 10), bm.close[i]]);
+const bmTimes = list(bm.time, "benchmark dates");
+const bmValues = dated(bm.close, bmTimes.length, "benchmark closes");
+const bmCloses: [string, number][] = bmTimes.map((t: unknown, i: number) => [String(t).slice(0, 10), positive(bmValues[i], "benchmark close")]);
 const closeOn = (date: string): number => {
   let found: number | undefined;
   for (const [d, c] of bmCloses) if (d <= date) found = c;
@@ -61,7 +99,7 @@ if (!previous) {
   /* first build: base 100 on the last day the account was still empty, just before money was invested */
   let firstFunded = -1;
   for (let i = nav.length - 1; i >= 0; i--) {
-    if ((nav[i] ?? 0) > 0) firstFunded = i;
+    if (nav[i]! > 0) firstFunded = i;
     else break;
   }
   if (firstFunded < 1) fail("could not find the inception date in the performance history");
@@ -84,7 +122,8 @@ if (!previous) {
 /* ---------- 3. Positions: weights from market values converted to EUR ---------- */
 
 const fx = raw("fx.json");
-const eurusd: number = fx.close[fx.close.length - 1] ?? fail("fx.json has no close");
+const fxCloses = list(fx.close, "fx closes");
+const eurusd = positive(fxCloses[fxCloses.length - 1], "last EUR.USD close");
 const toEur = (v: number, ccy: string) => (ccy === "EUR" ? v : ccy === "USD" ? v / eurusd : fail(`unsupported currency ${ccy}`));
 
 interface Line {
@@ -92,19 +131,25 @@ interface Line {
   eur: number;
   performance: number | null;
 }
-const lines: Line[] = raw("positions.json").positions.map((p: any): Line => {
-  const ticker = String(p.contract_description).split(" ")[0]!;
-  if (!INSTRUMENTS[ticker]) fail(`new holding ${ticker}: add it to scripts/instruments.ts (name, type, region, sector) and write a draft thesis`);
-  return { ticker, eur: toEur(p.market_value, p.currency), performance: round((p.market_price / p.average_price - 1) * 100) };
+const lines: Line[] = list(raw("positions.json").positions, "positions").map((p: any): Line => {
+  const ticker = String(p?.contract_description).split(" ")[0]!;
+  if (!INSTRUMENTS[ticker]) fail(`new holding ${/^[A-Z0-9.]{1,8}$/.test(ticker) ? ticker : "<unreadable>"}: add it to scripts/instruments.ts (see UPDATE.md)`);
+  const performance = round((positive(p.market_price, `${ticker} market price`) / positive(p.average_price, `${ticker} average price`) - 1) * 100);
+  return { ticker, eur: toEur(num(p.market_value, `${ticker} market value`), p.currency), performance };
 });
 const alloc = raw("allocation.json");
-const cashItem = alloc.allocations?.FINANCIAL_INSTRUMENT?.long_positions?.items?.find((i: any) => i.id === "CASH_BALANCE");
-lines.push({ ticker: "CASH", eur: Math.max(0, cashItem?.nav ?? 0), performance: null });
+const instruments = alloc.allocations?.FINANCIAL_INSTRUMENT;
+const cashItem = [instruments?.long_positions, instruments?.short_positions]
+  .flatMap((side: any) => side?.items ?? [])
+  .find((i: any) => i?.id === "CASH_BALANCE");
+if (!cashItem) fail("allocation.json has no cash balance line: check the export (a missing balance is never read as zero)");
+/* a negative balance is shown as zero, as before */
+lines.push({ ticker: "CASH", eur: Math.max(0, num(cashItem.nav, "cash balance")), performance: null });
 
-const total = lines.reduce((a, l) => a + l.eur, 0);
+const total = positive(lines.reduce((a, l) => a + l.eur, 0), "total of all lines");
 const draft = (): Thesis => ({
   approved: false,
-  points: (["why", "risk", "sell"] as const).map((part) => ({ part, kind: "opinion" as const, text: { en: "To be written.", fr: "À rédiger." } }))
+  points: (["why", "risk", "sell"] as const).map((part) => ({ part, kind: "opinion" as const, text: { ...DRAFT_PLACEHOLDER } }))
 });
 const oldThesis = new Map(previous?.positions.map((p) => [p.ticker, p.thesis]) ?? []);
 

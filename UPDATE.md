@@ -7,23 +7,26 @@ Il met à jour le site à partir du compte Interactive Brokers, **en lecture seu
 
 - **Ne jamais passer, modifier ou annuler un ordre**, ne jamais créer d'alerte ni de liste, ne rien changer dans IBKR.
   Seuls les outils de lecture du connecteur IBKR sont utilisés (`get_pa_performance_all_periods`, `get_account_positions`, `get_pa_allocation`, `get_price_history`, `search_contracts`).
-- **Aucun montant ne quitte le dossier `.ibkr/`** : ni valeur du compte, ni montant versé, ni nombre de parts, ni prix de revient.
-  Le dossier `.ibkr/` est ignoré par git ; ne jamais le forcer dans un commit.
+- **Aucun montant ne quitte le dossier des exports** (`~/.radu-ibkr/`, **hors du projet**) : ni valeur du compte, ni montant versé, ni nombre de parts, ni prix de revient.
+  Ne jamais copier un export dans le projet, un message, un journal ou un commit.
 - **Ne jamais toucher aux thèses** (`thesis`) ni passer `approved` à `true` : c'est Radu qui les valide.
+  **Le dépôt est public : aucun brouillon de thèse n'y entre.**
+- **Ne jamais publier sans l'accord de Radu** : la mise à jour part sur une branche à part, jamais directement sur `main`.
 - Ne jamais présenter un chiffre comme calculé s'il ne sort pas du script `compute-data`.
 - Si une étape échoue, **s'arrêter**, ne rien pousser, et écrire à Radu ce qui bloque.
 
 ## 1. Lire IBKR
 
-Dans le dossier du projet (`radu-investments`), enregistrer **la réponse brute de chaque outil, telle quelle**, dans ces fichiers :
+Créer le dossier des exports, hors du projet (`mkdir -p -m 700 ~/.radu-ibkr`), puis y enregistrer **la réponse brute de chaque outil, telle quelle**, dans ces fichiers.
+(Un autre emplacement est possible avec la variable `IBKR_DIR`, à condition qu'il reste hors du projet.)
 
 | Fichier | Outil du connecteur IBKR | Paramètres |
 | --- | --- | --- |
-| `.ibkr/performance.json` | `get_pa_performance_all_periods` | aucun |
-| `.ibkr/positions.json` | `get_account_positions` | aucun |
-| `.ibkr/allocation.json` | `get_pa_allocation` | `type: "FINANCIAL_INSTRUMENT"` |
-| `.ibkr/benchmark.json` | `get_price_history` | `contract_id: 100292038` (IWDA, Euronext Amsterdam, EUR), `security_type: "STK"`, `exchange: "AEB"`, `step: "ONE_DAY"`, `period: "THREE_MONTHS"`, `outside_rth: false` |
-| `.ibkr/fx.json` | `get_price_history` | `contract_id: 12087792` (EUR.USD), `security_type: "CASH"`, `exchange: "IDEALPRO"`, `step: "ONE_DAY"`, `step_count: 5`, `outside_rth: false` |
+| `~/.radu-ibkr/performance.json` | `get_pa_performance_all_periods` | aucun |
+| `~/.radu-ibkr/positions.json` | `get_account_positions` | aucun |
+| `~/.radu-ibkr/allocation.json` | `get_pa_allocation` | `type: "FINANCIAL_INSTRUMENT"` |
+| `~/.radu-ibkr/benchmark.json` | `get_price_history` | `contract_id: 100292038` (IWDA, Euronext Amsterdam, EUR), `security_type: "STK"`, `exchange: "AEB"`, `step: "ONE_DAY"`, `period: "THREE_MONTHS"`, `outside_rth: false` |
+| `~/.radu-ibkr/fx.json` | `get_price_history` | `contract_id: 12087792` (EUR.USD), `security_type: "CASH"`, `exchange: "IDEALPRO"`, `step: "ONE_DAY"`, `step_count: 5`, `outside_rth: false` |
 
 Vérifier dans `performance.json` que `portfolio_measure` vaut `"TWR"` (performance pondérée dans le temps).
 Si ce n'est pas le cas, s'arrêter et prévenir Radu.
@@ -34,7 +37,7 @@ Si le connecteur IBKR demande une connexion ou une autorisation, s'arrêter et d
 ## 2. Recalculer
 
 ```bash
-npm install
+npm ci
 npm run compute-data
 ```
 
@@ -45,24 +48,28 @@ Le script :
 - ajoute l'indice MSCI World (IWDA) sur les mêmes dates ;
 - recalcule le poids de chaque ligne (valeurs converties en euros au dernier cours EUR.USD) et son évolution depuis l'achat (cours / prix d'achat moyen − 1) ;
 - recalcule la répartition par type, région et secteur ;
-- conserve les thèses existantes.
+- conserve les thèses existantes ;
+- **s'arrête si une valeur manque ou paraît anormale** (rendement, cours, solde de liquidités…) : rien n'est jamais remplacé par zéro.
 
 Cas particuliers :
 
 - **« new holding XXX »** : une nouvelle ligne est apparue. L'ajouter dans `scripts/instruments.ts` (nom en anglais et en français, type, région = exposition économique, secteur, place dans `ORDER`), relancer.
-  Le script lui crée une thèse vide « À rédiger » non validée ; rédiger un brouillon (pourquoi, risques, quand vendre, en séparant faits sourcés, calculs et opinions) à partir du dossier d'investissement de Radu, et le signaler dans le rapport.
+  Le script lui crée une thèse vide « À rédiger » non validée : **la laisser telle quelle dans le projet** (la vérification refuse tout autre texte tant qu'elle n'est pas validée).
+  Rédiger le brouillon (pourquoi, risques, quand vendre, en séparant faits sourcés, calculs et opinions) à partir du dossier d'investissement de Radu **uniquement dans le rapport qui lui est envoyé**. Il n'entre dans le projet qu'une fois validé par Radu, avec `"approved": true`.
 - **Une ligne a disparu** (vente) : rien à faire, elle sort du tableau. Le signaler dans le rapport.
 - **« IBKR history no longer includes … »** : le dernier jour publié est trop ancien pour la période renvoyée. Prévenir Radu.
+- **« missing or invalid … »** : un export est incomplet. Relire l'outil une fois ; si le message revient, s'arrêter et prévenir Radu. Ne jamais corriger un export à la main.
 
 ## 3. Vérifier
 
 ```bash
 npm run check-data
+npm test
 npm run typecheck
 npm run build
 ```
 
-Les trois doivent passer sans erreur. `check-data` refuse le fichier si les poids ne font pas 100 % (à 0,5 % près), s'il manque une traduction, ou si un montant apparaît.
+Tout doit passer sans erreur. `check-data` refuse le fichier si les poids ne font pas 100 % (à 0,5 % près), s'il manque une traduction, si un montant ou un numéro de compte apparaît, si un champ non prévu est présent, ou si une thèse non validée contient autre chose que « À rédiger ».
 
 Puis contrôle visuel (optionnel pour la tâche automatique, obligatoire après un changement de code) :
 
@@ -74,21 +81,35 @@ npm run screenshots
 Lire les chiffres affichés dans la sortie de `compute-data` et vérifier qu'ils sont plausibles
 (pas de saut de plus de 20 % en un jour, poids proches du mois précédent hors achats).
 
-## 4. Commit et push
+## 4. Préparer la publication (sans publier)
 
 ```bash
+git switch -c donnees-AAAA-MM
 git add src/data/portfolio.json scripts/instruments.ts
-git status          # vérifier qu'aucun fichier de .ibkr/ n'apparaît
+git status          # seuls ces fichiers doivent apparaître
 git commit -m "Données au AAAA-MM-JJ"
+git push -u origin donnees-AAAA-MM
+rm ~/.radu-ibkr/*.json   # les exports contiennent des montants : ne pas les garder
+```
+
+Une branche à part ne change pas le site public (Vercel n'en fait qu'un aperçu privé).
+
+**Seulement après l'accord écrit de Radu** (par exemple « ok, publie ») :
+
+```bash
+git switch main
+git pull --ff-only
+git merge --ff-only donnees-AAAA-MM
 git push origin main
 ```
 
-Vercel redéploie le site automatiquement après le push (1 à 2 minutes).
+Vercel redéploie alors le site (1 à 2 minutes).
 Vérifier ensuite que https://radu-investments.vercel.app affiche la nouvelle date de mise à jour.
 
 ## 5. Rapport à Radu (en français, court)
 
 - La date des données et la performance depuis le début face au MSCI World (les deux chiffres sortis du script).
+- Le nom de la branche préparée, et la question claire : « Je publie ? »
 - Les lignes ajoutées ou disparues.
-- Les thèses encore à valider.
+- Les thèses encore à valider, avec leur brouillon (dans le rapport seulement).
 - Tout problème rencontré.

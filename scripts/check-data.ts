@@ -11,8 +11,9 @@ const file = resolve(import.meta.dirname, "../src/data/portfolio.json");
 let data: unknown;
 try {
   data = JSON.parse(readFileSync(file, "utf8"));
-} catch (e) {
-  console.error(`✖ cannot read portfolio.json: ${(e as Error).message}`);
+} catch {
+  /* the parser's own message quotes the file: never print it */
+  console.error("✖ cannot read portfolio.json (missing file or invalid JSON)");
   process.exit(1);
 }
 

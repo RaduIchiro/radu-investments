@@ -6,7 +6,7 @@ Vitrine publique de mon portefeuille d'investissement long terme chez Interactiv
 
 **Aucun montant n'est publié** : seulement des pourcentages et des courbes en base 100. Ce n'est pas un conseil en investissement.
 
-**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 5 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Graphiques en SVG faits main, sans bibliothèque.
+**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Graphiques en SVG faits main, sans bibliothèque.
 
 ## Fonctionnalités
 
@@ -28,7 +28,7 @@ Vitrine publique de mon portefeuille d'investissement long terme chez Interactiv
 ## Installation et développement
 
 ```bash
-npm install
+npm ci             # installe exactement les versions du fichier de verrouillage
 npm run dev        # serveur local sur http://localhost:5173
 ```
 
@@ -37,10 +37,11 @@ npm run dev        # serveur local sur http://localhost:5173
 | Commande | Rôle |
 | --- | --- |
 | `npm run dev` | Serveur de développement |
-| `npm run check-data` | Vérifie `src/data/portfolio.json` (poids = 100 % ± 0,5, traductions, aucun montant) |
-| `npm run compute-data` | Recalcule `portfolio.json` à partir des exports IBKR placés dans `.ibkr/` (voir `UPDATE.md`) |
+| `npm run check-data` | Vérifie `src/data/portfolio.json` (champs autorisés seulement, poids = 100 % ± 0,5, traductions, aucun montant ni numéro de compte, aucun brouillon) |
+| `npm run compute-data` | Recalcule `portfolio.json` à partir des exports IBKR placés dans `~/.radu-ibkr/`, hors du projet (voir `UPDATE.md`) |
+| `npm test` | Tests de sécurité des données (données fictives) |
 | `npm run typecheck` | Vérification TypeScript |
-| `npm run build` | `check-data`, puis vérification des types, puis build de production dans `dist/` |
+| `npm run build` | `check-data`, tests, vérification des types, puis build de production dans `dist/` |
 | `npm run preview` | Sert le build de production sur http://localhost:4173 |
 | `npm run screenshots` | Captures en 1440×900 et 390×844, nuit et jour, anglais et français, dans `screenshots/` ; échoue s'il y a une erreur dans la console |
 | `node scripts/og-image.mjs` | Redessine l'image d'aperçu `public/og-image.png` |
@@ -53,9 +54,9 @@ Tous les chiffres sont dans **`src/data/portfolio.json`**, typé par `src/data/t
 - Indice : iShares Core MSCI World UCITS ETF (IWDA, Euronext Amsterdam, en euros).
 - Poids : valeur de marché de chaque ligne convertie en euros, divisée par le total.
 - Évolution d'une ligne : cours actuel / prix d'achat moyen − 1, dans la devise de cotation.
-- Thèses : rédigées en anglais et en français, séparant faits sourcés, calculs, opinions et règles. Le site n'affiche que celles où `"approved": true`.
+- Thèses : rédigées en anglais et en français, séparant faits sourcés, calculs, opinions et règles. Le site n'affiche que celles où `"approved": true`. Le dépôt étant public, une thèse non validée ne peut contenir que « À rédiger » : les brouillons restent en dehors.
 
-La mise à jour mensuelle est décrite pas à pas dans **[UPDATE.md](UPDATE.md)**. Le site ne se connecte jamais à IBKR et le dépôt ne contient aucune clé ; les exports bruts (`.ibkr/`) ne sont jamais commités.
+La mise à jour mensuelle est décrite pas à pas dans **[UPDATE.md](UPDATE.md)**. Le site ne se connecte jamais à IBKR et le dépôt ne contient aucune clé ; les exports bruts restent hors du projet (`~/.radu-ibkr/`) et ne sont jamais commités.
 
 ## Modifier les textes
 
@@ -73,9 +74,13 @@ src/
 ├── hooks/                  # préférences, visibilité, media queries, compteur, largeur
 ├── lib/                    # formatage des nombres et des dates, calculs du graphique
 └── styles/global.css       # variables de thème, base
-scripts/                    # check-data, compute-data, classification, captures, image d'aperçu
+scripts/                    # check-data, tests, compute-data, classification, captures, image d'aperçu
 ```
 
 ## Déploiement (Vercel)
 
-Projet Vercel `radu-investments`, relié à ce dépôt et détecté comme projet **Vite** (build `npm run build`, sortie `dist`). Chaque commit sur `main` déclenche un nouveau déploiement de production. Si `portfolio.json` ne passe pas la vérification, le build échoue et l'ancienne version reste en ligne.
+Projet Vercel `radu-investments`, relié à ce dépôt et détecté comme projet **Vite** (build `npm run build`, sortie `dist`). Chaque commit sur `main` déclenche un nouveau déploiement de production. Si `portfolio.json` ne passe pas la vérification ou si un test échoue, le build échoue et l'ancienne version reste en ligne.
+
+## Sécurité
+
+`vercel.json` ajoute les en-têtes de protection (dont une politique de contenu stricte : seuls les fichiers du site sont chargés, aucun script écrit dans la page) et installe avec `npm ci`. Le thème est appliqué par `public/theme.js`. Ajouter un service externe (police, statistiques, vidéo…) demande d'abord de l'autoriser dans `vercel.json`.
