@@ -8,23 +8,11 @@ import { cx, type CSSVars } from "../lib/css";
 import { Figure } from "./Figure";
 import { FolderIcon } from "./Objects";
 import { Selection } from "./Selection";
-import { WanderingCursor } from "./WanderingCursor";
+import { DeskDemo } from "./DeskDemo";
 import styles from "./Hero.module.css";
 
-/* stops of the wandering cursor (see WanderingCursor.tsx): order, and whether it clicks there */
-const FOLDER_STOP: Record<number, Record<string, string>> = {
-  0: { "data-waypoint": "1", "data-click": "", "data-wy": "0.35" },
-  1: { "data-waypoint": "9", "data-wy": "0.35" },
-  2: { "data-waypoint": "3", "data-wy": "0.35" },
-  3: { "data-waypoint": "7", "data-click": "", "data-wy": "0.35" }
-};
-const MENU_STOP: Record<number, Record<string, string>> = {
-  0: { "data-waypoint": "5", "data-wx": "0.6" },
-  1: { "data-waypoint": "6", "data-wx": "0.45", "data-click": "" }
-};
-
 export function Hero() {
-  const { t, lang } = usePrefs();
+  const { t, lang, paused } = usePrefs();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { threshold: 0.3, once: true });
   const sectionRef = useRef<HTMLElement>(null);
@@ -42,7 +30,7 @@ export function Hero() {
         <ul className={styles.folders}>
           {SECTION_ORDER.map(({ id }, i) => (
             <li key={id} className={styles[`f${i}`]} style={{ "--i": i } as CSSVars}>
-              <a href={`#${id}`} className={styles.folder} {...FOLDER_STOP[i]}>
+              <a href={`#${id}`} className={styles.folder} data-folder={id}>
                 <FolderIcon className={cx("loop", styles.folderIcon)} />
                 <span>{t.sections[id]}</span>
               </a>
@@ -52,16 +40,16 @@ export function Hero() {
 
         <div className={styles.center}>
           {PORTFOLIO.sample && <p className={styles.sample}>{t.sampleBanner}</p>}
-          <h1 id="hero-title" className={styles.title} data-waypoint="2" data-wx="0.78" data-wy="0.28">
+          <h1 id="hero-title" className={styles.title}>
             {t.hero.titleBefore}
-            <Selection loop>{t.hero.titleSelected}</Selection>
+            <Selection>{t.hero.titleSelected}</Selection>
             {t.hero.titleAfter}
           </h1>
           <p className={styles.lede}>{t.hero.lede}</p>
 
           <div ref={ref} className={styles.stage}>
             {/* the key figure, as a desktop widget */}
-            <div className={cx(styles.widget, inView && styles.in)} data-waypoint="4" data-wx="0.32" data-wy="0.36">
+            <div className={cx(styles.widget, inView && styles.in)} data-demo="widget">
               <div className={styles.wTop}>
                 <span>{t.hero.widgetTitle}</span>
                 <span className={styles.wSince}>
@@ -69,8 +57,10 @@ export function Hero() {
                 </span>
               </div>
               <div className={styles.wLabel}>{t.hero.keyLabel}</div>
-              <Figure className={styles.big} value={p} lang={lang} start={inView} />
-              <dl className={styles.facts} data-waypoint="8" data-wx="0.3" data-wy="0.6">
+              <span className={styles.figure} data-demo="figure">
+                <Figure className={styles.big} value={p} lang={lang} start={inView} />
+              </span>
+              <dl className={styles.facts}>
                 <div>
                   <dt>{t.hero.benchLabel}</dt>
                   <dd>
@@ -91,11 +81,11 @@ export function Hero() {
             </div>
 
             {/* a right-click menu, opened on the widget: real shortcuts */}
-            <nav className={cx(styles.menu, inView && styles.in)} aria-label={t.hero.menuLabel}>
+            <nav className={cx(styles.menu, inView && styles.in)} aria-label={t.hero.menuLabel} data-demo="menu">
               <ul>
-                {t.hero.menu.map((m, i) => (
+                {t.hero.menu.map((m) => (
                   <li key={m.target}>
-                    <a href={`#${m.target}`} className={cx(i === 1 && styles.hot)} {...MENU_STOP[i]}>
+                    <a href={`#${m.target}`}>
                       {m.label}
                     </a>
                   </li>
@@ -104,7 +94,7 @@ export function Hero() {
             </nav>
           </div>
         </div>
-        <WanderingCursor deskRef={deskRef} layoutKey={lang} />
+        <DeskDemo deskRef={deskRef} active={live && !paused} />
       </div>
     </section>
   );

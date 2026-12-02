@@ -165,14 +165,51 @@
 
 .menu a:hover,
 .menu a:focus-visible,
-.hot {
+.menu:not([data-hot]) li:nth-child(2) a,
+.menu[data-hot="0"] li:nth-child(1) a,
+.menu[data-hot="1"] li:nth-child(2) a,
+.menu[data-hot="2"] li:nth-child(3) a {
   background: var(--accent);
   color: #fff;
 }
 
-.menu ul:hover .hot:not(:hover) {
+.menu ul:hover a:not(:hover) {
   background: transparent;
   color: inherit;
+}
+
+/* driven by the desk demo: the chosen item blinks, then the menu closes and opens again */
+.menu a[data-flash] {
+  animation: flash 0.16s steps(1) 3;
+}
+
+@keyframes flash {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.menu.in[data-closed] {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+/* never hidden while a keyboard user is in it */
+.menu.in:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+/* the key figure, "selected" by the demo cursor */
+.figure {
+  display: inline-block;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+.figure[data-selected] {
+  background: var(--select);
 }
 
 /* ---------- folders ---------- */
@@ -243,6 +280,16 @@
 .folder span {
   padding: 0 6px;
   border-radius: 5px;
+}
+
+/* a folder clicked by the demo cursor */
+.folder[data-selected] span {
+  background: var(--accent);
+  color: #fff;
+}
+
+.folder[data-selected] .folderIcon {
+  opacity: 0.8;
 }
 
 .folderIcon {

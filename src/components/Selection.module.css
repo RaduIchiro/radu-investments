@@ -95,3 +95,20 @@
     opacity: 0.25;
   }
 }
+
+/* driven by the desk demo (DeskDemo.tsx): the cursor drags across the words to select them */
+.sel[data-demo="clear"] .bg {
+  transform: scaleX(0);
+  transition: none;
+}
+
+.sel[data-demo="drag"] .bg {
+  transform: none;
+  transition: transform var(--drag, 900ms) linear;
+}
+
+.sel[data-demo="clear"] .handle,
+.sel[data-demo="drag"] .handle {
+  opacity: 0;
+  transition: opacity 0.1s;
+}

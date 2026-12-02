@@ -70,6 +70,8 @@ export interface Copy {
     since: string;
     menu: { label: string; target: SectionId }[];
     menuLabel: string;
+    /** Little bubble shown when the demo cursor copies the key figure */
+    demoCopied: string;
   };
   contents: {
     title: string;
@@ -180,7 +182,8 @@ export const COPY: Record<Lang, Copy> = {
         { label: "Open the positions", target: "positions" },
         { label: "Read the method", target: "method" }
       ],
-      menuLabel: "Shortcuts"
+      menuLabel: "Shortcuts",
+      demoCopied: "Copied"
     },
     contents: {
       title: "table of contents",
@@ -303,7 +306,8 @@ export const COPY: Record<Lang, Copy> = {
         { label: "Ouvrir les positions", target: "positions" },
         { label: "Lire la méthode", target: "method" }
       ],
-      menuLabel: "Raccourcis"
+      menuLabel: "Raccourcis",
+      demoCopied: "Copié"
     },
     contents: {
       title: "sommaire",
