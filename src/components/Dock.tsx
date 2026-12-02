@@ -3,6 +3,7 @@ import { SECTION_ORDER, SETTINGS } from "../content";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
+import { Hint } from "./Hint";
 import { AppIcon } from "./Objects";
 import styles from "./Dock.module.css";
 
@@ -28,6 +29,7 @@ export function Dock() {
         <AppIcon id="home" className={styles.icon} />
         <span className={styles.tip}>{t.footer.back}</span>
       </a>
+      <Hint id="dock" priority={2} delay={5500} placement="above" align="center" at={{ x: "34%", y: "-4px" }} text={t.hints.dock.text} />
     </nav>
   );
 }

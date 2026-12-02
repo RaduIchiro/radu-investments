@@ -131,6 +131,10 @@ button.line:hover,
   list-style: none;
 }
 
+.rows > li {
+  position: relative;
+}
+
 .rows > li + li {
   border-top: 1px dotted rgba(42, 42, 46, 0.25);
 }

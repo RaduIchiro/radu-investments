@@ -1,0 +1,165 @@
+/* the spot the cursor points at; the parent element must be positioned */
+.anchor {
+  position: absolute;
+  z-index: 40;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  animation: glide 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+
+/* the cursor arrives from lower right, like a colleague moving to the spot */
+@keyframes glide {
+  from {
+    opacity: 0;
+    transform: translate(90px, 70px);
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cursor {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 20px;
+  fill: #2f6feb;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.name {
+  position: absolute;
+  top: 18px;
+  left: 14px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: #2f6feb;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bubble {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 32px));
+  padding: 10px 32px 10px 12px;
+  border-radius: 12px 12px 12px 12px;
+  background: #2f6feb;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(47, 111, 235, 0.3);
+  opacity: 0;
+  animation: pop 0.3s ease-out 0.85s both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.below {
+  top: 44px;
+}
+
+.above {
+  bottom: 12px;
+}
+
+.start {
+  left: 8px;
+}
+
+.center {
+  left: -130px;
+}
+
+.end {
+  right: -14px;
+}
+
+.text {
+  flex: 1 1 100%;
+}
+
+.action {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f4fbf;
+  font: 600 12px "Poppins", sans-serif;
+  cursor: pointer;
+}
+
+.action:hover {
+  background: #e6efff;
+}
+
+.close {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  cursor: pointer;
+}
+
+.close svg {
+  width: 11px;
+  height: 11px;
+}
+
+.close:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.action:focus-visible,
+.close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide,
+  .bubble {
+    animation: none;
+    opacity: 1;
+  }
+}

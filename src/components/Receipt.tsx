@@ -5,6 +5,7 @@ import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { pct, signedPct } from "../lib/format";
 import { cx } from "../lib/css";
+import { clickOn, Hint } from "./Hint";
 import { Window } from "./Window";
 import styles from "./Receipt.module.css";
 
@@ -46,6 +47,7 @@ export function Receipt() {
   const total = PORTFOLIO.positions.reduce((a, p) => a + p.weight, 0);
   const [y, m, d] = PORTFOLIO.updated.split("-");
   const date = lang === "fr" ? `${d}/${m}/${y}` : `${d}.${m}.${y}`;
+  const firstWithThesis = PORTFOLIO.positions.find((p) => p.thesis)?.ticker;
 
   return (
     <Window id="positions" file={t.positions.file} title={t.positions.title} intro={t.positions.intro}>
@@ -102,6 +104,15 @@ export function Receipt() {
                       </button>
                     ) : (
                       <div className={styles.line}>{cells}</div>
+                    )}
+                    {p.ticker === firstWithThesis && !isOpen && (
+                      <Hint
+                        id="receipt"
+                        priority={8}
+                        at={{ x: "26%", y: "62%" }}
+                        text={t.hints.receipt.text}
+                        action={{ label: t.hints.receipt.action, run: clickOn(`[aria-controls="thesis-${p.ticker}"]`) }}
+                      />
                     )}
                     {p.thesis && (
                       <div id={`thesis-${p.ticker}`} className={styles.note} hidden={!isOpen}>

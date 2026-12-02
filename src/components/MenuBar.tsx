@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
+import { clickOn, Hint } from "./Hint";
 import { ArrowLeftIcon, MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./Icons";
 import styles from "./MenuBar.module.css";
 
@@ -28,15 +29,20 @@ export function MenuBar() {
           RN
         </a>
         <span className={styles.app}>{t.appName}</span>
-        <a className={styles.back} href={SETTINGS.portfolioUrl} aria-label={t.footer.back}>
-          <ArrowLeftIcon />
-          <span>{t.backToPortfolio}</span>
-        </a>
+        <span className={styles.slot}>
+          <a className={styles.back} href={SETTINGS.portfolioUrl} aria-label={t.footer.back} data-control="back">
+            <ArrowLeftIcon />
+            <span>{t.backToPortfolio}</span>
+          </a>
+          <Hint id="back" priority={9} whenSection="method" text={t.hints.back.text} action={{ label: t.hints.back.action, run: clickOn('[data-control="back"]') }} />
+        </span>
       </div>
       <div className={styles.right}>
+        <span className={styles.slot}>
         <button
           className={styles.tool}
           type="button"
+          data-control="pause"
           onClick={togglePaused}
           aria-pressed={paused}
           aria-label={paused ? t.play : t.pause}
@@ -44,10 +50,19 @@ export function MenuBar() {
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
         </button>
-        <button className={styles.tool} type="button" onClick={toggleLang} aria-label={t.langLabel}>
-          {t.langButton}
-        </button>
+          {!paused && (
+            <Hint id="pause" priority={4} whenSection="performance" align="end" text={t.hints.pause.text} action={{ label: t.hints.pause.action, run: clickOn('[data-control="pause"]') }} />
+          )}
+        </span>
+        <span className={styles.slot}>
+          <button className={styles.tool} type="button" onClick={toggleLang} aria-label={t.langLabel} data-control="lang">
+            {t.langButton}
+          </button>
+          <Hint id="lang" priority={1} delay={2200} align="end" text={t.hints.lang.text} action={{ label: t.hints.lang.action, run: clickOn('[data-control="lang"]') }} />
+        </span>
+        <span className={styles.slot}>
         <button
+          data-control="theme"
           className={styles.tool}
           type="button"
           onClick={toggleTheme}
@@ -56,6 +71,15 @@ export function MenuBar() {
         >
           {theme === "dark" ? <SunIcon /> : <MoonIcon />}
         </button>
+          <Hint
+            id="theme"
+            priority={6}
+            whenSection="allocation"
+            align="end"
+            text={theme === "dark" ? t.hints.themeToLight.text : t.hints.themeToDark.text}
+            action={{ label: (theme === "dark" ? t.hints.themeToLight : t.hints.themeToDark).action, run: clickOn('[data-control="theme"]') }}
+          />
+        </span>
         <span className={styles.clock}>
           <span className={styles.city}>{t.clockCity}</span> <span className="num">{time}</span>
         </span>

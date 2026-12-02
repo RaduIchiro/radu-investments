@@ -47,10 +47,20 @@ export interface Copy {
   dockLabel: string;
   backToPortfolio: string;
   sampleBanner: string;
-  /** Short explanation shown as a notification the first time a section comes on screen */
-  tips: Record<SectionId, string>;
-  tipClose: string;
-  tipFrom: string;
+  /** Guide cursor: short help bubbles pointing at the small controls that are easy to miss */
+  hints: {
+    name: string;
+    close: string;
+    lang: { text: string; action: string };
+    dock: { text: string };
+    pause: { text: string; action: string };
+    themeToDark: { text: string; action: string };
+    themeToLight: { text: string; action: string };
+    periods: { text: string; action: string };
+    chart: { text: string };
+    receipt: { text: string; action: string };
+    back: { text: string; action: string };
+  };
   hero: {
     /** The title is written in three parts: the middle one is shown as selected text */
     titleBefore: string;
@@ -150,14 +160,19 @@ export const COPY: Record<Lang, Copy> = {
     dockLabel: "Sections",
     backToPortfolio: "Portfolio",
     sampleBanner: "SAMPLE — illustrative figures, not the real account",
-    tips: {
-      performance: "Both lines start at 100: compare the slopes. Monthly deposits are not counted as gains, so only the investments themselves move the blue line.",
-      allocation: "Each bar is the whole portfolio. Region means where the money is exposed, not where a fund is registered.",
-      positions: "Every holding, printed like a receipt. Tap a line to read why I own it, its risks, and when I would sell.",
-      method: "Four rules I follow every month. The detailed rules and my decision log stay in my private file."
+    hints: {
+      name: "Radu",
+      close: "Close the tip",
+      lang: { text: "Prefer French? Switch the language here.", action: "Switch to French" },
+      dock: { text: "This dock is the menu: each icon opens a section." },
+      pause: { text: "Too much movement? Pause the animations here.", action: "Pause" },
+      themeToDark: { text: "Reading at night? Switch to dark mode here.", action: "Try it" },
+      themeToLight: { text: "Prefer a light page? Switch to day mode here.", action: "Try it" },
+      periods: { text: "Change the period: 1 month, 3 months or since the start.", action: "Show 1 month" },
+      chart: { text: "Move over the curve (or touch it) to read each day." },
+      receipt: { text: "Tap a line of the receipt to read why I own it.", action: "Open the first line" },
+      back: { text: "My full portfolio, with my experience and CV, is one click away.", action: "Go" }
     },
-    tipClose: "Close",
-    tipFrom: "now",
     hero: {
       titleBefore: "",
       titleSelected: "long-term",
@@ -273,14 +288,19 @@ export const COPY: Record<Lang, Copy> = {
     dockLabel: "Sections",
     backToPortfolio: "Portfolio",
     sampleBanner: "EXEMPLE — chiffres d'illustration, pas le vrai compte",
-    tips: {
-      performance: "Les deux courbes partent de 100 : on compare les pentes. Les versements mensuels ne comptent pas comme des gains, seuls les placements font bouger la courbe bleue.",
-      allocation: "Chaque barre représente tout le portefeuille. La région indique où l'argent est exposé, pas où le fonds est immatriculé.",
-      positions: "Chaque ligne du portefeuille, imprimée comme un ticket de caisse. Touchez une ligne pour lire pourquoi je la détiens, ses risques et quand je la vendrais.",
-      method: "Quatre règles que je suis chaque mois. Le détail de mes règles et mon journal de décisions restent dans mon dossier privé."
+    hints: {
+      name: "Radu",
+      close: "Fermer l'astuce",
+      lang: { text: "Vous préférez l'anglais ? Changez de langue ici.", action: "Passer en anglais" },
+      dock: { text: "Ce dock, c'est le menu : chaque icône ouvre une section." },
+      pause: { text: "Trop de mouvement ? Mettez les animations en pause ici.", action: "Pause" },
+      themeToDark: { text: "Vous lisez le soir ? Passez en mode nuit ici.", action: "Essayer" },
+      themeToLight: { text: "Vous préférez une page claire ? Passez en mode jour ici.", action: "Essayer" },
+      periods: { text: "Changez la période : 1 mois, 3 mois ou depuis le début.", action: "Voir 1 mois" },
+      chart: { text: "Passez la souris sur la courbe (ou touchez-la) pour lire chaque jour." },
+      receipt: { text: "Touchez une ligne du ticket pour lire pourquoi je la détiens.", action: "Ouvrir la 1re ligne" },
+      back: { text: "Mon portfolio complet, avec mon parcours et mon CV, est à un clic.", action: "Y aller" }
     },
-    tipClose: "Fermer",
-    tipFrom: "maintenant",
     hero: {
       titleBefore: "portefeuille ",
       titleSelected: "long terme",

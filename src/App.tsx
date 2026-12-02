@@ -7,7 +7,6 @@ import { MenuBar } from "./components/MenuBar";
 import { Method } from "./components/Method";
 import { Performance } from "./components/Performance";
 import { Receipt } from "./components/Receipt";
-import { SectionTip } from "./components/SectionTip";
 import { PrefsProvider } from "./hooks/usePrefs";
 
 export function App() {
@@ -23,7 +22,6 @@ export function App() {
         <Method />
       </main>
       <Footer />
-      <SectionTip />
       <Dock />
     </PrefsProvider>
   );

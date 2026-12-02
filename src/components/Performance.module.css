@@ -46,6 +46,7 @@
 
 /* segmented control */
 .periods {
+  position: relative;
   display: flex;
   padding: 3px;
   border-radius: 10px;
