@@ -25,7 +25,7 @@ export const SETTINGS: Settings = {
   portfolioUrl: "https://radu-portfolio-dusky.vercel.app",
   linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
   defaultLang: "en",
-  defaultTheme: "light"
+  defaultTheme: "dark"
 };
 
 export type SectionId = "performance" | "allocation" | "positions" | "method";
