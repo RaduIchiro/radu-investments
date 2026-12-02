@@ -175,35 +175,6 @@
   color: inherit;
 }
 
-.cursor {
-  position: absolute;
-  left: 150px;
-  top: 44px;
-  width: 18px;
-  pointer-events: none;
-  animation: wander 7s ease-in-out 1.6s infinite;
-}
-
-/* the mouse hovers over the menu items, as if someone were choosing */
-@keyframes wander {
-  0%,
-  100% {
-    transform: none;
-  }
-  25% {
-    transform: translate(-28px, -30px);
-  }
-  45% {
-    transform: translate(-28px, -30px);
-  }
-  70% {
-    transform: translate(-12px, 30px);
-  }
-  85% {
-    transform: translate(-12px, 30px);
-  }
-}
-
 /* ---------- folders ---------- */
 
 .folders {
@@ -303,9 +274,4 @@
     margin-top: 10px;
   }
 
-  .cursor {
-    left: auto;
-    right: 30px;
-    top: 30px;
-  }
 }

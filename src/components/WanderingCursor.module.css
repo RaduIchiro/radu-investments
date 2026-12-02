@@ -1,0 +1,43 @@
+/* positioned at the top-left corner of the desk; the keyframes move it with translate() */
+.mover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.press {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 2px 2px;
+}
+
+.cursor {
+  display: block;
+  width: 20px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+/* ring that spreads from the tip on each click */
+.ring {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  transform: scale(0);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mover {
+    display: none;
+  }
+}
