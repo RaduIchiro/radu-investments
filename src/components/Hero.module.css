@@ -181,6 +181,27 @@
   top: 44px;
   width: 18px;
   pointer-events: none;
+  animation: wander 7s ease-in-out 1.6s infinite;
+}
+
+/* the mouse hovers over the menu items, as if someone were choosing */
+@keyframes wander {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translate(-28px, -30px);
+  }
+  45% {
+    transform: translate(-28px, -30px);
+  }
+  70% {
+    transform: translate(-12px, 30px);
+  }
+  85% {
+    transform: translate(-12px, 30px);
+  }
 }
 
 /* ---------- folders ---------- */
@@ -255,11 +276,18 @@
 
 .folderIcon {
   width: 58px;
-  transition: transform 0.25s;
+  animation: bob 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.3s);
 }
 
-.folder:hover .folderIcon {
-  transform: translateY(-3px);
+@keyframes bob {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 @media (max-width: 1060px) {

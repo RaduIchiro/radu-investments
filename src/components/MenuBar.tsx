@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
-import { ArrowLeftIcon, MoonIcon, SunIcon } from "./Icons";
+import { ArrowLeftIcon, MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./Icons";
 import styles from "./MenuBar.module.css";
 
 /** Time in Nagoya, refreshed every 20 seconds (text only, no animation). */
@@ -19,7 +19,7 @@ function useNagoyaTime(lang: string): string {
 
 /** The thin menu bar of the desktop: monogram, app name, link back, language, theme, clock. */
 export function MenuBar() {
-  const { t, lang, theme, toggleLang, toggleTheme } = usePrefs();
+  const { t, lang, theme, paused, toggleLang, toggleTheme, togglePaused } = usePrefs();
   const time = useNagoyaTime(lang);
   return (
     <header className={styles.bar}>
@@ -34,6 +34,16 @@ export function MenuBar() {
         </a>
       </div>
       <div className={styles.right}>
+        <button
+          className={styles.tool}
+          type="button"
+          onClick={togglePaused}
+          aria-pressed={paused}
+          aria-label={paused ? t.play : t.pause}
+          title={paused ? t.play : t.pause}
+        >
+          {paused ? <PlayIcon /> : <PauseIcon />}
+        </button>
         <button className={styles.tool} type="button" onClick={toggleLang} aria-label={t.langLabel}>
           {t.langButton}
         </button>

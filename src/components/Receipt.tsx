@@ -42,14 +42,17 @@ export function Receipt() {
   const [open, setOpen] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const printed = useInView(ref, { threshold: 0.15, once: true });
+  const live = useInView(ref);
   const total = PORTFOLIO.positions.reduce((a, p) => a + p.weight, 0);
   const [y, m, d] = PORTFOLIO.updated.split("-");
   const date = lang === "fr" ? `${d}/${m}/${y}` : `${d}.${m}.${y}`;
 
   return (
     <Window id="positions" file={t.positions.file} title={t.positions.title} intro={t.positions.intro}>
-      <div ref={ref} className={styles.stage}>
-        <div className={styles.slot} aria-hidden="true" />
+      <div ref={ref} className={cx(styles.stage, live && "live")}>
+        <div className={styles.slot} aria-hidden="true">
+          <span className={cx("loop", styles.led)} />
+        </div>
         <div className={styles.clip}>
           <div className={cx(styles.paper, printed && styles.printed)}>
             <header className={styles.head}>

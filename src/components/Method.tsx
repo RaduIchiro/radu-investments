@@ -14,11 +14,12 @@ export function Method() {
   const { t } = usePrefs();
   const ref = useRef<HTMLOListElement>(null);
   const inView = useInView(ref, { threshold: 0.25, once: true });
+  const live = useInView(ref);
   return (
     <Window id="method" file={t.method.file} title={t.method.title}>
-      <ol ref={ref} className={cx(styles.notes, inView && styles.in)}>
+      <ol ref={ref} className={cx(styles.notes, inView && styles.in, live && "live")}>
         {t.method.items.map((item, i) => (
-          <li key={item.title} className={styles[INKS[i] ?? "yellow"]} style={{ "--r": TILT[i] ?? "0deg", "--i": i } as CSSVars}>
+          <li key={item.title} className={cx("loop", styles[INKS[i] ?? "yellow"])} style={{ "--r": TILT[i] ?? "0deg", "--i": i } as CSSVars}>
             <span className={cx("num", styles.n)}>{String(i + 1).padStart(2, "0")}</span>
             <h3>{item.title}</h3>
             <p>{item.text}</p>

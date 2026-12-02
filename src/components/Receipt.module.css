@@ -14,6 +14,23 @@
   box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35);
 }
 
+.led {
+  position: absolute;
+  right: 18px;
+  top: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4cd17a;
+  animation: led 1.6s steps(1) infinite;
+}
+
+@keyframes led {
+  50% {
+    opacity: 0.25;
+  }
+}
+
 .clip {
   margin-top: -6px;
   overflow: hidden;

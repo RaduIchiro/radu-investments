@@ -31,6 +31,26 @@
   height: 100%;
 }
 
+.bounce {
+  animation: bounce 0.9s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-14px);
+  }
+  50% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(-6px);
+  }
+}
+
 /* magnification: the hovered icon grows, its neighbours a little */
 .app:hover,
 .app:focus-visible {

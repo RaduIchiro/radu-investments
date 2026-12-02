@@ -5,9 +5,12 @@ import { storage } from "../lib/storage";
 interface Prefs {
   lang: Lang;
   theme: Theme;
+  /** User paused the looping animations. */
+  paused: boolean;
   t: Copy;
   toggleLang: () => void;
   toggleTheme: () => void;
+  togglePaused: () => void;
 }
 
 const PrefsContext = createContext<Prefs | null>(null);
@@ -18,6 +21,7 @@ const readTheme = (): Theme => (storage.get("theme") === "light" ? "light" : sto
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(readLang);
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const [paused, setPaused] = useState<boolean>(() => storage.get("paused") === "1");
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -29,10 +33,19 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     storage.set("theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.dataset.paused = paused ? "true" : "false";
+    storage.set("paused", paused ? "1" : "0");
+  }, [paused]);
+
   const toggleLang = useCallback(() => setLang((l) => (l === "en" ? "fr" : "en")), []);
   const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+  const togglePaused = useCallback(() => setPaused((p) => !p), []);
 
-  const value = useMemo<Prefs>(() => ({ lang, theme, t: COPY[lang], toggleLang, toggleTheme }), [lang, theme, toggleLang, toggleTheme]);
+  const value = useMemo<Prefs>(
+    () => ({ lang, theme, paused, t: COPY[lang], toggleLang, toggleTheme, togglePaused }),
+    [lang, theme, paused, toggleLang, toggleTheme, togglePaused]
+  );
 
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
 }

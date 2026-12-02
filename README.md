@@ -15,7 +15,8 @@ Vitrine publique de mon portefeuille d'investissement long terme chez Interactiv
 - Sommaire en quatre objets dessinés en SVG (calculatrice, graphique, ticket, bloc-notes)
 - Chaque section est une fenêtre : courbe en base 100 (1 mois, 3 mois, depuis le début), répartition en barres de « stockage », positions imprimées sur un ticket de caisse (chaque ligne s'ouvre sur sa thèse), méthode en post-it
 - Bouton anglais / français, thème jour / nuit (préférences mémorisées)
-- Animations discrètes (sélection qui s'étend, courbes qui se tracent, chiffres qui défilent, barres qui se remplissent, ticket qui s'imprime), uniquement en `transform` et `opacity`, jouées une fois ; aucune animation en boucle ; respecte « réduire les animations »
+- Animations d'entrée (sélection qui s'étend, courbes qui se tracent, chiffres qui défilent, barres qui se remplissent, ticket qui s'imprime) et petites animations en boucle (curseur qui hésite dans le menu, titre resélectionné, dossiers et objets qui flottent, calculatrice qui compte, point de la courbe qui pulse, reflet sur les barres, voyant de l'imprimante, post-it qui ondulent, icône du dock qui rebondit) ; uniquement `transform` et `opacity`, 60 images/s ; les boucles s'arrêtent hors de l'écran, avec le bouton pause de la barre de menu, et avec « réduire les animations »
+- Une courte explication s'affiche en notification la première fois qu'on arrive sur chaque section
 - Résumé texte et tableau de données pour les lecteurs d'écran ; le ticket tient sur un écran de téléphone sans défilement horizontal
 
 ## Prérequis

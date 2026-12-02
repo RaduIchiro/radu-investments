@@ -35,6 +35,19 @@
 .in li {
   opacity: 1;
   transform: rotate(var(--r));
+  /* starts after the entrance, so the entrance transition is not cut */
+  animation: sway 6s ease-in-out infinite;
+  animation-delay: calc(1.4s + var(--i) * 0.7s);
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  50% {
+    transform: rotate(calc(var(--r) + 1.4deg)) translateY(-2px);
+  }
 }
 
 .yellow {

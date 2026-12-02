@@ -22,14 +22,16 @@ function StorageBar<K extends string>({ title, slices, label }: BarProps<K>) {
   const { lang } = usePrefs();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { threshold: 0.4, once: true });
+  const live = useInView(ref);
   return (
-    <div ref={ref} className={cx(styles.row, inView && styles.in)}>
+    <div ref={ref} className={cx(styles.row, inView && styles.in, live && "live")}>
       <h3>{title}</h3>
       <div className={styles.track} aria-hidden="true">
         <div className={styles.fill}>
           {slices.map((s, i) => (
             <span key={s.key} style={{ width: `${s.weight}%`, background: SWATCH[i % SWATCH.length] }} />
           ))}
+          <span className={cx("loop", styles.sheen)} />
         </div>
       </div>
       <ul className={styles.legend}>

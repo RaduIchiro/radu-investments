@@ -65,3 +65,33 @@
 .on .handle {
   opacity: 1;
 }
+
+/* loop: the highlight is cleared and drawn again every 9 s, and the end handle blinks like a caret */
+.reselect {
+  animation: reselect 9s cubic-bezier(0.6, 0, 0.2, 1) 4s infinite;
+}
+
+@keyframes reselect {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  86% {
+    transform: scaleX(0);
+  }
+  87% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+}
+
+.blink {
+  animation: caret 1.2s steps(1) 2s infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0.25;
+  }
+}

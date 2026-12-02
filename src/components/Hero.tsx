@@ -14,20 +14,22 @@ export function Hero() {
   const { t, lang } = usePrefs();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { threshold: 0.3, once: true });
+  const sectionRef = useRef<HTMLElement>(null);
+  const live = useInView(sectionRef);
   const first = PORTFOLIO.series[0];
   const last = PORTFOLIO.series[PORTFOLIO.series.length - 1];
   const p = last && first ? (last.portfolio / first.portfolio - 1) * 100 : 0;
   const b = last && first ? (last.benchmark / first.benchmark - 1) * 100 : 0;
 
   return (
-    <section className={styles.hero} aria-labelledby="hero-title">
+    <section ref={sectionRef} className={cx(styles.hero, live && "live")} aria-labelledby="hero-title">
       <div className={cx("wrap", styles.desk)}>
         {/* desktop folders, one per section */}
         <ul className={styles.folders}>
           {SECTION_ORDER.map(({ id }, i) => (
             <li key={id} className={styles[`f${i}`]} style={{ "--i": i } as CSSVars}>
               <a href={`#${id}`} className={styles.folder}>
-                <FolderIcon className={styles.folderIcon} />
+                <FolderIcon className={cx("loop", styles.folderIcon)} />
                 <span>{t.sections[id]}</span>
               </a>
             </li>
@@ -38,7 +40,7 @@ export function Hero() {
           {PORTFOLIO.sample && <p className={styles.sample}>{t.sampleBanner}</p>}
           <h1 id="hero-title" className={styles.title}>
             {t.hero.titleBefore}
-            <Selection>{t.hero.titleSelected}</Selection>
+            <Selection loop>{t.hero.titleSelected}</Selection>
             {t.hero.titleAfter}
           </h1>
           <p className={styles.lede}>{t.hero.lede}</p>
@@ -85,7 +87,7 @@ export function Hero() {
                   </li>
                 ))}
               </ul>
-              <Cursor className={styles.cursor} />
+              <Cursor className={cx("loop", styles.cursor)} />
             </nav>
           </div>
         </div>

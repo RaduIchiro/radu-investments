@@ -16,7 +16,7 @@ export function Footer() {
         <Reveal className={styles.cta}>
           <p className={styles.big}>
             {t.footer.ctaBefore}
-            <Selection>{t.footer.ctaSelected}</Selection>
+            <Selection loop>{t.footer.ctaSelected}</Selection>
             {t.footer.ctaAfter}
           </p>
           <p className={styles.text}>{t.footer.ctaText}</p>

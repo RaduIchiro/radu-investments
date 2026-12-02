@@ -21,6 +21,7 @@ export function Performance() {
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useWidth(boxRef);
   const inView = useInView(boxRef, { threshold: 0.35, once: true });
+  const live = useInView(boxRef);
   const narrow = useMediaQuery("(max-width: 640px)");
   const height = narrow ? 260 : 360;
 
@@ -128,9 +129,11 @@ export function Performance() {
                 </div>
 
                 {last && (
-                  <div className={cx(styles.ends, inView && styles.endsIn)} aria-hidden="true">
+                  <div className={cx(styles.ends, inView && styles.endsIn, live && "live")} aria-hidden="true">
                     <span className={styles.dotB} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 3.5}px, ${geo.y(last.benchmark) - 3.5}px)` }} />
-                    <span className={styles.dotP} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 4.5}px, ${geo.y(last.portfolio) - 4.5}px)` }} />
+                    <span className={styles.dotP} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 4.5}px, ${geo.y(last.portfolio) - 4.5}px)` }}>
+                      <span className={cx("loop", styles.ring)} />
+                    </span>
                   </div>
                 )}
 

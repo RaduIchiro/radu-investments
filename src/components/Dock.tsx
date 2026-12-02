@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { SECTION_ORDER, SETTINGS } from "../content";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { usePrefs } from "../hooks/usePrefs";
@@ -11,11 +12,14 @@ const IDS = SECTION_ORDER.map((s) => s.id);
 export function Dock() {
   const { t } = usePrefs();
   const active = useActiveSection(IDS);
+  /* the icon of the section just reached bounces once, like an app opening */
+  const [bounce, setBounce] = useState<string | null>(null);
+  useEffect(() => setBounce(active), [active]);
   return (
     <nav className={styles.dock} aria-label={t.dockLabel}>
       {SECTION_ORDER.map(({ id }) => (
         <a key={id} className={cx(styles.app, active === id && styles.active)} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
-          <AppIcon id={id} className={styles.icon} />
+          <AppIcon id={id} className={cx(styles.icon, bounce === id && styles.bounce)} />
           <span className={styles.tip}>{t.sections[id]}</span>
         </a>
       ))}

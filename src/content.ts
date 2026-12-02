@@ -40,11 +40,17 @@ export interface Copy {
   langLabel: string;
   themeToDark: string;
   themeToLight: string;
+  pause: string;
+  play: string;
   appName: string;
   clockCity: string;
   dockLabel: string;
   backToPortfolio: string;
   sampleBanner: string;
+  /** Short explanation shown as a notification the first time a section comes on screen */
+  tips: Record<SectionId, string>;
+  tipClose: string;
+  tipFrom: string;
   hero: {
     /** The title is written in three parts: the middle one is shown as selected text */
     titleBefore: string;
@@ -137,11 +143,21 @@ export const COPY: Record<Lang, Copy> = {
     langLabel: "Français",
     themeToDark: "Night",
     themeToLight: "Day",
+    pause: "Pause animations",
+    play: "Play animations",
     appName: "Long-term portfolio",
     clockCity: "Nagoya",
     dockLabel: "Sections",
     backToPortfolio: "Portfolio",
     sampleBanner: "SAMPLE — illustrative figures, not the real account",
+    tips: {
+      performance: "Both lines start at 100: compare the slopes. Monthly deposits are not counted as gains, so only the investments themselves move the blue line.",
+      allocation: "Each bar is the whole portfolio. Region means where the money is exposed, not where a fund is registered.",
+      positions: "Every holding, printed like a receipt. Tap a line to read why I own it, its risks, and when I would sell.",
+      method: "Four rules I follow every month. The detailed rules and my decision log stay in my private file."
+    },
+    tipClose: "Close",
+    tipFrom: "now",
     hero: {
       titleBefore: "",
       titleSelected: "long-term",
@@ -250,11 +266,21 @@ export const COPY: Record<Lang, Copy> = {
     langLabel: "English",
     themeToDark: "Nuit",
     themeToLight: "Jour",
+    pause: "Mettre les animations en pause",
+    play: "Relancer les animations",
     appName: "Portefeuille long terme",
     clockCity: "Nagoya",
     dockLabel: "Sections",
     backToPortfolio: "Portfolio",
     sampleBanner: "EXEMPLE — chiffres d'illustration, pas le vrai compte",
+    tips: {
+      performance: "Les deux courbes partent de 100 : on compare les pentes. Les versements mensuels ne comptent pas comme des gains, seuls les placements font bouger la courbe bleue.",
+      allocation: "Chaque barre représente tout le portefeuille. La région indique où l'argent est exposé, pas où le fonds est immatriculé.",
+      positions: "Chaque ligne du portefeuille, imprimée comme un ticket de caisse. Touchez une ligne pour lire pourquoi je la détiens, ses risques et quand je la vendrais.",
+      method: "Quatre règles que je suis chaque mois. Le détail de mes règles et mon journal de décisions restent dans mon dossier privé."
+    },
+    tipClose: "Fermer",
+    tipFrom: "maintenant",
     hero: {
       titleBefore: "portefeuille ",
       titleSelected: "long terme",
