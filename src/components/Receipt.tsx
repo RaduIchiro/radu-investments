@@ -1,15 +1,20 @@
 import { useRef, useState } from "react";
 import { PORTFOLIO } from "../data/portfolio";
-import type { Position, ThesisPart } from "../data/types";
+import type { AssetType, Position, ThesisPart, TypeBucket } from "../data/types";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { pct, signedPct } from "../lib/format";
-import { cx } from "../lib/css";
+import { cx, type CSSVars } from "../lib/css";
 import { clickOn, Hint } from "./Hint";
 import { Window } from "./Window";
 import styles from "./Receipt.module.css";
 
 const PARTS: ThesisPart[] = ["why", "risk", "sell"];
+/** Delay between two printed lines (ms) */
+const LINE_MS = 85;
+/** Highlighter colour of the weight stroke, by type: ETFs blue, stocks yellow, money market and cash green */
+const INK: Record<AssetType, string> = { etf: "hl-blue", stock: "hl-yellow", moneyMarket: "hl-green", cash: "hl-green" };
+const BUCKET_INK: Record<TypeBucket, string> = { etf: "hl-blue", stock: "hl-yellow", cash: "hl-green" };
 /** Bar widths of the decorative barcode at the foot of the ticket */
 const BARCODE = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 1, 2, 1, 3, 2, 1, 1, 2, 1, 1, 3, 2, 1, 2];
 
@@ -48,16 +53,23 @@ export function Receipt() {
   const [y, m, d] = PORTFOLIO.updated.split("-");
   const date = lang === "fr" ? `${d}/${m}/${y}` : `${d}.${m}.${y}`;
   const firstWithThesis = PORTFOLIO.positions.find((p) => p.thesis)?.ticker;
+  const n = PORTFOLIO.positions.length;
+  const totalLine = n + 2;
+  const lines = n + 6;
+  /** Style of the k-th printed line: it appears k × LINE_MS after printing starts */
+  const at = (k: number): CSSVars => ({ "--n": k });
+  const balanced = Math.abs(total - 100) <= 0.5;
 
   return (
     <Window id="positions" file={t.positions.file} title={t.positions.title} intro={t.positions.intro}>
       <div ref={ref} className={cx(styles.stage, live && "live")}>
         <div className={styles.slot} aria-hidden="true">
           <span className={cx("loop", styles.led)} />
+          <span className={cx(styles.head2, printed && styles.headPrint)} style={{ "--lines": lines } as CSSVars} />
         </div>
         <div className={styles.clip}>
-          <div className={cx(styles.paper, printed && styles.printed)}>
-            <header className={styles.head}>
+          <div className={cx(styles.paper, printed && styles.printed)} style={{ "--feed": `${lines * LINE_MS + 500}ms`, "--step": `${LINE_MS}ms` } as CSSVars}>
+            <header className={cx(styles.head, styles.pl)} style={at(0)}>
               <p className={styles.shop}>{t.positions.shop}</p>
               <p>{t.positions.shopSub}</p>
               <p className="num">
@@ -65,18 +77,20 @@ export function Receipt() {
               </p>
             </header>
 
-            <div className={cx(styles.line, styles.cols)} aria-hidden="true">
+            <div className={cx(styles.line, styles.cols, styles.pl)} style={at(1)} aria-hidden="true">
               <span>{t.positions.item}</span>
               <span>{t.positions.weight}</span>
               <span>{t.positions.performance}</span>
             </div>
 
             <ul className={styles.rows}>
-              {PORTFOLIO.positions.map((p) => {
+              {PORTFOLIO.positions.map((p, i) => {
                 const isOpen = open === p.ticker;
                 const perf = p.performance;
                 const cells = (
                   <>
+                    {/* highlighter stroke as long as the line's weight (35 % of the row for a 35 % line) */}
+                    <span className={cx(styles.stroke, INK[p.type])} style={{ width: `${p.weight}%` }} aria-hidden="true" />
                     <span className={styles.item}>
                       <span className={cx("num", styles.ticker)}>{p.ticker}</span>
                       <span className={styles.name}>
@@ -90,7 +104,7 @@ export function Receipt() {
                   </>
                 );
                 return (
-                  <li key={p.ticker} className={cx(isOpen && styles.open)}>
+                  <li key={p.ticker} className={cx(styles.pl, isOpen && styles.open)} style={at(i + 2)}>
                     {p.thesis ? (
                       <button
                         type="button"
@@ -124,21 +138,30 @@ export function Receipt() {
               })}
             </ul>
 
-            <div className={cx(styles.line, styles.total)}>
+            <div className={cx(styles.line, styles.total, styles.pl)} style={at(totalLine)}>
               <span>{t.positions.total}</span>
               <span className="num">{pct(total, lang)}</span>
+              {/* stamp, struck once the total is printed; only when the weights really add up to 100 % */}
+              {balanced && (
+                <span className={styles.stamp} style={at(lines)} aria-hidden="true">
+                  {t.positions.stamp}
+                </span>
+              )}
             </div>
-            <div className={styles.subs}>
+            <div className={cx(styles.subs, styles.pl)} style={at(totalLine + 1)}>
               <span>{t.positions.subtotals}</span>
               {PORTFOLIO.allocation.type.map((s) => (
                 <span key={s.key}>
+                  <span className={cx(styles.chip, BUCKET_INK[s.key])} aria-hidden="true" />
                   {t.allocation.types[s.key]} <span className="num">{pct(s.weight, lang, 1)}</span>
                 </span>
               ))}
             </div>
 
-            <p className={styles.thanks}>{t.positions.thanks}</p>
-            <svg className={styles.barcode} viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+            <p className={cx(styles.thanks, styles.pl)} style={at(totalLine + 2)}>
+              {t.positions.thanks}
+            </p>
+            <svg className={cx(styles.barcode, styles.pl)} style={at(totalLine + 3)} viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
               {BARCODE.reduce<{ x: number; els: JSX.Element[] }>(
                 (acc, w, i) => {
                   if (i % 2 === 0) acc.els.push(<rect key={i} x={acc.x} y="0" width={w} height="26" />);

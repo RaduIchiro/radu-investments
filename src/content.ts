@@ -118,6 +118,8 @@ export interface Copy {
     parts: Record<ThesisPart, string>;
     kinds: Record<StatementKind, string>;
     total: string;
+    /** Stamp struck on the ticket once the total (100 %) is printed */
+    stamp: string;
     subtotals: string;
     thanks: string;
     note: string;
@@ -237,6 +239,7 @@ export const COPY: Record<Lang, Copy> = {
       parts: { why: "Why I own it", risk: "Risks", sell: "When I would sell" },
       kinds: { fact: "Fact", calculation: "Calc.", opinion: "Opinion", rule: "Rule" },
       total: "TOTAL",
+      stamp: "100 % ✓ CHECKED",
       subtotals: "Of which",
       thanks: "Thank you · Not investment advice",
       note: "Change since purchase: price against average purchase price, in the line's trading currency, before currency effects."
@@ -359,6 +362,7 @@ export const COPY: Record<Lang, Copy> = {
       parts: { why: "Pourquoi je la détiens", risk: "Risques", sell: "Quand je vendrais" },
       kinds: { fact: "Fait", calculation: "Calcul", opinion: "Opinion", rule: "Règle" },
       total: "TOTAL",
+      stamp: "100 % ✓ VÉRIFIÉ",
       subtotals: "Dont",
       thanks: "Merci · Pas un conseil en investissement",
       note: "Évolution depuis l'achat : cours comparé au prix d'achat moyen, dans la devise de cotation de la ligne, hors effet de change."
