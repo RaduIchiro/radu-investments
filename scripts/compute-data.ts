@@ -13,7 +13,7 @@
  *
  * Run: npm run compute-data
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, relative, resolve } from "node:path";
 import { INSTRUMENTS, ORDER } from "./instruments.ts";
@@ -32,7 +32,15 @@ const fail = (msg: string): never => {
   process.exit(1);
 };
 
-const fromRoot = relative(root, IBKR_DIR);
+/* compare real paths: on macOS /var is a link to /private/var, so a plain comparison can be fooled */
+const real = (p: string) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return fail("the IBKR export folder does not exist (see UPDATE.md, step 1)");
+  }
+};
+const fromRoot = relative(real(root), real(IBKR_DIR));
 if (!fromRoot.startsWith("..") && !isAbsolute(fromRoot)) fail("the IBKR export folder must be outside the project");
 if (existsSync(resolve(root, ".ibkr"))) fail("old .ibkr/ folder found inside the project: move it out (or delete it) first");
 
