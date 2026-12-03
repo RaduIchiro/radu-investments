@@ -24,7 +24,7 @@ export const SETTINGS: Settings = {
   name2: "Serban Nakamura",
   initials: "RN",
   portfolioUrl: "https://radu-portfolio-dusky.vercel.app",
-  linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
+  linkedin: "https://www.linkedin.com/in/radu-ichiro-serban-nakamura-117740278/",
   email: "radu.ichiro@gmail.com",
   defaultLang: "en",
   defaultTheme: "dark"
