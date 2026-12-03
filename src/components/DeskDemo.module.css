@@ -237,3 +237,48 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
+
+/* the clickable part of Claude's mouse: the arrow and its tag */
+.body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 2px 2px;
+}
+
+.body > * {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* a little hop when the other mouse copies the circled figure */
+.hop {
+  animation: hop 0.5s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-9px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+
+/* a wave when a visitor clicks Claude's mouse */
+.wave {
+  animation: wave 0.9s ease-in-out;
+}
+
+@keyframes wave {
+  15%,
+  55% {
+    transform: rotate(-14deg);
+  }
+  35%,
+  75% {
+    transform: rotate(10deg);
+  }
+}

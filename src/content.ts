@@ -76,6 +76,8 @@ export interface Copy {
     demoCopied: string;
     /** Name tag of the second demo cursor, which stands for Claude (the AI assistant) */
     demoClaude: string;
+    /** What Claude's name tag says for a moment when a visitor clicks that cursor */
+    demoClaudeHello: string;
   };
   contents: {
     title: string;
@@ -190,7 +192,8 @@ export const COPY: Record<Lang, Copy> = {
       ],
       menuLabel: "Shortcuts",
       demoCopied: "Copied",
-      demoClaude: "Claude"
+      demoClaude: "Claude",
+      demoClaudeHello: "Hello 👋"
     },
     contents: {
       title: "table of contents",
@@ -317,7 +320,8 @@ export const COPY: Record<Lang, Copy> = {
       ],
       menuLabel: "Raccourcis",
       demoCopied: "Copié",
-      demoClaude: "Claude"
+      demoClaude: "Claude",
+      demoClaudeHello: "Bonjour 👋"
     },
     contents: {
       title: "sommaire",

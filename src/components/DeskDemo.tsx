@@ -14,7 +14,9 @@ import styles from "./DeskDemo.module.css";
  * it again, copies the key figure, picks an item in the right-click menu (the menu closes, then a
  * right-click opens it again) and drags a folder away. A second mouse with a "Claude" name tag
  * works alongside, like a collaborator's cursor: it selects another folder, circles the key
- * figure just before it is copied, and puts the dragged folder back in its place. Every change
+ * figure (the other mouse then clicks inside the circle to copy it, and Claude hops), follows the
+ * other mouse for a moment, and puts the dragged folder back in its place. Visitors can click
+ * Claude's mouse: it waves and says hello. Every change
  * undoes itself. Only transform and opacity move; it waits while the desk is off screen or paused, and it
  * does not run at all with "reduce motion".
  *
@@ -32,6 +34,8 @@ const EASE = "cubic-bezier(0.45, 0, 0.25, 1)";
 const CLICK = styles.click ?? "";
 const RIPPLE = styles.ripple ?? "";
 const HELD = styles.held ?? "";
+const HOP = styles.hop ?? "";
+const WAVE = styles.wave ?? "";
 const CANCELLED = Symbol("cancelled");
 
 /** Restart a CSS animation class on an element (so a second click plays again). */
@@ -82,6 +86,17 @@ export function DeskDemo({ deskRef, active }: Props) {
   const aiPressRef = useRef<HTMLSpanElement>(null);
   const aiRingRef = useRef<HTMLSpanElement>(null);
   const circleRef = useRef<SVGSVGElement>(null);
+  const aiBodyRef = useRef<HTMLSpanElement>(null);
+  const [hello, setHello] = useState(false);
+  const helloTimer = useRef(0);
+  /* a visitor clicks Claude's mouse: it waves and says hello for a moment */
+  const greet = () => {
+    replay(aiBodyRef.current, WAVE);
+    setHello(true);
+    window.clearTimeout(helloTimer.current);
+    helloTimer.current = window.setTimeout(() => setHello(false), 1800);
+  };
+  useEffect(() => () => window.clearTimeout(helloTimer.current), []);
   const [peek, setPeek] = useState<Kind>("performance");
 
   useEffect(() => {
@@ -176,6 +191,12 @@ export function DeskDemo({ deskRef, active }: Props) {
       await wait(200);
       click();
       mark(fig).dataset.selected = "";
+      /* the click lands inside Claude's circle: the circle pulses and Claude's mouse hops */
+      const circle = circleRef.current;
+      if (circle?.dataset.show !== undefined) {
+        circle.animate([{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+        replay(aiBodyRef.current, HOP);
+      }
       await wait(250);
       if (toast) {
         toast.style.left = `${p.x + 18}px`;
@@ -270,6 +291,7 @@ export function DeskDemo({ deskRef, active }: Props) {
       const path = svg?.querySelector("path");
       if (!visible(fig) || !svg || !path) return;
       const c = pt(fig, 0.5, 0.5);
+      svg.style.transformOrigin = `${c.x}px ${c.y}px`;
       const rx = fig.offsetWidth / 2 + 18;
       const ry = fig.offsetHeight / 2 + 12;
       /* a loose loop that starts top left and overshoots its start, like a pen stroke */
@@ -313,6 +335,16 @@ export function DeskDemo({ deskRef, active }: Props) {
       }, 400);
     };
 
+    /** Claude's mouse follows the other one for a while, a little behind it, then lets it go */
+    const aiFollow = async (ms: number) => {
+      let left = ms;
+      while (left > 0) {
+        const m = new DOMMatrixReadOnly(getComputedStyle(cursor).transform);
+        await ai.moveTo({ x: Math.round(m.m41 - 48), y: Math.round(m.m42 + 36) }, 280, "ease-out");
+        left -= 280;
+      }
+    };
+
     /** Claude's mouse wanders to a quiet corner of the desk */
     const aiRest = async (fx: number, fy: number, ms = 1200) => ai.moveTo({ x: Math.round(desk.clientWidth * fx), y: Math.round(desk.clientHeight * fy) }, ms);
 
@@ -343,7 +375,7 @@ export function DeskDemo({ deskRef, active }: Props) {
         await Promise.all([dragTitle(), after(300, aiCircle)]);
         await copyFigure();
         hideCircle();
-        await Promise.all([useMenu(), aiRest(0.22, 0.8)]);
+        await Promise.all([useMenu(), after(200, () => aiFollow(3400)).then(() => aiRest(0.22, 0.8))]);
         await dragFolder("method");
         await Promise.all([openFolder("positions"), aiRest(0.3, 0.72, 1400)]);
         await wait(400);
@@ -419,10 +451,13 @@ export function DeskDemo({ deskRef, active }: Props) {
       {/* Claude's mouse, with its name tag, like a collaborator's cursor */}
       <span ref={aiRef} className={cx(styles.mover, styles.ai)} aria-hidden="true">
         <span ref={aiRingRef} className={styles.ring} />
-        <span ref={aiPressRef} className={styles.press}>
-          <Cursor className={styles.cursor} color="var(--claude)" />
+        {/* the arrow and its tag can be clicked (mouse only, it is a small surprise, not a control) */}
+        <span ref={aiBodyRef} className={styles.body} onClick={greet}>
+          <span ref={aiPressRef} className={styles.press}>
+            <Cursor className={styles.cursor} color="var(--claude)" />
+          </span>
+          <span className={styles.tag}>{hello ? t.hero.demoClaudeHello : t.hero.demoClaude}</span>
         </span>
-        <span className={styles.tag}>{t.hero.demoClaude}</span>
       </span>
       <span ref={cursorRef} className={styles.mover} aria-hidden="true">
         <span ref={ringRef} className={styles.ring} />
