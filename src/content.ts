@@ -14,6 +14,7 @@ export interface Settings {
   /** Link back to the main portfolio site */
   portfolioUrl: string;
   linkedin: string;
+  email: string;
   defaultLang: Lang;
   defaultTheme: Theme;
 }
@@ -24,6 +25,7 @@ export const SETTINGS: Settings = {
   initials: "RN",
   portfolioUrl: "https://radu-portfolio-dusky.vercel.app",
   linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
+  email: "radu.ichiro@gmail.com",
   defaultLang: "en",
   defaultTheme: "dark"
 };
@@ -137,6 +139,8 @@ export interface Copy {
     ctaAfter: string;
     ctaText: string;
     linkedin: string;
+    mail: string;
+    copied: string;
     disclaimer: string;
     source: (source: string, date: string, benchmark: string) => string;
     back: string;
@@ -263,6 +267,8 @@ export const COPY: Record<Lang, Copy> = {
       ctaAfter: " together",
       ctaText: "Global BBA student at NUCB, Nagoya. Looking for an investment banking internship, January to March 2027.",
       linkedin: "LinkedIn",
+      mail: "Email",
+      copied: "Address copied",
       disclaimer: "This is not investment advice.",
       source: (s, d, b) => `Data: ${s}, updated ${d}. Benchmark: ${b}.`,
       back: "My portfolio",
@@ -387,6 +393,8 @@ export const COPY: Record<Lang, Copy> = {
       ctaAfter: "",
       ctaText: "Étudiant en Global BBA à la NUCB, à Nagoya. Je cherche un stage en banque d'investissement, de janvier à mars 2027.",
       linkedin: "LinkedIn",
+      mail: "E-mail",
+      copied: "Adresse copiée",
       disclaimer: "Ceci n'est pas un conseil en investissement.",
       source: (s, d, b) => `Données : ${s}, mises à jour le ${d}. Indice de comparaison : ${b}.`,
       back: "Mon portfolio",

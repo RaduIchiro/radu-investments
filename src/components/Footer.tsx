@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { SETTINGS } from "../content";
 import { PORTFOLIO } from "../data/portfolio";
 import { usePrefs } from "../hooks/usePrefs";
@@ -10,6 +11,16 @@ import styles from "./Footer.module.css";
 export function Footer() {
   const { t, lang } = usePrefs();
   const b = PORTFOLIO.benchmark;
+  /* a mailto link does nothing when no mail app is set up: the address is also copied, and said so */
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 3500);
+    return () => clearTimeout(id);
+  }, [copied]);
+  const copy = () => {
+    navigator.clipboard?.writeText(SETTINGS.email).then(() => setCopied(true), () => {});
+  };
   return (
     <footer className={styles.footer}>
       <div className="wrap">
@@ -25,8 +36,16 @@ export function Footer() {
               <ArrowLeftIcon />
               {t.footer.back}
             </a>
-            <a href={SETTINGS.linkedin}>{t.footer.linkedin}</a>
+            <a href={SETTINGS.linkedin} target="_blank" rel="noopener noreferrer">
+              {t.footer.linkedin}
+            </a>
+            <a href={`mailto:${SETTINGS.email}`} onClick={copy}>
+              {t.footer.mail}
+            </a>
           </div>
+          <p className={styles.copied} data-show={copied || undefined} role="status">
+            {copied ? `✓ ${t.footer.copied} · ${SETTINGS.email}` : ""}
+          </p>
         </Reveal>
         <div className={styles.legal}>
           <p className={styles.disclaimer}>{t.footer.disclaimer}</p>

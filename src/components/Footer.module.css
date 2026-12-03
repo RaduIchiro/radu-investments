@@ -56,6 +56,21 @@
   height: 15px;
 }
 
+.copied {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.copied[data-show] {
+  opacity: 1;
+  transform: none;
+}
+
 .legal {
   display: grid;
   gap: 4px;
