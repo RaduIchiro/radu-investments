@@ -74,6 +74,8 @@ export interface Copy {
     menuLabel: string;
     /** Little bubble shown when the demo cursor copies the key figure */
     demoCopied: string;
+    /** Name tag of the second demo cursor, which stands for Claude (the AI assistant) */
+    demoClaude: string;
   };
   contents: {
     title: string;
@@ -187,7 +189,8 @@ export const COPY: Record<Lang, Copy> = {
         { label: "Read the method", target: "method" }
       ],
       menuLabel: "Shortcuts",
-      demoCopied: "Copied"
+      demoCopied: "Copied",
+      demoClaude: "Claude"
     },
     contents: {
       title: "table of contents",
@@ -313,7 +316,8 @@ export const COPY: Record<Lang, Copy> = {
         { label: "Lire la méthode", target: "method" }
       ],
       menuLabel: "Raccourcis",
-      demoCopied: "Copié"
+      demoCopied: "Copié",
+      demoClaude: "Claude"
     },
     contents: {
       title: "sommaire",

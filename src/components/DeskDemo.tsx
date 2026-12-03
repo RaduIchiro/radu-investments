@@ -12,8 +12,10 @@ import styles from "./DeskDemo.module.css";
  * A little scene played in a loop on the home desk, as if someone were using it: the mouse
  * double-clicks a folder (a small window opens, then closes), drags across the title to select
  * it again, copies the key figure, picks an item in the right-click menu (the menu closes, then a
- * right-click opens it again) and drags a folder away before it slides back. Every change undoes
- * itself. Only transform and opacity move; it waits while the desk is off screen or paused, and it
+ * right-click opens it again) and drags a folder away. A second mouse with a "Claude" name tag
+ * works alongside, like a collaborator's cursor: it selects another folder, circles the key
+ * figure just before it is copied, and puts the dragged folder back in its place. Every change
+ * undoes itself. Only transform and opacity move; it waits while the desk is off screen or paused, and it
  * does not run at all with "reduce motion".
  *
  * Targets are found by data attributes set in Hero.tsx: data-folder, data-demo="title|figure|
@@ -40,6 +42,26 @@ function replay(el: Element | null, cls: string) {
   el.classList.add(cls);
 }
 
+/** One animated mouse pointer: moves, clicks, double-clicks, holds the button. */
+function pointer(el: HTMLElement, press: HTMLElement | null, ring: HTMLElement | null, wait: (ms: number) => Promise<void>) {
+  const moveTo = async (p: Pt, ms: number, ease = EASE) => {
+    el.style.transition = `transform ${ms}ms ${ease}, opacity 0.4s`;
+    el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    await wait(ms);
+  };
+  const click = () => {
+    replay(press, CLICK);
+    replay(ring, RIPPLE);
+  };
+  const dblClick = async () => {
+    click();
+    await wait(170);
+    click();
+  };
+  const hold = (on: boolean) => press?.classList.toggle(HELD, on);
+  return { moveTo, click, dblClick, hold };
+}
+
 interface Props {
   deskRef: RefObject<HTMLElement>;
   /** The desk is on screen and animations are not paused */
@@ -56,12 +78,17 @@ export function DeskDemo({ deskRef, active }: Props) {
   const ringRef = useRef<HTMLSpanElement>(null);
   const peekRef = useRef<HTMLDivElement>(null);
   const toastRef = useRef<HTMLSpanElement>(null);
+  const aiRef = useRef<HTMLSpanElement>(null);
+  const aiPressRef = useRef<HTMLSpanElement>(null);
+  const aiRingRef = useRef<HTMLSpanElement>(null);
+  const circleRef = useRef<SVGSVGElement>(null);
   const [peek, setPeek] = useState<Kind>("performance");
 
   useEffect(() => {
     const desk = deskRef.current;
     const cursor = cursorRef.current;
-    if (reduced || !desk || !cursor) return;
+    const aiEl = aiRef.current;
+    if (reduced || !desk || !cursor || !aiEl) return;
     let cancelled = false;
     const touched = new Set<HTMLElement>();
     const $ = <T extends HTMLElement = HTMLElement>(sel: string) => desk.querySelector<T>(sel);
@@ -84,21 +111,13 @@ export function DeskDemo({ deskRef, active }: Props) {
       const r = el.getBoundingClientRect();
       return { x: Math.round(r.left - d.left + r.width * fx), y: Math.round(r.top - d.top + r.height * fy) };
     };
-    const moveTo = async (p: Pt, ms: number, ease = EASE) => {
-      cursor.style.transition = `transform ${ms}ms ${ease}, opacity 0.4s`;
-      cursor.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    /* the visitor's mouse, and Claude's */
+    const { moveTo, click, dblClick, hold } = pointer(cursor, pressRef.current, ringRef.current, wait);
+    const ai = pointer(aiEl, aiPressRef.current, aiRingRef.current, wait);
+    const after = async (ms: number, scene: () => Promise<void>) => {
       await wait(ms);
+      await scene();
     };
-    const click = () => {
-      replay(pressRef.current, CLICK);
-      replay(ringRef.current, RIPPLE);
-    };
-    const dblClick = async () => {
-      click();
-      await wait(170);
-      click();
-    };
-    const hold = (on: boolean) => pressRef.current?.classList.toggle(HELD, on);
 
     /* ---------- the scenes ---------- */
 
@@ -212,14 +231,90 @@ export function DeskDemo({ deskRef, active }: Props) {
       await moveTo({ x: p.x + dx, y: p.y + dy }, 950);
       hold(false);
       folder.style.transform = `translate(${dx}px, ${dy}px)`;
-      await wait(1000);
-      /* the folder slides back to its place */
-      delete folder.dataset.selected;
-      folder.style.transition = "transform 700ms cubic-bezier(0.3, 0.7, 0.2, 1)";
-      folder.style.transform = "";
-      await moveTo({ x: p.x + dx / 2, y: p.y + dy - 40 }, 700);
       await wait(300);
+      /* the visitor's mouse lets go and steps aside; Claude's mouse puts the folder back */
+      const away = { x: p.x + dx, y: p.y + dy };
+      await Promise.all([moveTo({ x: away.x + dx / 3, y: away.y - dy / 3 }, 800), ai.moveTo(away, 1000)]);
+      await wait(150);
+      ai.hold(true);
+      folder.style.transition = `transform 950ms ${EASE}`;
+      folder.style.transform = "rotate(3deg)";
+      await ai.moveTo(p, 950);
+      ai.hold(false);
+      folder.style.transform = "";
+      delete folder.dataset.selected;
+      await wait(300);
+      await ai.moveTo({ x: p.x - dx / 3, y: p.y + 70 }, 800);
     };
+
+    /* ---------- Claude's own scenes ---------- */
+
+    /** Claude selects a folder for a moment */
+    const aiSelect = async (id: string) => {
+      const folder = $(`[data-folder="${id}"]`);
+      if (!visible(folder)) return;
+      const p = pt(folder, 0.5, 0.35);
+      await ai.moveTo(p, 1100);
+      await wait(200);
+      ai.click();
+      mark(folder).dataset.selected = "";
+      await wait(1400);
+      delete folder.dataset.selected;
+      await ai.moveTo({ x: p.x + (p.x > desk.clientWidth / 2 ? -50 : 50), y: p.y + 70 }, 800);
+    };
+
+    /** Claude circles the key figure by hand; the circle stays until the figure has been copied */
+    const aiCircle = async () => {
+      const fig = $('[data-demo="figure"]');
+      const svg = circleRef.current;
+      const path = svg?.querySelector("path");
+      if (!visible(fig) || !svg || !path) return;
+      const c = pt(fig, 0.5, 0.5);
+      const rx = fig.offsetWidth / 2 + 18;
+      const ry = fig.offsetHeight / 2 + 12;
+      /* a loose loop that starts top left and overshoots its start, like a pen stroke */
+      const pts: Pt[] = [];
+      for (let i = 0; i <= 24; i++) {
+        const a = -2.3 + (i / 24) * Math.PI * 2.15;
+        const wobble = 1 + 0.04 * Math.sin(i * 1.7);
+        pts.push({ x: Math.round(c.x + Math.cos(a) * rx * wobble), y: Math.round(c.y + Math.sin(a) * ry * wobble) });
+      }
+      const first = pts[0]!;
+      path.setAttribute("d", pts.map((q, i) => `${i ? "L" : "M"}${q.x} ${q.y}`).join(""));
+      await ai.moveTo(first, 1000);
+      await wait(150);
+      ai.hold(true);
+      svg.dataset.show = "";
+      const DRAW = 1300;
+      path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: DRAW, easing: "ease-in-out", fill: "forwards" });
+      aiEl.animate(
+        pts.map((q) => ({ transform: `translate(${q.x}px, ${q.y}px)` })),
+        { duration: DRAW, easing: "ease-in-out", fill: "forwards" },
+      );
+      await wait(DRAW);
+      const last = pts[pts.length - 1]!;
+      aiEl.getAnimations().forEach((a) => a.cancel());
+      aiEl.style.transition = "none";
+      aiEl.style.transform = `translate(${last.x}px, ${last.y}px)`;
+      ai.hold(false);
+      await ai.moveTo({ x: last.x + 40, y: last.y + 60 }, 700);
+    };
+    const hideCircle = () => {
+      const svg = circleRef.current;
+      if (!svg) return;
+      delete svg.dataset.show;
+      /* rub the stroke out only once the circle has faded */
+      window.setTimeout(() => {
+        if (svg.dataset.show === undefined)
+          svg
+            .querySelector("path")
+            ?.getAnimations()
+            .forEach((a) => a.cancel());
+      }, 400);
+    };
+
+    /** Claude's mouse wanders to a quiet corner of the desk */
+    const aiRest = async (fx: number, fy: number, ms = 1200) => ai.moveTo({ x: Math.round(desk.clientWidth * fx), y: Math.round(desk.clientHeight * fy) }, ms);
 
     /** Put back everything the scene may have changed */
     const restore = () => {
@@ -230,21 +325,27 @@ export function DeskDemo({ deskRef, active }: Props) {
       });
       delete peekRef.current?.dataset.open;
       delete toastRef.current?.dataset.show;
+      hideCircle();
       hold(false);
+      ai.hold(false);
     };
 
     const run = async () => {
       const d = desk.getBoundingClientRect();
       cursor.style.transform = `translate(${Math.round(d.width * 0.62)}px, ${Math.round(d.height * 0.55)}px)`;
+      aiEl.style.transform = `translate(${Math.round(d.width * 0.3)}px, ${Math.round(d.height * 0.72)}px)`;
       await wait(1800);
       cursor.style.opacity = "1";
+      await wait(700);
+      aiEl.style.opacity = "1";
       for (;;) {
-        await openFolder("performance");
-        await dragTitle();
+        await Promise.all([openFolder("performance"), after(400, () => aiSelect("allocation"))]);
+        await Promise.all([dragTitle(), after(300, aiCircle)]);
         await copyFigure();
-        await useMenu();
+        hideCircle();
+        await Promise.all([useMenu(), aiRest(0.22, 0.8)]);
         await dragFolder("method");
-        await openFolder("positions");
+        await Promise.all([openFolder("positions"), aiRest(0.3, 0.72, 1400)]);
         await wait(400);
       }
     };
@@ -282,8 +383,20 @@ export function DeskDemo({ deskRef, active }: Props) {
         </div>
         {peek === "performance" ? (
           <svg className={styles.spark} viewBox="0 0 200 76">
-            <path d={linePath(xs, series.map((s) => y(s.benchmark)))} className={styles.sparkB} />
-            <path d={linePath(xs, series.map((s) => y(s.portfolio)))} className={styles.sparkP} />
+            <path
+              d={linePath(
+                xs,
+                series.map((s) => y(s.benchmark)),
+              )}
+              className={styles.sparkB}
+            />
+            <path
+              d={linePath(
+                xs,
+                series.map((s) => y(s.portfolio)),
+              )}
+              className={styles.sparkP}
+            />
           </svg>
         ) : (
           <ul className={styles.mini}>
@@ -298,6 +411,18 @@ export function DeskDemo({ deskRef, active }: Props) {
       </div>
       <span ref={toastRef} className={styles.toast} aria-hidden="true">
         ⌘C · {t.hero.demoCopied}
+      </span>
+      {/* Claude's circle around the key figure (an SVG pen stroke) */}
+      <svg ref={circleRef} className={styles.circle} aria-hidden="true">
+        <path pathLength={1} />
+      </svg>
+      {/* Claude's mouse, with its name tag, like a collaborator's cursor */}
+      <span ref={aiRef} className={cx(styles.mover, styles.ai)} aria-hidden="true">
+        <span ref={aiRingRef} className={styles.ring} />
+        <span ref={aiPressRef} className={styles.press}>
+          <Cursor className={styles.cursor} color="var(--claude)" />
+        </span>
+        <span className={styles.tag}>{t.hero.demoClaude}</span>
       </span>
       <span ref={cursorRef} className={styles.mover} aria-hidden="true">
         <span ref={ringRef} className={styles.ring} />

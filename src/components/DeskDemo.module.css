@@ -187,3 +187,53 @@
   opacity: 1;
   transform: none;
 }
+
+/* ---------- Claude's mouse ---------- */
+
+.ai .ring {
+  border-color: var(--claude);
+}
+
+/* name tag under the arrow, as collaborators' cursors show in shared documents */
+.tag {
+  position: absolute;
+  top: 24px;
+  left: 14px;
+  padding: 2px 8px;
+  border-radius: 6px 10px 10px 10px;
+  background: var(--claude);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* the circle Claude draws around the key figure */
+.circle {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.circle[data-show] {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+.circle path {
+  fill: none;
+  stroke: var(--claude);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}

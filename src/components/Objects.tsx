@@ -82,10 +82,10 @@ export function FolderIcon({ className }: Props) {
 
 /* ---------- mouse cursor ---------- */
 
-export function Cursor({ className }: Props) {
+export function Cursor({ className, color = "#111" }: Props & { color?: string }) {
   return (
     <svg className={className} viewBox="0 0 20 28" aria-hidden="true">
-      <path d="M2 2 L2 22 L7 17.5 L10.5 25.5 L14 24 L10.5 16 L17 16 Z" fill="#111" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M2 2 L2 22 L7 17.5 L10.5 25.5 L14 24 L10.5 16 L17 16 Z" fill={color} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
 }

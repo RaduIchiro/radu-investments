@@ -9,6 +9,8 @@
   --line: rgba(27, 27, 31, 0.1);
   --line2: rgba(27, 27, 31, 0.18);
   --accent: #2f6feb;
+  /* the second demo cursor, Claude */
+  --claude: #c96442;
   --select: #cfe1ff;
   --handle: #2f6feb;
   --index: #8a8a92;
@@ -59,6 +61,7 @@
   --line: rgba(255, 255, 255, 0.1);
   --line2: rgba(255, 255, 255, 0.18);
   --accent: #6b9cff;
+  --claude: #e08560;
   --select: rgba(70, 125, 240, 0.42);
   --handle: #6b9cff;
   --index: #9a9aa3;
