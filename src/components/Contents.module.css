@@ -63,12 +63,18 @@
 
 .obj {
   width: 72%;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.45s var(--spring);
 }
 
 .item:hover .obj,
 .item:focus-visible .obj {
   transform: translateY(-8px) rotate(-4deg) scale(1.04);
+}
+
+/* pressed: the object sinks back a little at once */
+.item:active .obj {
+  transform: translateY(-3px) rotate(-2deg) scale(0.97);
+  transition-duration: var(--press);
 }
 
 .label {

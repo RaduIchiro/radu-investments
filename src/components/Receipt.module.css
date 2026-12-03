@@ -166,6 +166,12 @@ button.line {
   transition: background-color 0.2s;
 }
 
+/* the line lights up as soon as it is pressed */
+button.line:active {
+  background: rgba(47, 111, 235, 0.2);
+  transition-duration: 0s;
+}
+
 button.line:hover,
 .open button.line {
   background: rgba(47, 111, 235, 0.1);

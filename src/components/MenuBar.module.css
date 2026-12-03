@@ -68,6 +68,12 @@
   color: var(--ink);
   font: 500 12.5px "Poppins", sans-serif;
   cursor: pointer;
+  transition: transform 0.35s var(--spring-bounce);
+}
+
+.tool:active {
+  transform: scale(0.9);
+  transition-duration: var(--press);
 }
 
 .tool:hover {
@@ -98,5 +104,13 @@
 @media (max-width: 380px) {
   .clock {
     display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

@@ -14,7 +14,7 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 10px 20px rgba(0, 0, 0, 0.08);
   opacity: 0;
   transform: translateY(-16px) rotate(0deg) scale(1.04);
-  transition: opacity 0.45s, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.45s, transform 0.7s var(--spring);
   transition-delay: calc(var(--i) * 110ms);
 }
 

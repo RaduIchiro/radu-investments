@@ -22,7 +22,7 @@
   width: 48px;
   height: 48px;
   transform-origin: center bottom;
-  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.4s var(--spring);
 }
 
 .icon {
@@ -52,15 +52,27 @@
 }
 
 /* magnification: the hovered icon grows, its neighbours a little */
-.app:hover,
 .app:focus-visible {
   transform: translateY(-10px) scale(1.28);
 }
 
-.app:hover + .app,
-.app:has(+ .app:hover) {
-  transform: translateY(-4px) scale(1.12);
+@media (hover: hover) {
+  .app:hover {
+    transform: translateY(-10px) scale(1.28);
+  }
+
+  .app:hover + .app,
+  .app:has(+ .app:hover) {
+    transform: translateY(-4px) scale(1.12);
+  }
 }
+
+/* pressed: the icon sinks a little at once, and springs back on release */
+.app:active {
+  transform: translateY(-6px) scale(1.16);
+  transition-duration: var(--press);
+}
+
 
 /* running-app dot under the section on screen */
 .app::after {
@@ -94,7 +106,7 @@
   pointer-events: none;
   opacity: 0;
   transform: translateX(-50%) translateY(4px) scale(0.8);
-  transition: opacity 0.15s, transform 0.15s;
+  transition: opacity 0.15s, transform 0.3s var(--spring);
 }
 
 .app:hover .tip,
@@ -125,5 +137,20 @@
   .app:hover + .app,
   .app:has(+ .app:hover) {
     transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dock {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* on touch screens the press shows even on narrow phones (after the rule above) */
+@media (hover: none) {
+  .app:active {
+    transform: scale(0.9);
   }
 }

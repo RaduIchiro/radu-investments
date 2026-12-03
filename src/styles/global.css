@@ -31,6 +31,25 @@
   color-scheme: light;
 }
 
+/*
+ * Motion: springs, as on Apple devices. --spring settles without overshoot (for things that appear
+ * or follow the pointer); --spring-bounce overshoots very slightly (only after a press). Written
+ * as CSS curves, so no library is needed; older browsers get a close ease-out.
+ */
+:root {
+  --spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring-bounce: cubic-bezier(0.2, 0.9, 0.3, 1.05);
+  /* a press reacts at once; the release springs back */
+  --press: 0.08s;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.029, 0.099, 0.189, 0.286, 0.382, 0.472, 0.553, 0.626, 0.688, 0.742, 0.788, 0.826, 0.858, 0.885, 0.907, 0.925, 0.939, 0.951, 0.961, 0.969, 0.975, 0.98, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 1);
+    --spring-bounce: linear(0, 0.028, 0.099, 0.194, 0.3, 0.407, 0.511, 0.605, 0.689, 0.761, 0.822, 0.872, 0.912, 0.943, 0.967, 0.984, 0.997, 1.005, 1.011, 1.014, 1.015, 1.015, 1.014, 1.013, 1.011, 1.01, 1.008, 1.007, 1.005, 1.004, 1.003, 1.002, 1);
+  }
+}
+
 :root[data-theme="dark"] {
   --bg: #141416;
   --surface: #1f1f23;
@@ -213,7 +232,7 @@ footer {
 .reveal {
   opacity: 0;
   transform: translateY(18px) scale(0.985);
-  transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.7s, transform 0.8s var(--spring);
 }
 
 .reveal.is-in {
@@ -230,15 +249,20 @@ footer {
   white-space: nowrap;
 }
 
+/*
+ * "Reduce motion": see the end of this block. "Reduce transparency" (in Dock, MenuBar, Hero):
+ * the translucent bars become solid, without blur.
+ */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  /* nothing slides, grows or loops any more, but soft fades and colour changes stay */
   *,
   *::before,
   *::after {
-    transition: none !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
     animation: none !important;
   }
 

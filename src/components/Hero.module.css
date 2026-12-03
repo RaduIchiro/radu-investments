@@ -54,7 +54,7 @@
   box-shadow: var(--shadow);
   opacity: 0;
   transform: translateY(14px) scale(0.97);
-  transition: opacity 0.6s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.6s, transform 0.7s var(--spring);
 }
 
 .widget.in,
@@ -271,6 +271,21 @@
   text-align: center;
 }
 
+.folder {
+  transition: transform 0.4s var(--spring-bounce);
+}
+
+.folder:active {
+  transform: scale(0.94);
+  transition-duration: var(--press);
+}
+
+/* a menu item lights up as soon as it is pressed */
+.menu a:active {
+  background: var(--accent);
+  color: #fff;
+}
+
 .folder:hover span,
 .folder:focus-visible span {
   background: var(--accent);
@@ -321,4 +336,12 @@
     margin-top: 10px;
   }
 
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .menu ul {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

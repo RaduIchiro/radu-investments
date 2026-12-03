@@ -42,7 +42,12 @@
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color 0.2s, color 0.2s, transform 0.4s var(--spring-bounce);
+}
+
+.pills a:active {
+  transform: scale(0.95);
+  transition-duration: 0.2s, 0.2s, var(--press);
 }
 
 .pills a:hover,

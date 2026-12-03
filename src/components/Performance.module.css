@@ -63,7 +63,12 @@
   color: var(--muted);
   font: 500 13px "Poppins", sans-serif;
   cursor: pointer;
-  transition: color 0.2s, background-color 0.2s;
+  transition: color 0.2s, background-color 0.2s, transform 0.35s var(--spring-bounce);
+}
+
+.period:active {
+  transform: scale(0.94);
+  transition-duration: 0.2s, 0.2s, var(--press);
 }
 
 .period:hover {

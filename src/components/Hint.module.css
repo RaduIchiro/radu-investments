@@ -121,6 +121,17 @@
   cursor: pointer;
 }
 
+.action,
+.close {
+  transition: transform 0.35s var(--spring-bounce);
+}
+
+.action:active,
+.close:active {
+  transform: scale(0.92);
+  transition-duration: var(--press);
+}
+
 .action:hover {
   background: #e6efff;
 }
