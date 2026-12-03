@@ -282,3 +282,127 @@
     transform: rotate(10deg);
   }
 }
+
+/* ---------- Claude's halo: a shimmering rim of colour, like a system intelligence glow ---------- */
+
+.halo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.45s, transform 0.6s var(--spring);
+}
+
+.halo[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* the rim: a 2px ring cut out of a spinning colour wheel */
+.rim {
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.rim i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d, 300px);
+  height: var(--d, 300px);
+  margin: calc(var(--d, 300px) / -2) 0 0 calc(var(--d, 300px) / -2);
+  background: conic-gradient(from 0deg, #ff6aa8, #b57bff, #5b9dff, #3ddbd0, #ffd166, #ff8a5c, #ff6aa8);
+}
+
+/* the colours turn once around while the halo is shown */
+.spin {
+  animation: haloSpin 3.2s linear forwards;
+}
+
+@keyframes haloSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* the soft glow: the same rim, thicker and blurred */
+.glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  filter: blur(9px);
+  opacity: 0.75;
+}
+
+.glow .rim {
+  padding: 5px;
+}
+
+/* ---------- Claude's rewrite of the line under the title ---------- */
+
+.ghost {
+  position: absolute;
+  z-index: 4;
+  margin: 0 !important;
+  pointer-events: none;
+  border-radius: 6px;
+  transition: opacity 0.22s, transform 0.3s var(--spring), background-color 0.15s;
+}
+
+.ghost[data-sel] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ghost[data-fade] {
+  opacity: 0;
+  transform: translateY(-5px) scale(0.99);
+}
+
+/* glowing caret at the end of the text being written */
+.caret {
+  display: none;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: linear-gradient(#5b9dff, #b57bff, #ff6aa8);
+  box-shadow: 0 0 8px rgba(181, 123, 255, 0.8);
+}
+
+.ghost[data-typing] .caret {
+  display: inline-block;
+}
+
+/* the ⌘Z keycap shown when Claude undoes its change */
+.keys {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  box-shadow: 0 2px 0 var(--line2), var(--shadow);
+  color: var(--ink);
+  font: 600 12px var(--mono);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px) scale(0.9);
+  transition: opacity 0.2s, transform 0.35s var(--spring);
+}
+
+.keys[data-show] {
+  opacity: 1;
+  transform: none;
+}

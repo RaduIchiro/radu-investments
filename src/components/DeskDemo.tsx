@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { COPY } from "../content";
 import { PORTFOLIO } from "../data/portfolio";
 import { useReducedMotion } from "../hooks/useMediaQuery";
 import { usePrefs } from "../hooks/usePrefs";
@@ -17,7 +18,9 @@ import styles from "./DeskDemo.module.css";
  * figure (the other mouse then clicks inside the circle to copy it, and Claude hops), follows the
  * other mouse for a moment, and puts the dragged folder back in its place. Visitors can click
  * Claude's mouse: it waves and says hello. Every change
- * undoes itself. Only transform and opacity move; it waits while the desk is off screen or paused, and it
+ * undoes itself. Whatever Claude touches lights up with a glowing, shimmering halo, and once a
+ * loop Claude rewrites the line under the title in the other language, letter by letter, before
+ * undoing it (⌘Z). Both texts are the site's own (content.ts), nothing is made up. Only transform and opacity move; it waits while the desk is off screen or paused, and it
  * does not run at all with "reduce motion".
  *
  * Targets are found by data attributes set in Hero.tsx: data-folder, data-demo="title|figure|
@@ -86,6 +89,10 @@ export function DeskDemo({ deskRef, active }: Props) {
   const aiPressRef = useRef<HTMLSpanElement>(null);
   const aiRingRef = useRef<HTMLSpanElement>(null);
   const circleRef = useRef<SVGSVGElement>(null);
+  const haloRef = useRef<HTMLDivElement>(null);
+  const keysRef = useRef<HTMLSpanElement>(null);
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const aiBodyRef = useRef<HTMLSpanElement>(null);
   const [hello, setHello] = useState(false);
   const helloTimer = useRef(0);
@@ -263,12 +270,119 @@ export function DeskDemo({ deskRef, active }: Props) {
       await ai.moveTo(p, 950);
       ai.hold(false);
       folder.style.transform = "";
+      halo(folder, 6, 14);
+      window.setTimeout(haloOff, 900);
       delete folder.dataset.selected;
       await wait(300);
       await ai.moveTo({ x: p.x - dx / 3, y: p.y + 70 }, 800);
     };
 
     /* ---------- Claude's own scenes ---------- */
+
+    /** The glowing halo, laid around an element Claude is changing */
+    const halo = (el: HTMLElement, pad: number, radius: number) => {
+      const h = haloRef.current;
+      if (!h) return;
+      const d = desk.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const w = r.width + pad * 2;
+      const ht = r.height + pad * 2;
+      h.style.left = `${Math.round(r.left - d.left - pad)}px`;
+      h.style.top = `${Math.round(r.top - d.top - pad)}px`;
+      h.style.width = `${Math.round(w)}px`;
+      h.style.height = `${Math.round(ht)}px`;
+      h.style.borderRadius = `${radius}px`;
+      h.style.setProperty("--d", `${Math.round(Math.hypot(w, ht) + 24)}px`);
+      h.querySelectorAll("i").forEach((spin) => replay(spin, styles.spin ?? ""));
+      h.dataset.on = "";
+    };
+    const haloOff = () => {
+      if (haloRef.current) delete haloRef.current.dataset.on;
+    };
+
+    /*
+     * Claude rewrites the line under the title in the other language, then undoes it. The page's
+     * own paragraph is hidden meanwhile and a copy of it is edited, so React's text is never touched.
+     */
+    let ghost: HTMLElement | null = null;
+    const aiRewrite = async () => {
+      const lede = $('[data-demo="lede"]');
+      if (!visible(lede)) return;
+      const original = lede.textContent ?? "";
+      const otherLang = langRef.current === "fr" ? "en" : "fr";
+      const other = COPY[otherLang].hero.lede;
+      const d = desk.getBoundingClientRect();
+      const r = lede.getBoundingClientRect();
+      const copy = lede.cloneNode(false) as HTMLElement;
+      copy.removeAttribute("data-demo");
+      copy.setAttribute("aria-hidden", "true");
+      copy.classList.add(styles.ghost ?? "");
+      const cs = getComputedStyle(lede);
+      Object.assign(copy.style, {
+        left: `${r.left - d.left}px`,
+        top: `${r.top - d.top}px`,
+        width: `${r.width}px`,
+        textAlign: cs.textAlign,
+        lineHeight: cs.lineHeight,
+        letterSpacing: cs.letterSpacing,
+      });
+      const text = document.createTextNode(original);
+      const caret = document.createElement("span");
+      caret.className = styles.caret ?? "";
+      copy.append(text, caret);
+      const show = (s: string) => (text.data = s);
+
+      await ai.moveTo(pt(lede, 0.04, 0.3), 1000);
+      await wait(150);
+      /* the copy takes the paragraph's place; Claude drags across it to select it */
+      desk.append(copy);
+      ghost = copy;
+      lede.style.opacity = "0";
+      ai.hold(true);
+      halo(lede, 12, 16);
+      copy.dataset.sel = "";
+      await ai.moveTo(pt(lede, 0.96, 0.8), 600, "linear");
+      ai.hold(false);
+      await wait(250);
+      /* the old words dissolve, the new ones are written in, a few letters at a time */
+      copy.dataset.fade = "";
+      await wait(260);
+      delete copy.dataset.sel;
+      copy.lang = otherLang;
+      show("");
+      copy.dataset.typing = "";
+      delete copy.dataset.fade;
+      const STEP = Math.max(3, Math.ceil(other.length / 20));
+      for (let n = STEP; n < other.length + STEP; n += STEP) {
+        show(other.slice(0, n));
+        await wait(50);
+      }
+      delete copy.dataset.typing;
+      await ai.moveTo(pt(lede, 0.98, 1.25), 600);
+      await wait(1500);
+      /* ⌘Z: the original comes back at once */
+      const keys = keysRef.current;
+      const at = pt(lede, 0.98, 1.25);
+      if (keys) {
+        keys.style.left = `${at.x - 64}px`;
+        keys.style.top = `${at.y - 6}px`;
+        keys.dataset.show = "";
+      }
+      ai.click();
+      copy.dataset.fade = "";
+      await wait(220);
+      copy.lang = langRef.current;
+      show(original);
+      delete copy.dataset.fade;
+      await wait(500);
+      lede.style.opacity = "";
+      copy.remove();
+      ghost = null;
+      haloOff();
+      await wait(500);
+      delete keys?.dataset.show;
+      await ai.moveTo({ x: at.x - 60, y: at.y + 90 }, 800);
+    };
 
     /** Claude selects a folder for a moment */
     const aiSelect = async (id: string) => {
@@ -279,8 +393,10 @@ export function DeskDemo({ deskRef, active }: Props) {
       await wait(200);
       ai.click();
       mark(folder).dataset.selected = "";
+      halo(folder, 6, 14);
       await wait(1400);
       delete folder.dataset.selected;
+      haloOff();
       await ai.moveTo({ x: p.x + (p.x > desk.clientWidth / 2 ? -50 : 50), y: p.y + 70 }, 800);
     };
 
@@ -307,6 +423,7 @@ export function DeskDemo({ deskRef, active }: Props) {
       await wait(150);
       ai.hold(true);
       svg.dataset.show = "";
+      halo(fig, 14, 18);
       const DRAW = 1300;
       path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: DRAW, easing: "ease-in-out", fill: "forwards" });
       aiEl.animate(
@@ -323,6 +440,7 @@ export function DeskDemo({ deskRef, active }: Props) {
     };
     const hideCircle = () => {
       const svg = circleRef.current;
+      haloOff();
       if (!svg) return;
       delete svg.dataset.show;
       /* rub the stroke out only once the circle has faded */
@@ -358,6 +476,10 @@ export function DeskDemo({ deskRef, active }: Props) {
       delete peekRef.current?.dataset.open;
       delete toastRef.current?.dataset.show;
       hideCircle();
+      ghost?.remove();
+      const lede = $('[data-demo="lede"]');
+      if (lede) lede.style.opacity = "";
+      delete keysRef.current?.dataset.show;
       hold(false);
       ai.hold(false);
     };
@@ -375,6 +497,7 @@ export function DeskDemo({ deskRef, active }: Props) {
         await Promise.all([dragTitle(), after(300, aiCircle)]);
         await copyFigure();
         hideCircle();
+        await aiRewrite();
         await Promise.all([useMenu(), after(200, () => aiFollow(3400)).then(() => aiRest(0.22, 0.8))]);
         await dragFolder("method");
         await Promise.all([openFolder("positions"), aiRest(0.3, 0.72, 1400)]);
@@ -443,6 +566,20 @@ export function DeskDemo({ deskRef, active }: Props) {
       </div>
       <span ref={toastRef} className={styles.toast} aria-hidden="true">
         ⌘C · {t.hero.demoCopied}
+      </span>
+      {/* the glowing halo around what Claude is changing: a sharp rim and a soft glow */}
+      <div ref={haloRef} className={styles.halo} aria-hidden="true">
+        <span className={styles.glow}>
+          <span className={styles.rim}>
+            <i />
+          </span>
+        </span>
+        <span className={styles.rim}>
+          <i />
+        </span>
+      </div>
+      <span ref={keysRef} className={styles.keys} aria-hidden="true">
+        ⌘Z
       </span>
       {/* Claude's circle around the key figure (an SVG pen stroke) */}
       <svg ref={circleRef} className={styles.circle} aria-hidden="true">

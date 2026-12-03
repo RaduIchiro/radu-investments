@@ -45,7 +45,9 @@ export function Hero() {
             <Selection>{t.hero.titleSelected}</Selection>
             {t.hero.titleAfter}
           </h1>
-          <p className={styles.lede}>{t.hero.lede}</p>
+          <p className={styles.lede} data-demo="lede">
+            {t.hero.lede}
+          </p>
 
           <div ref={ref} className={styles.stage}>
             {/* the key figure, as a desktop widget */}
@@ -85,9 +87,7 @@ export function Hero() {
               <ul>
                 {t.hero.menu.map((m) => (
                   <li key={m.target}>
-                    <a href={`#${m.target}`}>
-                      {m.label}
-                    </a>
+                    <a href={`#${m.target}`}>{m.label}</a>
                   </li>
                 ))}
               </ul>
