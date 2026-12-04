@@ -81,12 +81,10 @@ export interface Copy {
   };
   contents: {
     title: string;
-    intro: string;
   };
   performance: {
     file: string;
     title: string;
-    intro: string;
     periods: Record<PeriodId, string>;
     periodsLabel: string;
     portfolio: string;
@@ -100,7 +98,6 @@ export interface Copy {
   allocation: {
     file: string;
     title: string;
-    intro: string;
     byType: string;
     byRegion: string;
     bySector: string;
@@ -112,7 +109,6 @@ export interface Copy {
   positions: {
     file: string;
     title: string;
-    intro: string;
     shop: string;
     shopSub: string;
     ticket: string;
@@ -196,13 +192,11 @@ export const COPY: Record<Lang, Copy> = {
       demoClaudeHello: "Hello 👋"
     },
     contents: {
-      title: "table of contents",
-      intro: "Four files on the desk."
+      title: "table of contents"
     },
     performance: {
       file: "performance.chart",
       title: "performance over time",
-      intro: "Portfolio and MSCI World, both rebased to 100 at the start of the period.",
       periods: { "1m": "1M", "3m": "3M", all: "Since inception" },
       periodsLabel: "Period",
       portfolio: "Portfolio",
@@ -216,7 +210,6 @@ export const COPY: Record<Lang, Copy> = {
     allocation: {
       file: "allocation.storage",
       title: "allocation",
-      intro: "How the portfolio is filled, in percent.",
       byType: "By type",
       byRegion: "By region",
       bySector: "By sector",
@@ -238,7 +231,6 @@ export const COPY: Record<Lang, Copy> = {
     positions: {
       file: "positions.receipt",
       title: "positions",
-      intro: "Every line, its weight and its change since purchase. Tap a line to read the thesis.",
       shop: "RADU · INVESTMENTS",
       shopSub: "Long-term portfolio · Interactive Brokers",
       ticket: "Ticket",
@@ -324,13 +316,11 @@ export const COPY: Record<Lang, Copy> = {
       demoClaudeHello: "Bonjour 👋"
     },
     contents: {
-      title: "sommaire",
-      intro: "Quatre dossiers sur le bureau."
+      title: "sommaire"
     },
     performance: {
       file: "performance.graphique",
       title: "performance dans le temps",
-      intro: "Le portefeuille et le MSCI World, tous deux ramenés à 100 au début de la période.",
       periods: { "1m": "1 M", "3m": "3 M", all: "Depuis le début" },
       periodsLabel: "Période",
       portfolio: "Portefeuille",
@@ -344,7 +334,6 @@ export const COPY: Record<Lang, Copy> = {
     allocation: {
       file: "repartition.stockage",
       title: "répartition",
-      intro: "Comment le portefeuille est rempli, en pourcentage.",
       byType: "Par type",
       byRegion: "Par région",
       bySector: "Par secteur",
@@ -366,7 +355,6 @@ export const COPY: Record<Lang, Copy> = {
     positions: {
       file: "positions.ticket",
       title: "positions",
-      intro: "Chaque ligne, son poids et son évolution depuis l'achat. Touchez une ligne pour lire sa thèse.",
       shop: "RADU · INVESTMENTS",
       shopSub: "Portefeuille long terme · Interactive Brokers",
       ticket: "Ticket",

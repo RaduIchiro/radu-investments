@@ -12,7 +12,7 @@ import styles from "./Receipt.module.css";
 const PARTS: ThesisPart[] = ["why", "risk", "sell"];
 /** Delay between two printed lines (ms) */
 const LINE_MS = 85;
-/** Highlighter colour of the weight stroke, by type: ETFs blue, stocks yellow, money market and cash green */
+/** Highlighter colour of the ticker stroke, by type: ETFs blue, stocks yellow, money market and cash green */
 const INK: Record<AssetType, string> = { etf: "hl-blue", stock: "hl-yellow", moneyMarket: "hl-green", cash: "hl-green" };
 const BUCKET_INK: Record<TypeBucket, string> = { etf: "hl-blue", stock: "hl-yellow", cash: "hl-green" };
 /** Bar widths of the decorative barcode at the foot of the ticket */
@@ -61,7 +61,7 @@ export function Receipt() {
   const balanced = Math.abs(total - 100) <= 0.5;
 
   return (
-    <Window id="positions" file={t.positions.file} title={t.positions.title} intro={t.positions.intro}>
+    <Window id="positions" file={t.positions.file} title={t.positions.title}>
       <div ref={ref} className={cx(styles.stage, live && "live")}>
         <div className={styles.slot} aria-hidden="true">
           <span className={cx("loop", styles.led)} />
@@ -89,10 +89,12 @@ export function Receipt() {
                 const perf = p.performance;
                 const cells = (
                   <>
-                    {/* highlighter stroke as long as the line's weight (35 % of the row for a 35 % line) */}
-                    <span className={cx(styles.stroke, INK[p.type])} style={{ width: `${p.weight}%` }} aria-hidden="true" />
                     <span className={styles.item}>
-                      <span className={cx("num", styles.ticker)}>{p.ticker}</span>
+                      {/* a highlighter swipe that fits the ticker exactly, coloured by type */}
+                      <span className={cx("num", styles.ticker)}>
+                        <span className={cx(styles.stroke, INK[p.type])} aria-hidden="true" />
+                        <span className={styles.tickerText}>{p.ticker}</span>
+                      </span>
                       <span className={styles.name}>
                         {p.name[lang]} · {t.positions.types[p.type]}
                       </span>

@@ -11,7 +11,7 @@
   font-size: clamp(48px, 10vw, 120px);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
 }
 
 .text {

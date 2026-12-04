@@ -1,5 +1,5 @@
 /* "Trader's desktop": a light computer desktop (windows, folders, dock, text selection)
-   with paper objects on it (receipt, post-its, highlighters). Poppins + IBM Plex Mono for figures. */
+   with paper objects on it (receipt, post-its, highlighters). SF Pro (Apple's system font) + SF Mono for figures. */
 :root {
   --bg: #f3f3f1;
   --surface: #ffffff;
@@ -29,7 +29,9 @@
   --hl-ink: #1f1f24;
   --menubar-h: 32px;
   --dock-h: 76px;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* SF Pro on Apple devices (the system font), the closest system font elsewhere */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
 
@@ -92,7 +94,9 @@ body {
   padding-bottom: calc(var(--dock-h) + 24px);
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.6 "Poppins", system-ui, sans-serif;
+  font: 400 16px/1.55 var(--sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   transition: background-color 0.4s, color 0.4s;
 }
@@ -232,14 +236,17 @@ footer {
 }
 
 /* scroll reveal (see components/Reveal.tsx) */
+/* it "materialises": the blur clears as it settles, like a surface coming into focus */
 .reveal {
   opacity: 0;
+  filter: blur(5px);
   transform: translateY(18px) scale(0.985);
-  transition: opacity 0.7s, transform 0.8s var(--spring);
+  transition: opacity 0.6s, filter 0.5s ease-out, transform 0.8s var(--spring);
 }
 
 .reveal.is-in {
   opacity: 1;
+  filter: none;
   transform: none;
 }
 
@@ -271,6 +278,7 @@ footer {
 
   .reveal {
     opacity: 1;
+    filter: none;
     transform: none;
   }
 }

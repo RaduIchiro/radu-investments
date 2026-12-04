@@ -19,7 +19,6 @@ export function Contents() {
           <h2 id="contents-title" className={styles.title}>
             {t.contents.title}
           </h2>
-          <p className={styles.intro}>{t.contents.intro}</p>
         </Reveal>
         <ol ref={ref} className={cx(styles.grid, live && "live")}>
           {SECTION_ORDER.map(({ id, ink }, i) => {

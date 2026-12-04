@@ -70,7 +70,7 @@ export function Performance() {
   const hp = hover !== null ? points[hover] : undefined;
 
   return (
-    <Window id="performance" file={t.performance.file} title={t.performance.title} intro={t.performance.intro}>
+    <Window id="performance" file={t.performance.file} title={t.performance.title}>
 
         <div className={styles.toolbar}>
           <ul className={styles.legend}>

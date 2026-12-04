@@ -60,7 +60,7 @@ export function AppIcon({ id, className }: Props & { id: SectionId | "home" }) {
         </g>
       )}
       {id === "home" && (
-        <text x="24" y="30.5" textAnchor="middle" fill="#fff" fontFamily="Poppins, sans-serif" fontWeight="600" fontSize="16" letterSpacing="-0.5">
+        <text x="24" y="30.5" textAnchor="middle" fill="#fff" fontFamily="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" fontWeight="600" fontSize="16" letterSpacing="-0.5">
           RN
         </text>
       )}

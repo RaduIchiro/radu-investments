@@ -145,14 +145,12 @@
 
 .stroke {
   position: absolute;
-  left: 2px;
-  top: 7px;
-  bottom: 7px;
-  border-radius: 3px;
-  opacity: 0.6;
+  inset: 1px -4px 0;
+  border-radius: 3px 5px 4px 3px;
+  opacity: 0.75;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+  transition: transform 0.45s var(--spring);
   transition-delay: calc(var(--n) * var(--step, 85ms) + 500ms);
 }
 
@@ -213,8 +211,14 @@ button.line:hover,
 }
 
 .ticker {
+  position: relative;
+  align-self: flex-start;
   font-weight: 500;
   font-size: 14px;
+}
+
+.tickerText {
+  position: relative;
 }
 
 .name {

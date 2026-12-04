@@ -24,9 +24,13 @@
 }
 
 .title {
+  /* two lines, between the folders: SF Pro is narrower than the old font, so the width is set */
+  max-width: 6.4em;
+  margin-inline: auto;
   font-size: clamp(46px, 10vw, 124px);
   line-height: 0.98;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .lede {

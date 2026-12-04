@@ -49,11 +49,57 @@ function replay(el: Element | null, cls: string) {
   el.classList.add(cls);
 }
 
+/** Ids of the SVG motion-blur filters drawn below, one per thing that moves */
+const BLUR_IDS = ["mb-you", "mb-claude", "mb-folder"] as const;
+type BlurId = (typeof BLUR_IDS)[number];
+/** How much of a frame's travel becomes blur, and the most blur allowed (px) */
+const BLUR_K = 0.32;
+const BLUR_MAX = 7;
+
+/**
+ * Motion blur while an element moves: every frame (display-synced, requestAnimationFrame) the
+ * element's live on-screen position is read, and its speed along x and y becomes a blur along
+ * x and y, so it smears in the direction it travels, more when fast, none when still. Only the
+ * filter's numbers change; the move itself stays a compositor transform.
+ */
+const blurLoops = new WeakMap<HTMLElement, number>();
+function motionBlur(el: HTMLElement, id: BlurId, ms: number) {
+  const fe = document.querySelector<SVGFEGaussianBlurElement>(`#${id} feGaussianBlur`);
+  if (!fe) return;
+  const live = () => {
+    const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    return { x: m.m41, y: m.m42 };
+  };
+  const prevLoop = blurLoops.get(el);
+  if (prevLoop) cancelAnimationFrame(prevLoop);
+  let last = live();
+  let lastT = performance.now();
+  const end = lastT + ms + 80;
+  el.style.filter = `url(#${id})`;
+  const frame = (now: number) => {
+    const cur = live();
+    const dt = Math.max(1, now - lastT) / (1000 / 60);
+    const sx = Math.min(BLUR_MAX, (Math.abs(cur.x - last.x) / dt) * BLUR_K);
+    const sy = Math.min(BLUR_MAX, (Math.abs(cur.y - last.y) / dt) * BLUR_K);
+    fe.setAttribute("stdDeviation", `${sx.toFixed(2)} ${sy.toFixed(2)}`);
+    last = cur;
+    lastT = now;
+    if (now < end) blurLoops.set(el, requestAnimationFrame(frame));
+    else {
+      fe.setAttribute("stdDeviation", "0 0");
+      el.style.filter = "";
+      blurLoops.delete(el);
+    }
+  };
+  blurLoops.set(el, requestAnimationFrame(frame));
+}
+
 /** One animated mouse pointer: moves, clicks, double-clicks, holds the button. */
-function pointer(el: HTMLElement, press: HTMLElement | null, ring: HTMLElement | null, wait: (ms: number) => Promise<void>) {
+function pointer(el: HTMLElement, press: HTMLElement | null, ring: HTMLElement | null, wait: (ms: number) => Promise<void>, blurId: BlurId) {
   const moveTo = async (p: Pt, ms: number, ease = EASE) => {
     el.style.transition = `transform ${ms}ms ${ease}, opacity 0.4s`;
     el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    motionBlur(el, blurId, ms);
     await wait(ms);
   };
   const click = () => {
@@ -134,8 +180,8 @@ export function DeskDemo({ deskRef, active }: Props) {
       return { x: Math.round(r.left - d.left + r.width * fx), y: Math.round(r.top - d.top + r.height * fy) };
     };
     /* the visitor's mouse, and Claude's */
-    const { moveTo, click, dblClick, hold } = pointer(cursor, pressRef.current, ringRef.current, wait);
-    const ai = pointer(aiEl, aiPressRef.current, aiRingRef.current, wait);
+    const { moveTo, click, dblClick, hold } = pointer(cursor, pressRef.current, ringRef.current, wait, "mb-you");
+    const ai = pointer(aiEl, aiPressRef.current, aiRingRef.current, wait, "mb-claude");
     const after = async (ms: number, scene: () => Promise<void>) => {
       await wait(ms);
       await scene();
@@ -256,6 +302,7 @@ export function DeskDemo({ deskRef, active }: Props) {
       const dy = p.y - 110 > 30 ? -110 : 110;
       folder.style.transition = `transform 950ms ${EASE}`;
       folder.style.transform = `translate(${dx}px, ${dy}px) rotate(-4deg)`;
+      motionBlur(folder, "mb-folder", 950);
       await moveTo({ x: p.x + dx, y: p.y + dy }, 950);
       hold(false);
       folder.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -267,6 +314,7 @@ export function DeskDemo({ deskRef, active }: Props) {
       ai.hold(true);
       folder.style.transition = `transform 950ms ${EASE}`;
       folder.style.transform = "rotate(3deg)";
+      motionBlur(folder, "mb-folder", 950);
       await ai.moveTo(p, 950);
       ai.hold(false);
       folder.style.transform = "";
@@ -339,7 +387,6 @@ export function DeskDemo({ deskRef, active }: Props) {
       ghost = copy;
       lede.style.opacity = "0";
       ai.hold(true);
-      halo(lede, 12, 16);
       copy.dataset.sel = "";
       await ai.moveTo(pt(lede, 0.96, 0.8), 600, "linear");
       ai.hold(false);
@@ -472,6 +519,7 @@ export function DeskDemo({ deskRef, active }: Props) {
         ["selected", "demo", "hot", "closed", "flash"].forEach((k) => delete el.dataset[k]);
         el.style.transform = "";
         el.style.transition = "";
+        el.style.filter = "";
       });
       delete peekRef.current?.dataset.open;
       delete toastRef.current?.dataset.show;
@@ -526,6 +574,16 @@ export function DeskDemo({ deskRef, active }: Props) {
 
   return (
     <>
+      {/* motion-blur filters: their blur along x and y is set every frame while something moves */}
+      <svg className={styles.filters} aria-hidden="true" focusable="false">
+        <defs>
+          {BLUR_IDS.map((id) => (
+            <filter key={id} id={id} filterUnits="userSpaceOnUse" x="-120" y="-120" width="480" height="480">
+              <feGaussianBlur stdDeviation="0 0" />
+            </filter>
+          ))}
+        </defs>
+      </svg>
       <div ref={peekRef} className={styles.peek} aria-hidden="true">
         <div className={styles.peekBar}>
           <span className={styles.dots}>

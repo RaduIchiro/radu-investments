@@ -51,7 +51,7 @@ export function Allocation() {
   const { t } = usePrefs();
   const a = PORTFOLIO.allocation;
   return (
-    <Window id="allocation" file={t.allocation.file} title={t.allocation.title} intro={t.allocation.intro}>
+    <Window id="allocation" file={t.allocation.file} title={t.allocation.title}>
       <div className={styles.rows}>
         <StorageBar title={t.allocation.byType} slices={a.type} label={(k) => t.allocation.types[k]} />
         <StorageBar title={t.allocation.byRegion} slices={a.region} label={(k) => t.allocation.regions[k]} />
