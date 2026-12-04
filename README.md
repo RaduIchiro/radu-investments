@@ -6,7 +6,7 @@ Vitrine publique de mon portefeuille d'investissement long terme chez Interactiv
 
 **Aucun montant n'est publié** : seulement des pourcentages et des courbes en base 100. Ce n'est pas un conseil en investissement.
 
-**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · police système SF Pro et SF Mono (IBM Plex Mono auto-hébergée en secours). Graphiques en SVG faits main, sans bibliothèque.
+**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · police système SF Pro partout (chiffres tabulaires). Graphiques en SVG faits main, sans bibliothèque.
 
 ## Fonctionnalités
 

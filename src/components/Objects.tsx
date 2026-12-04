@@ -99,7 +99,7 @@ export function Calculator({ className }: Props) {
       <rect x="22" y="10" width="76" height="120" rx="12" fill="#2b2b31" />
       <rect x="22" y="10" width="76" height="60" rx="12" fill="#fff" opacity="0.05" />
       <rect x="31" y="20" width="58" height="26" rx="4" fill="#cfe6c4" />
-      <text x="83" y="39" textAnchor="end" fontFamily="IBM Plex Mono, monospace" fontSize="14" fill="#2d4a22">
+      <text x="83" y="39" textAnchor="end" fontFamily="-apple-system, BlinkMacSystemFont, system-ui, sans-serif" fontSize="14" fill="#2d4a22">
         100.00
       </text>
       <rect className="loop calc-blink" x="85.5" y="27" width="1.6" height="14" fill="#2d4a22" />

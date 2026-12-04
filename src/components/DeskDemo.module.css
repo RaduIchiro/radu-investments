@@ -103,6 +103,7 @@
   background: var(--surface2);
   border-bottom: 1px solid var(--line);
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
 }
 
@@ -156,6 +157,7 @@
   background: var(--paper);
   color: var(--paper-ink);
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 1.75;
 }

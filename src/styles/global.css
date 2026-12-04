@@ -1,5 +1,5 @@
 /* "Trader's desktop": a light computer desktop (windows, folders, dock, text selection)
-   with paper objects on it (receipt, post-its, highlighters). SF Pro (Apple's system font) + SF Mono for figures. */
+   with paper objects on it (receipt, post-its, highlighters). SF Pro (Apple's system font) everywhere, with tabular figures for numbers. */
 :root {
   --bg: #f3f3f1;
   --surface: #ffffff;
@@ -31,7 +31,8 @@
   --dock-h: 76px;
   /* SF Pro on Apple devices (the system font), the closest system font elsewhere */
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, "IBM Plex Mono", Menlo, Consolas, monospace;
+  /* figures use SF Pro too, with tabular (fixed-width) digits so columns line up */
+  --mono: var(--sans);
   color-scheme: light;
 }
 
@@ -140,9 +141,10 @@ footer {
   padding: clamp(40px, 6vw, 80px) 0;
 }
 
-/* every figure: monospaced, aligned digits */
+/* every figure: SF Pro with tabular (aligned) digits */
 .num {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   letter-spacing: 0;
