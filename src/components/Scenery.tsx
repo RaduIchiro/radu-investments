@@ -1,193 +1,397 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import styles from "./Scenery.module.css";
 
 /**
- * Strips of the paper landscape between the sections, so the collage runs to the end of the page:
- * the sky (clouds, birds, a small sun), a range of peaks with pines, red canyon mesas and the river,
- * a meadow of flowers, and the sunset that closes the page. The sheets of the sections overlap their
- * edges, as if pasted on top. Each strip drifts a little against the scroll (transform only), only
- * while on screen. Original drawings; colours follow the theme.
+ * A travel journal between the sections: paper keepsakes glued on the page (a train ticket, stamps,
+ * a postcard, a scrap of map, a luggage tag, instant photos, a postmark, a ginkgo leaf, and a sealed
+ * envelope at the end). Each gap shows a different handful, so scrolling down reads like turning
+ * the pages of the trip. The pieces drift a little against the scroll, each at its own depth,
+ * only while on screen. Original drawings; the paper keeps its light colours in both themes.
  */
 
-export type SceneKind = "sky" | "peaks" | "canyon" | "meadow" | "sunset";
+export type SceneKind = "departure" | "route" | "postcard" | "notes" | "arrival";
 
-function rand(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
+const P = "#fbf3e2";
+const P2 = "#f1e2c2";
+const INK = "#2a211c";
+const MUTED = "#8a7a68";
+const RED = "#c4513a";
+const TEAL = "#4f7c8c";
+const SKY = "#bfe0dc";
+const SKY2 = "#e4f1ec";
+const ROCK = "#d9714e";
+const ROCK2 = "#b5532f";
+const GREEN = "#6f8f4e";
+const PINE = "#2f5d46";
+const GOLD = "#e9a93b";
+const SNOW = "#fffaf0";
+const HAND = "Georgia, serif";
+
+/** A rectangle with perforated (stamp) edges: semicircle bites every `step` units. */
+function perf(w: number, h: number, step = 10, r = 3.2): string {
+  let d = "M0 0";
+  for (let x = 0; x < w; x += step) d += ` L${x + step / 2 - r} 0 A${r} ${r} 0 0 0 ${x + step / 2 + r} 0`;
+  d += ` L${w} 0`;
+  for (let y = 0; y < h; y += step) d += ` L${w} ${y + step / 2 - r} A${r} ${r} 0 0 0 ${w} ${y + step / 2 + r}`;
+  d += ` L${w} ${h}`;
+  for (let x = w; x > 0; x -= step) d += ` L${x - step / 2 + r} ${h} A${r} ${r} 0 0 0 ${x - step / 2 - r} ${h}`;
+  d += ` L0 ${h}`;
+  for (let y = h; y > 0; y -= step) d += ` L0 ${y - step / 2 + r} A${r} ${r} 0 0 0 0 ${y - step / 2 - r}`;
+  return d + " Z";
 }
 
-function pine(x: number, base: number, h: number): string {
-  const w = h * 0.36;
-  return `M${x} ${base - h} L${x + w * 0.3} ${base - h * 0.62} L${x + w * 0.18} ${base - h * 0.62} L${x + w * 0.42} ${base - h * 0.3} L${x + w * 0.26} ${base - h * 0.3} L${x + w * 0.5} ${base - h * 0.06} L${x + w * 0.07} ${base - h * 0.06} L${x + w * 0.07} ${base} L${x - w * 0.07} ${base} L${x - w * 0.07} ${base - h * 0.06} L${x - w * 0.5} ${base - h * 0.06} L${x - w * 0.26} ${base - h * 0.3} L${x - w * 0.42} ${base - h * 0.3} L${x - w * 0.18} ${base - h * 0.62} L${x - w * 0.3} ${base - h * 0.62} Z`;
-}
+const STAMP = perf(100, 120);
 
-function Hiker({ x, y, flip = false }: { x: number; y: number; flip?: boolean }) {
-  return (
-    <g className={styles.figure} transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
-      <circle cx="0" cy="-15.5" r="2.4" />
-      <path d="M-2.2 -12.5 L2.4 -12.5 L2.8 -5 L1.6 0 L0.2 0 L0.4 -4.5 L-0.6 -4.5 L-1.4 0 L-2.8 0 L-2.4 -5 Z" />
-      <path d="M-5.4 -12 L-2.2 -12.2 L-2.2 -6 L-5 -6.4 Z" />
-    </g>
-  );
-}
-
-function Birds({ x, y, n, seed }: { x: number; y: number; n: number; seed: number }) {
-  const r = rand(seed);
-  return (
-    <g className={styles.flock}>
-      {Array.from({ length: n }, (_, i) => (
-        <path
-          key={i}
-          className={styles.bird}
-          style={{ animationDelay: `${(r() * 0.9).toFixed(2)}s` }}
-          transform={`translate(${(x + i * 20 + r() * 18).toFixed(1)} ${(y + Math.abs(i - n / 2) * 5 + r() * 14).toFixed(1)}) scale(${(0.7 + r() * 0.4).toFixed(2)})`}
-          d="M-9 0 C-6 -3.5 -3 -3.5 0 0.5 C3 -3.5 6 -3.5 9 0 C6 -1.6 3 -1 0 2.4 C-3 -1 -6 -1.6 -9 0 Z"
-        />
-      ))}
-    </g>
-  );
-}
-
-function Cloud({ x, y, s, flip = false, className }: { x: number; y: number; s: number; flip?: boolean; className?: string }) {
-  return (
-    <g className={cx(styles.cloudG, className)} transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
-      <path className={styles.cloud} d="M0 60 C-18 30 10 6 40 16 C46 -18 100 -26 122 6 C146 -26 206 -16 214 26 C246 22 266 50 250 70 L10 74 C-6 74 -10 66 0 60 Z" />
-      <path className={styles.cloudShade} d="M2 64 C60 72 140 58 200 66 C226 70 244 64 252 60 C256 70 250 74 240 74 L10 74 C0 74 -4 68 2 64 Z" />
-    </g>
-  );
-}
-
-function Flowers({ x0, x1, base, n, seed }: { x0: number; x1: number; base: number; n: number; seed: number }) {
-  const r = rand(seed);
-  return (
-    <g>
-      {Array.from({ length: n }, (_, i) => {
-        const x = x0 + r() * (x1 - x0);
-        const y = base - r() * 34;
-        const c = i % 5 === 0 ? styles.flower3 : i % 2 ? styles.flower : styles.flower2;
-        return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={(3.5 + r() * 5.5).toFixed(1)} className={c} />;
-      })}
-    </g>
-  );
-}
-
-const FOREST = (() => {
-  const r = rand(21);
-  const out: { x: number; h: number }[] = [];
-  for (let x = -10; x < 1460; x += 22 + r() * 26) out.push({ x, h: 50 + r() * 70 });
-  return out;
+const BARS = (() => {
+  const w = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 2];
+  let x = 212;
+  return w.map((bw) => {
+    const r = { x, w: bw };
+    x += bw + 1.6;
+    return r;
+  });
 })();
 
-function Scene({ kind }: { kind: SceneKind }) {
+function Ticket({ fr }: { fr: boolean }) {
+  return (
+    <svg viewBox="0 0 260 110">
+      <path d="M6 0 H254 Q260 0 260 6 V46 A9 9 0 0 0 260 64 V104 Q260 110 254 110 H6 Q0 110 0 104 V64 A9 9 0 0 0 0 46 V6 Q0 0 6 0 Z" fill={P} />
+      <rect x="14" y="12" width="170" height="22" rx="3" fill={RED} />
+      <text x="24" y="27.5" fill={SNOW} fontSize="11" fontWeight="700" letterSpacing="2">
+        {fr ? "EXPRESS LONG TERME" : "LONG-TERM EXPRESS"}
+      </text>
+      <text x="16" y="62" fill={INK} fontSize="21" fontWeight="800" letterSpacing="-0.5">
+        NAGOYA
+      </text>
+      <text x="16" y="82" fill={INK} fontSize="12.5" fontWeight="600">
+        {fr ? "→ et bien plus loin" : "→ and much further"}
+      </text>
+      <text x="16" y="99" fill={MUTED} fontSize="8" letterSpacing="1.2">
+        {fr ? "VOITURE 1 · PLACE 12A · ALLER SIMPLE" : "CAR 1 · SEAT 12A · ONE WAY"}
+      </text>
+      <line x1="198" y1="8" x2="198" y2="102" stroke={MUTED} strokeWidth="1.2" strokeDasharray="3 4" />
+      {BARS.map((b) => (
+        <rect key={b.x} x={b.x} y="18" width={b.w} height="62" fill={INK} />
+      ))}
+      <text x="228" y="96" fill={MUTED} fontSize="8" textAnchor="middle">
+        No 0042
+      </text>
+    </svg>
+  );
+}
+
+function Stamp({ art }: { art: "peak" | "pine" | "wave" }) {
+  return (
+    <svg viewBox="0 0 100 120">
+      <path d={STAMP} fill={P} />
+      <rect x="10" y="10" width="80" height="78" fill={art === "wave" ? SKY2 : SKY} />
+      {art === "peak" && (
+        <>
+          <circle cx="68" cy="34" r="11" fill={GOLD} />
+          <path d="M10 88 L44 40 L58 58 L66 50 L90 80 V88 Z" fill={ROCK} />
+          <path d="M44 40 L52 51 L46 50 L40 46 Z" fill={SNOW} />
+          <path d="M44 40 L58 58 L54 88 L36 88 Z" fill={ROCK2} opacity="0.55" />
+        </>
+      )}
+      {art === "pine" && (
+        <>
+          <rect x="10" y="74" width="80" height="14" fill={GREEN} />
+          <path d="M36 22 L50 46 H43 L54 64 H45 L56 78 H16 L27 64 H18 L29 46 H22 Z" fill={PINE} />
+          <path d="M66 36 L76 54 H71 L80 70 H52 L61 54 H56 Z" fill="#3f7a5a" />
+        </>
+      )}
+      {art === "wave" && (
+        <>
+          <circle cx="30" cy="30" r="10" fill={RED} />
+          <path d="M10 66 C26 50 42 50 50 62 C40 58 34 64 40 70 C52 54 70 50 90 60 V88 H10 Z" fill={TEAL} />
+          <path d="M10 76 C30 68 50 80 70 72 C78 69 84 70 90 72 V88 H10 Z" fill="#3b6271" />
+        </>
+      )}
+      <rect x="10" y="10" width="80" height="78" fill="none" stroke={INK} strokeOpacity="0.15" />
+      <text x="12" y="106" fill={INK} fontSize="13" fontWeight="800">
+        2026
+      </text>
+      <text x="88" y="106" fill={RED} fontSize="8" fontWeight="700" textAnchor="end" letterSpacing="1">
+        RN
+      </text>
+    </svg>
+  );
+}
+
+function Postmark({ city, date }: { city: string; date: string }) {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 230 120">
+      <g fill="none" stroke={RED} strokeOpacity="0.75" strokeWidth="2.4">
+        <circle cx="58" cy="60" r="52" />
+        <circle cx="58" cy="60" r="38" strokeWidth="1.4" />
+        {[38, 52, 66, 80].map((y) => (
+          <path key={y} d={`M116 ${y} c12 -8 24 8 36 0 s24 -8 36 0 s24 8 36 0`} />
+        ))}
+      </g>
+      <defs>
+        <path id={id} d="M14 60 A44 44 0 0 1 102 60" />
+      </defs>
+      <text fill={RED} fillOpacity="0.8" fontSize="12" fontWeight="800" letterSpacing="3">
+        <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">
+          {city}
+        </textPath>
+      </text>
+      <text x="58" y="66" fill={RED} fillOpacity="0.8" fontSize="13" fontWeight="700" textAnchor="middle">
+        {date}
+      </text>
+      <text x="58" y="84" fill={RED} fillOpacity="0.8" fontSize="9" fontWeight="700" textAnchor="middle" letterSpacing="2">
+        ★ ★ ★
+      </text>
+    </svg>
+  );
+}
+
+const VEINS = [-60, -42, -24, -8, 8, 24, 42, 60].map((a) => {
+  const r = (a * Math.PI) / 180;
+  return { a, x: 55 + Math.sin(r) * 52, y: 74 - Math.cos(r) * 52 };
+});
+
+function Ginkgo() {
+  return (
+    <svg viewBox="0 0 110 130">
+      <path d="M55 126 C54 108 54 92 55 74" fill="none" stroke="#a8782c" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M55 76 C26 74 6 50 6 24 C14 12 34 6 50 12 L55 30 L60 12 C76 6 96 12 104 24 C104 50 84 74 55 76 Z"
+        fill={GOLD}
+        stroke={SNOW}
+        strokeWidth="2.5"
+        paintOrder="stroke"
+      />
+      <g stroke="#c98a24" strokeWidth="1" opacity="0.7">
+        {VEINS.map((v) => (
+          <line key={v.a} x1="55" y1="74" x2={v.x.toFixed(1)} y2={v.y.toFixed(1)} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function MapScrap({ fr }: { fr: boolean }) {
+  return (
+    <svg viewBox="0 0 230 170">
+      <path d="M6 10 L40 4 L70 9 L104 2 L140 8 L172 3 L206 9 L226 6 L222 40 L228 80 L220 118 L226 160 L190 166 L150 160 L110 167 L70 161 L34 168 L4 162 L9 120 L2 80 L8 44 Z" fill="#ece2c4" />
+      <g fill="none" stroke="#b9a77c" strokeWidth="1.3">
+        <path d="M120 40 C160 30 196 52 186 82 C176 110 130 112 112 92 C96 74 98 46 120 40 Z" />
+        <path d="M134 56 C156 52 172 66 166 82 C160 96 138 98 128 86 C120 74 122 60 134 56 Z" />
+        <path d="M146 68 C154 66 160 72 156 78 C152 84 144 82 142 76 C141 72 142 69 146 68 Z" />
+        <path d="M30 120 C50 100 80 104 84 124 C88 144 54 152 38 142 C26 136 24 128 30 120 Z" />
+      </g>
+      <path d="M4 60 C40 70 60 50 90 66 C120 82 110 130 150 140 C180 148 200 130 226 138" fill="none" stroke="#8cbfd0" strokeWidth="5" strokeLinecap="round" />
+      <path d="M30 150 C50 120 70 108 92 100 C116 92 120 74 150 72" fill="none" stroke={RED} strokeWidth="2.6" strokeDasharray="1 7" strokeLinecap="round" />
+      <circle cx="30" cy="150" r="4" fill={RED} />
+      <path d="M144 66 l12 12 m0 -12 l-12 12" stroke={RED} strokeWidth="3.4" strokeLinecap="round" />
+      <g transform="translate(200 30)">
+        <path d="M0 -14 L5 4 L0 0 L-5 4 Z" fill={INK} />
+        <text y="18" fill={INK} fontSize="10" fontWeight="800" textAnchor="middle">
+          N
+        </text>
+      </g>
+      <text x="16" y="28" fill={MUTED} fontSize="10" fontStyle="italic" fontFamily={HAND}>
+        {fr ? "le chemin, pas la ligne droite" : "the path, not a straight line"}
+      </text>
+    </svg>
+  );
+}
+
+function Polaroid({ art, caption }: { art: "lake" | "city"; caption: string }) {
+  return (
+    <svg viewBox="0 0 150 180">
+      <rect width="150" height="180" rx="2" fill="#fffdf7" />
+      <svg x="12" y="12" width="126" height="126" viewBox="0 0 126 126">
+        {art === "lake" ? (
+          <>
+            <rect width="126" height="126" fill={SKY} />
+            <circle cx="92" cy="30" r="12" fill={GOLD} />
+            <path d="M0 74 L30 40 L52 62 L74 36 L126 80 V126 H0 Z" fill="#9db4c8" />
+            <path d="M30 40 L38 50 L30 48 L24 47 Z M74 36 L84 46 L76 45 L68 43 Z" fill={SNOW} />
+            <rect y="80" width="126" height="46" fill="#7fb2c2" />
+            <path d="M8 88 h30 M50 96 h40 M20 106 h26 M70 112 h34" stroke={SNOW} strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" />
+            {[6, 22, 102, 116].map((x, i) => (
+              <path key={x} d={`M${x} ${48 + (i % 2) * 8} l9 34 h-18 Z`} fill={PINE} />
+            ))}
+          </>
+        ) : (
+          <>
+            <rect width="126" height="126" fill="#f6c58f" />
+            <rect y="40" width="126" height="40" fill="#ef9f6c" />
+            <circle cx="40" cy="74" r="20" fill="#fbe3a6" />
+            <path d="M0 126 V86 H14 V70 H26 V92 H38 V60 H46 L48 50 L50 60 H56 V96 H70 V78 H84 V64 H92 V88 H104 V74 H116 V90 H126 V126 Z" fill="#5a4058" />
+            <path d="M88 64 L88 40 L90 32 L92 40 L92 64 Z" fill="#5a4058" />
+            <g fill="#fbe3a6">
+              <rect x="40" y="68" width="3" height="4" />
+              <rect x="49" y="76" width="3" height="4" />
+              <rect x="74" y="86" width="3" height="4" />
+              <rect x="96" y="96" width="3" height="4" />
+              <rect x="18" y="98" width="3" height="4" />
+            </g>
+          </>
+        )}
+      </svg>
+      <text x="75" y="164" fill={INK} fontSize="14" fontStyle="italic" fontFamily={HAND} textAnchor="middle">
+        {caption}
+      </text>
+    </svg>
+  );
+}
+
+function Postcard({ fr }: { fr: boolean }) {
+  const lines = fr ? ["Patience,", "un mois après", "l'autre. — R."] : ["Patience,", "one month at", "a time. — R."];
+  return (
+    <svg viewBox="0 0 250 165">
+      <rect width="250" height="165" rx="2" fill={P} />
+      <rect x="8" y="8" width="128" height="149" fill={SKY} />
+      <circle cx="96" cy="44" r="16" fill={GOLD} />
+      <path d="M8 100 L40 60 L60 84 L86 52 L136 104 V157 H8 Z" fill={ROCK} />
+      <path d="M86 52 L136 104 L110 104 Z" fill={ROCK2} opacity="0.5" />
+      <path d="M8 124 C40 116 80 130 136 120 V157 H8 Z" fill={GREEN} />
+      <text x="16" y="28" fill={INK} fontSize="10" fontWeight="800" letterSpacing="1.5">
+        {fr ? "BONS BAISERS" : "GREETINGS"}
+      </text>
+      <line x1="146" y1="16" x2="146" y2="150" stroke={MUTED} strokeOpacity="0.5" />
+      <g transform="translate(206 12) scale(0.32)">
+        <path d={STAMP} fill={P2} />
+        <rect x="10" y="10" width="80" height="78" fill={TEAL} />
+        <circle cx="50" cy="48" r="20" fill={GOLD} />
+      </g>
+      {lines.map((l, i) => (
+        <text key={i} x="154" y={62 + i * 16} fill={INK} fontSize="12" fontStyle="italic" fontFamily={HAND}>
+          {l}
+        </text>
+      ))}
+      {[116, 132, 148].map((y) => (
+        <line key={y} x1="154" y1={y} x2="238" y2={y} stroke={MUTED} strokeOpacity="0.45" />
+      ))}
+    </svg>
+  );
+}
+
+function Tag({ fr }: { fr: boolean }) {
+  return (
+    <svg viewBox="0 -24 110 254">
+      <path d="M55 26 C44 4 26 -10 8 -22" fill="none" stroke="#a8865a" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M30 0 H80 L110 30 V220 Q110 230 100 230 H10 Q0 230 0 220 V30 Z" fill="#e7c98f" />
+      <circle cx="55" cy="28" r="11" fill={GOLD} />
+      <circle cx="55" cy="28" r="6" fill="#8a6a3c" />
+      <text x="55" y="68" fill={INK} fontSize="11" fontWeight="800" textAnchor="middle" letterSpacing="2">
+        {fr ? "BAGAGE" : "BAGGAGE"}
+      </text>
+      <text x="55" y="112" fill={RED} fontSize="34" fontWeight="800" textAnchor="middle">
+        NGO
+      </text>
+      <text x="55" y="138" fill={INK} fontSize="18" fontWeight="700" textAnchor="middle">
+        ↓
+      </text>
+      <text x="55" y="172" fill={RED} fontSize="40" fontWeight="800" textAnchor="middle">
+        ∞
+      </text>
+      {[192, 208].map((y) => (
+        <line key={y} x1="14" y1={y} x2="96" y2={y} stroke={INK} strokeOpacity="0.3" />
+      ))}
+    </svg>
+  );
+}
+
+function Envelope({ fr }: { fr: boolean }) {
+  return (
+    <svg viewBox="0 0 260 170">
+      <rect width="260" height="170" rx="3" fill={P2} />
+      <path d="M0 170 L104 88 M260 170 L156 88" stroke="#d9c49a" strokeWidth="2" />
+      <path d="M0 0 H260 L130 100 Z" fill="#ead7ae" stroke="#d9c49a" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="130" cy="98" r="20" fill={RED} />
+      <circle cx="130" cy="98" r="14" fill="none" stroke="#9e3a26" strokeWidth="2" />
+      <text x="130" y="104" fill={SNOW} fontSize="16" fontWeight="800" textAnchor="middle" fontFamily={HAND}>
+        R
+      </text>
+      <text x="130" y="150" fill={INK} fontSize="15" fontStyle="italic" fontFamily={HAND} textAnchor="middle">
+        {fr ? "Merci d'être venu jusqu'ici" : "Thanks for coming this far"}
+      </text>
+    </svg>
+  );
+}
+
+type Tape = "yellow" | "pink" | "green" | "blue";
+
+interface Piece {
+  /** position in the strip, % of its width and height */
+  x: number;
+  y: number;
+  /** width: min px, preferred vw, max px */
+  w: [number, number, number];
+  rot: number;
+  /** how much the piece drifts against the scroll */
+  depth: number;
+  /** left out on phones, where the strip is narrow */
+  wide?: boolean;
+  /** a strip of washi tape holds it */
+  tape?: Tape;
+  sway?: boolean;
+  node: ReactNode;
+}
+
+function pieces(kind: SceneKind, fr: boolean): Piece[] {
   switch (kind) {
-    case "sky":
-      return (
-        <>
-          <Cloud x={60} y={70} s={0.9} />
-          <Cloud x={1120} y={30} s={1.1} flip className={styles.slow} />
-          <Cloud x={620} y={150} s={0.55} className={styles.slow} />
-          <g className={styles.miniSun} transform="translate(1290 180)">
-            <g className={styles.miniRays}>
-              {Array.from({ length: 12 }, (_, i) => (
-                <path key={i} transform={`rotate(${i * 30})`} d="M-6 -36 C-8 -50 6 -56 2 -70 C14 -54 10 -46 6 -36 Z" className={i % 2 ? styles.ray2 : styles.ray} />
-              ))}
-            </g>
-            <circle r="32" className={styles.disc} />
-          </g>
-          <g className={styles.moonG} transform="translate(1290 180)">
-            <circle r="26" className={styles.moon} />
-          </g>
-          <Birds x={360} y={60} n={9} seed={5} />
-          <Birds x={900} y={130} n={5} seed={8} />
-        </>
-      );
-    case "peaks":
-      return (
-        <>
-          <path className={cx(styles.cut, styles.snow2)} d="M-20 260 L120 150 L200 110 L260 80 L330 130 L420 170 L520 120 L600 70 L640 60 L700 100 L800 150 L900 110 L980 80 L1040 70 L1120 120 L1220 160 L1320 110 L1400 90 L1460 120 L1460 260 Z" />
-          <path className={styles.snow} d="M260 80 L330 130 L420 170 L360 170 L300 120 Z M640 60 L700 100 L800 150 L740 150 L680 110 Z M1040 70 L1120 120 L1220 160 L1150 160 L1080 110 Z" />
-          {FOREST.map((t, i) => (
-            <path key={i} d={pine(t.x, 262, t.h)} className={i % 3 ? styles.pine : styles.pine3} />
-          ))}
-          <Hiker x={640} y={61} />
-          <Hiker x={1040} y={71} flip />
-        </>
-      );
-    case "canyon":
-      return (
-        <>
-          <path className={cx(styles.cut, styles.rock)} d="M-20 260 L-20 120 L60 118 L80 90 L240 88 L260 120 L320 124 L340 160 L520 162 L540 130 L560 100 L720 96 L740 130 L780 140 L800 170 L960 172 L980 120 L1000 80 L1180 76 L1200 110 L1260 116 L1280 150 L1460 150 L1460 260 Z" />
-          <path className={styles.rock2} d="M80 90 L240 88 L250 110 L90 112 Z M560 100 L720 96 L730 118 L570 122 Z M1000 80 L1180 76 L1190 100 L1010 104 Z" />
-          <path className={styles.rock3} d="M-20 150 L1460 182 L1460 200 L-20 168 Z" opacity="0.35" />
-          <path className={cx(styles.cut, styles.river)} d="M-20 236 C200 214 300 250 520 232 C720 214 860 250 1060 228 C1220 212 1340 236 1460 226 L1460 246 C1340 256 1220 232 1060 248 C860 270 720 234 520 252 C300 270 200 234 -20 256 Z" />
-          <path className={styles.riverShine} d="M40 240 C200 226 300 254 520 240 C720 226 860 256 1060 238 C1220 224 1340 242 1420 236" />
-          <Hiker x={160} y={89} />
-          <Hiker x={1090} y={77} flip />
-        </>
-      );
-    case "meadow":
-      return (
-        <>
-          <path className={cx(styles.cut, styles.hill)} d="M-20 260 L-20 170 C200 120 420 150 640 140 C880 128 1080 100 1260 120 C1360 130 1420 140 1460 150 L1460 260 Z" />
-          <path className={cx(styles.cut, styles.leaf)} d="M-20 260 L-20 210 C140 186 280 200 420 196 C640 190 800 214 1000 200 C1200 186 1340 196 1460 204 L1460 260 Z" />
-          <Flowers x0={20} x1={1420} base={240} n={120} seed={31} />
-          <Birds x={1000} y={40} n={7} seed={13} />
-          <Hiker x={700} y={140} />
-        </>
-      );
-    case "sunset":
-      return (
-        <>
-          <g className={styles.bigSun} transform="translate(720 250)">
-            <g className={styles.miniRays}>
-              {Array.from({ length: 16 }, (_, i) => (
-                <path key={i} transform={`rotate(${i * 22.5})`} d="M-10 -96 C-14 -124 10 -136 4 -166 C24 -136 18 -120 10 -96 Z" className={i % 2 ? styles.ray2 : styles.ray} />
-              ))}
-            </g>
-            <circle r="88" className={styles.disc} />
-          </g>
-          <g className={styles.moonG} transform="translate(900 120)">
-            <circle r="34" className={styles.moon} />
-          </g>
-          <path className={cx(styles.cut, styles.autumn)} d="M-20 300 L-20 150 L80 140 L180 170 L300 210 L420 250 L440 320 L-20 320 Z" />
-          <path className={cx(styles.cut, styles.rock)} d="M360 320 L420 260 L480 230 L540 190 L600 200 L660 160 L700 172 L760 150 L820 190 L880 180 L940 220 L1020 240 L1100 280 L1120 320 Z" />
-          <path className={styles.rock2} d="M660 160 L700 172 L680 230 L720 270 L660 290 L640 230 Z M760 150 L820 190 L800 240 L760 260 L750 200 Z" />
-          <path className={cx(styles.cut, styles.snow2)} d="M980 320 L1080 220 L1160 180 L1220 150 L1300 190 L1380 230 L1460 250 L1460 320 Z" />
-          <path className={styles.snow} d="M1220 150 L1300 190 L1380 230 L1460 250 L1460 290 L1340 250 L1260 200 Z" />
-          {FOREST.map((t, i) => (
-            <path key={i} d={pine(t.x, 340, t.h * 0.9)} className={i % 3 ? styles.pine2 : styles.pine} />
-          ))}
-          <path className={cx(styles.cut, styles.leaf)} d="M-20 360 L-20 320 C200 300 420 316 720 310 C1000 304 1240 318 1460 312 L1460 360 Z" />
-          <Flowers x0={10} x1={1430} base={350} n={110} seed={47} />
-          <Birds x={180} y={60} n={10} seed={17} />
-          <Hiker x={660} y={161} />
-          <Hiker x={672} y={166} flip />
-        </>
-      );
+    case "departure":
+      return [
+        { x: 5, y: 22, w: [170, 19, 270], rot: -5, depth: 0.05, tape: "yellow", node: <Ticket fr={fr} /> },
+        { x: 33, y: 40, w: [64, 7, 104], rot: 8, depth: 0.1, wide: true, node: <Stamp art="peak" /> },
+        { x: 52, y: 6, w: [50, 6, 90], rot: -18, depth: 0.14, wide: true, sway: true, node: <Ginkgo /> },
+        { x: 68, y: 34, w: [120, 15, 230], rot: -4, depth: 0.08, node: <Postmark city="NAGOYA" date="12 · 2025" /> }
+      ];
+    case "route":
+      return [
+        { x: 7, y: 6, w: [150, 17, 240], rot: 3, depth: 0.06, tape: "green", node: <MapScrap fr={fr} /> },
+        { x: 39, y: 22, w: [90, 10, 150], rot: -7, depth: 0.11, wide: true, tape: "pink", node: <Polaroid art="lake" caption={fr ? "au calme" : "steady"} /> },
+        { x: 64, y: 38, w: [60, 7, 100], rot: -6, depth: 0.08, node: <Stamp art="pine" /> },
+        { x: 84, y: 0, w: [50, 6, 92], rot: 9, depth: 0.13, wide: true, sway: true, node: <Tag fr={fr} /> }
+      ];
+    case "postcard":
+      return [
+        { x: 7, y: 14, w: [160, 18, 260], rot: -4, depth: 0.06, tape: "blue", node: <Postcard fr={fr} /> },
+        { x: 41, y: 44, w: [60, 7, 100], rot: 6, depth: 0.1, wide: true, node: <Stamp art="wave" /> },
+        { x: 60, y: 8, w: [90, 10, 150], rot: 6, depth: 0.12, tape: "yellow", node: <Polaroid art="city" caption="Nagoya" /> },
+        { x: 84, y: 34, w: [48, 5, 84], rot: 28, depth: 0.15, wide: true, sway: true, node: <Ginkgo /> }
+      ];
+    case "notes":
+      return [
+        { x: 6, y: 2, w: [50, 6, 92], rot: -11, depth: 0.12, sway: true, node: <Tag fr={fr} /> },
+        { x: 21, y: 36, w: [120, 15, 230], rot: 5, depth: 0.07, wide: true, node: <Postmark city="KYOTO" date="03 · 2026" /> },
+        { x: 48, y: 18, w: [170, 19, 270], rot: 4, depth: 0.06, tape: "pink", node: <Ticket fr={fr} /> },
+        { x: 84, y: 40, w: [60, 7, 100], rot: -8, depth: 0.1, wide: true, node: <Stamp art="peak" /> }
+      ];
+    case "arrival":
+      return [
+        { x: 7, y: 42, w: [48, 5, 84], rot: -24, depth: 0.15, wide: true, sway: true, node: <Ginkgo /> },
+        { x: 19, y: 10, w: [60, 7, 100], rot: -9, depth: 0.1, wide: true, node: <Stamp art="pine" /> },
+        { x: 37, y: 16, w: [170, 19, 270], rot: -3, depth: 0.05, tape: "green", node: <Envelope fr={fr} /> },
+        { x: 62, y: 46, w: [120, 15, 230], rot: -5, depth: 0.09, wide: true, node: <Postmark city="NAGOYA" date="12 · 2026" /> },
+        { x: 80, y: 6, w: [90, 10, 150], rot: 8, depth: 0.12, tape: "blue", node: <Polaroid art="lake" caption={fr ? "à suivre" : "to be continued"} /> }
+      ];
   }
 }
 
 export function Scenery({ kind }: { kind: SceneKind }) {
-  const { paused } = usePrefs();
+  const { paused, lang } = usePrefs();
   const ref = useRef<HTMLDivElement>(null);
-  const tall = kind === "sunset";
 
   useEffect(() => {
     const el = ref.current;
-    const inner = el?.firstElementChild as SVGSVGElement | null;
-    if (!el || !inner || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const items = Array.from(el.children) as HTMLElement[];
     let raf = 0;
     let on = false;
     const frame = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const mid = r.top + r.height / 2 - window.innerHeight / 2;
-      inner.style.transform = `translate3d(0, ${(mid * -0.08).toFixed(1)}px, 0)`;
+      for (const it of items) it.style.transform = `translate3d(0, ${(mid * -Number(it.dataset.depth)).toFixed(1)}px, 0)`;
     };
     const onScroll = () => {
       if (on && !raf) raf = requestAnimationFrame(frame);
@@ -203,13 +407,23 @@ export function Scenery({ kind }: { kind: SceneKind }) {
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [kind]);
 
   return (
-    <div ref={ref} className={cx(styles.strip, tall && styles.tall, paused && styles.still)} aria-hidden="true">
-      <svg viewBox={tall ? "0 0 1440 360" : "0 0 1440 260"} preserveAspectRatio="xMidYMax slice" className={styles.svg}>
-        <Scene kind={kind} />
-      </svg>
+    <div ref={ref} className={cx(styles.strip, kind === "arrival" && styles.last, paused && styles.still)} aria-hidden="true">
+      {pieces(kind, lang === "fr").map((p, i) => (
+        <div
+          key={i}
+          data-depth={p.depth}
+          className={cx(styles.piece, p.wide && styles.wide)}
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: `clamp(${p.w[0]}px, ${p.w[1]}vw, ${p.w[2]}px)` } as CSSProperties}
+        >
+          <div className={cx(styles.paper, p.sway && styles.sway)} style={{ rotate: `${p.rot}deg` }}>
+            {p.node}
+            {p.tape && <span className={cx("tape", styles.tape, styles[`tape-${p.tape}`])} />}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -17,15 +17,15 @@ export function App() {
       <main id="top">
         <Hero />
         <Contents />
-        <Scenery kind="sky" />
+        <Scenery kind="departure" />
         <Performance />
-        <Scenery kind="peaks" />
+        <Scenery kind="route" />
         <Allocation />
-        <Scenery kind="canyon" />
+        <Scenery kind="postcard" />
         <Receipt />
-        <Scenery kind="meadow" />
+        <Scenery kind="notes" />
         <Method />
-        <Scenery kind="sunset" />
+        <Scenery kind="arrival" />
       </main>
       <Footer />
       <Dock />
