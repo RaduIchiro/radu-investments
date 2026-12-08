@@ -1,0 +1,169 @@
+.village {
+  position: relative;
+  z-index: 0;
+  height: clamp(240px, 28vw, 400px);
+  margin-top: calc(-1 * clamp(20px, 3vw, 40px));
+  pointer-events: none;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 5px rgba(60, 30, 10, 0.18));
+}
+
+:root[data-theme="dark"] .svg {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.cut {
+  stroke: var(--l-cut);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.hill {
+  fill: var(--l-grass);
+}
+
+.ground {
+  fill: var(--l-leaf);
+}
+
+.front {
+  fill: var(--l-grass);
+}
+
+.square {
+  fill: var(--l-path);
+}
+
+.pine {
+  fill: var(--l-pine);
+}
+
+.pine2 {
+  fill: var(--l-pine2);
+}
+
+.trunk {
+  fill: var(--l-path2);
+}
+
+.crown {
+  fill: var(--l-leaf);
+}
+
+.crown2 {
+  fill: var(--l-pine2);
+}
+
+.flower {
+  fill: var(--l-flower);
+}
+
+.flower2 {
+  fill: var(--l-flower3);
+}
+
+/* coloured paper looks right in daylight; at dusk the walls fall into shadow, the windows light up */
+:root[data-theme="dark"] .svg rect[fill],
+:root[data-theme="dark"] .svg path[fill] {
+  filter: brightness(0.55) saturate(0.8);
+}
+
+.win {
+  fill: var(--l-window);
+  stroke: var(--l-cut);
+  stroke-width: 1.5;
+  paint-order: stroke;
+}
+
+:root[data-theme="dark"] .win {
+  fill: #2a2740;
+}
+
+:root[data-theme="dark"] .win.lit {
+  fill: var(--l-window);
+  filter: drop-shadow(0 0 6px rgba(255, 210, 122, 0.75));
+}
+
+.door {
+  fill: var(--l-autumn2);
+}
+
+.chimney {
+  fill: var(--l-canyon2);
+}
+
+.puff {
+  fill: var(--l-cloud);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puff 4s ease-out infinite;
+}
+
+@keyframes puff {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.6;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    translate: 14px -46px;
+    scale: 1.8;
+  }
+}
+
+.string {
+  fill: none;
+  stroke: var(--l-figure);
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+
+.flag {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: flutter 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes flutter {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+
+.bulb {
+  fill: var(--l-window);
+  opacity: var(--l-night);
+}
+
+:root[data-theme="dark"] .bulb {
+  filter: drop-shadow(0 0 4px rgba(255, 210, 122, 0.9));
+}
+
+.still *,
+.still {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .village * {
+    animation: none !important;
+  }
+
+  .puff {
+    opacity: 0;
+  }
+}

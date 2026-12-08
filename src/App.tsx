@@ -7,7 +7,8 @@ import { MenuBar } from "./components/MenuBar";
 import { Method } from "./components/Method";
 import { Performance } from "./components/Performance";
 import { Receipt } from "./components/Receipt";
-import { Scenery } from "./components/Scenery";
+import { Trail } from "./components/Trail";
+import { Village } from "./components/Village";
 import { PrefsProvider } from "./hooks/usePrefs";
 
 export function App() {
@@ -17,15 +18,12 @@ export function App() {
       <main id="top">
         <Hero />
         <Contents />
-        <Scenery kind="departure" />
         <Performance />
-        <Scenery kind="route" />
         <Allocation />
-        <Scenery kind="postcard" />
         <Receipt />
-        <Scenery kind="notes" />
         <Method />
-        <Scenery kind="arrival" />
+        <Village />
+        <Trail />
       </main>
       <Footer />
       <Dock />

@@ -62,6 +62,10 @@
   --l-bird: #2a1f1a;
   --l-figure: #1e1a18;
   --l-cut: #fffaf0;
+  --l-path: #e6c896;
+  --l-path2: #c9a46c;
+  --l-window: #a9cfd8;
+  --l-roof: #c4513a;
   /* strata of the allocation cliffs */
   --s1: #d7744f;
   --s2: #3f7458;
@@ -153,6 +157,10 @@
   --l-bird: #0c0c18;
   --l-figure: #0c0c16;
   --l-cut: #4a4566;
+  --l-path: #7a6478;
+  --l-path2: #9a8296;
+  --l-window: #ffd27a;
+  --l-roof: #6e3442;
   --s1: #e0866a;
   --s2: #5fa587;
   --s3: #efcb7a;
@@ -213,6 +221,10 @@ h3 {
 
 ::selection {
   background: var(--select);
+}
+
+main#top {
+  position: relative;
 }
 
 main,

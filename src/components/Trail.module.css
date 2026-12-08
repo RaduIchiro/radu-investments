@@ -1,0 +1,130 @@
+/* the trail lies on the page, under the sheets (they are z-index 1) and over the village ground */
+.trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cut {
+  stroke: var(--l-cut);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* the trail ahead: a line of pebbles */
+.ahead {
+  fill: none;
+  stroke: var(--l-path2);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 14;
+  opacity: 0.7;
+}
+
+/* the trail walked: trodden earth with the white rim of cut paper */
+.rim,
+.dirt {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rim {
+  stroke: var(--l-cut);
+  stroke-width: 22;
+  filter: drop-shadow(0 3px 3px rgba(70, 40, 20, 0.18));
+}
+
+:root[data-theme="dark"] .rim {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
+}
+
+.dirt {
+  stroke: var(--l-path);
+  stroke-width: 16;
+}
+
+.hiker {
+  color: var(--l-figure);
+  fill: var(--l-figure);
+}
+
+.pack {
+  fill: var(--accent);
+}
+
+.hikerBody {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.walking .hikerBody {
+  animation: step 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes step {
+  from {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+  to {
+    translate: 0 -1.2px;
+    rotate: 3deg;
+  }
+}
+
+.wood {
+  fill: var(--l-path2);
+}
+
+.wire {
+  stroke: var(--l-path2);
+  stroke-width: 2;
+}
+
+.board {
+  fill: var(--l-path);
+}
+
+.signText {
+  fill: var(--l-figure);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pine {
+  fill: var(--l-pine);
+}
+
+.pine2 {
+  fill: var(--l-pine2);
+}
+
+.rock {
+  fill: var(--l-rock3);
+}
+
+.flower {
+  fill: var(--l-flower);
+}
+
+.flower2 {
+  fill: var(--l-flower3);
+}
+
+.lantern {
+  fill: var(--l-window);
+}
+
+:root[data-theme="dark"] .lantern {
+  filter: drop-shadow(0 0 8px rgba(255, 210, 122, 0.8));
+}
+
+.still .hikerBody {
+  animation: none;
+}
