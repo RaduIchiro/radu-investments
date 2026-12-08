@@ -7,6 +7,7 @@ import { MenuBar } from "./components/MenuBar";
 import { Method } from "./components/Method";
 import { Performance } from "./components/Performance";
 import { Receipt } from "./components/Receipt";
+import { Scenery } from "./components/Scenery";
 import { PrefsProvider } from "./hooks/usePrefs";
 
 export function App() {
@@ -16,10 +17,15 @@ export function App() {
       <main id="top">
         <Hero />
         <Contents />
+        <Scenery kind="sky" />
         <Performance />
+        <Scenery kind="peaks" />
         <Allocation />
+        <Scenery kind="canyon" />
         <Receipt />
+        <Scenery kind="meadow" />
         <Method />
+        <Scenery kind="sunset" />
       </main>
       <Footer />
       <Dock />

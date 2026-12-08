@@ -228,6 +228,7 @@ footer {
 
 .band {
   position: relative;
+  z-index: 1;
   padding: clamp(40px, 6vw, 80px) 0;
 }
 

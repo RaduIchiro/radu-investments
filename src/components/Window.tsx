@@ -38,6 +38,10 @@ export function Window({ id, title, intro, children, className }: Props) {
             {intro && <p className={styles.intro}>{intro}</p>}
             {children}
           </div>
+          <span className={cx(styles.sticker, styles[`st-${id}`])} aria-hidden="true">
+            <SectionIcon id={id} className={styles.stickerArt} />
+            <span className={cx("tape", styles.stickerTape)} />
+          </span>
         </Reveal>
       </div>
     </section>
