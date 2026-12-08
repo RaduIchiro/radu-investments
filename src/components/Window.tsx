@@ -1,43 +1,39 @@
 import type { ReactNode } from "react";
-import type { SectionId } from "../content";
+import { SECTION_ORDER, type SectionId } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
-import { AppIcon } from "./Objects";
+import { SectionIcon } from "./Objects";
 import { Reveal } from "./Reveal";
-import { Selection } from "./Selection";
 import styles from "./Window.module.css";
 
 interface Props {
   id: SectionId;
-  file: string;
+  /** kept for the copy file; no longer shown */
+  file?: string;
   title: string;
   intro?: string;
   children: ReactNode;
   className?: string;
 }
 
-/** A section drawn as an app window: title bar with its file name, then the content. */
-export function Window({ id, file, title, intro, children, className }: Props) {
+/**
+ * A section, as a sheet of paper torn along the top and pasted on the page: a strip of washi tape
+ * carries its name and a small cut-out of the landscape, then the title, then the content.
+ */
+export function Window({ id, title, intro, children, className }: Props) {
   const { t } = usePrefs();
+  const ink = SECTION_ORDER.find((s) => s.id === id)?.ink ?? "yellow";
   return (
     <section className="band" id={id} aria-labelledby={`${id}-title`}>
       <div className="wrap">
-        <Reveal className={cx(styles.window, className)}>
-          <div className={styles.bar}>
-            <span className={styles.dots} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className={styles.file}>
-              <AppIcon id={id} className={styles.icon} />
-              {file}
-            </span>
-            <span className={styles.kind}>{t.sections[id]}</span>
-          </div>
-          <div className={styles.body}>
+        <Reveal className={cx(styles.sheet, className)}>
+          <div className={cx("torn-top", styles.paper)}>
+            <p className={styles.kicker}>
+              <SectionIcon id={id} className={styles.icon} />
+              <span className={`hl hl-${ink} ${styles.label}`}>{t.sections[id]}</span>
+            </p>
             <h2 id={`${id}-title`} className={styles.title}>
-              <Selection>{title}</Selection>
+              {title}
             </h2>
             {intro && <p className={styles.intro}>{intro}</p>}
             {children}

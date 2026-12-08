@@ -1,37 +1,82 @@
-/* "Trader's desktop": a light computer desktop (windows, folders, dock, text selection)
-   with paper objects on it (receipt, post-its, highlighters). SF Pro (Apple's system font) everywhere, with tabular figures for numbers. */
+/* "Collage": a paper landscape (sky, sun, red rock peaks, pines, a winding river) frames the
+   page; the figures always sit on plain paper. Day palette, and a dusk one for the dark theme.
+   SF Pro (Apple's system font) everywhere, with tabular figures for numbers. */
 :root {
-  --bg: #f3f3f1;
-  --surface: #ffffff;
-  --surface2: #f7f7f5;
-  --ink: #1b1b1f;
-  --muted: #64646c;
-  --line: rgba(27, 27, 31, 0.1);
-  --line2: rgba(27, 27, 31, 0.18);
-  --accent: #2f6feb;
-  /* the second demo cursor, Claude */
+  --bg: #f3e8d6;
+  --surface: #fffaf0;
+  --surface2: #f6ecdb;
+  --ink: #2a211c;
+  --muted: #6e6058;
+  --line: rgba(42, 33, 28, 0.12);
+  --line2: rgba(42, 33, 28, 0.22);
+  --accent: #c4513a;
   --claude: #c96442;
-  --select: #cfe1ff;
-  --handle: #2f6feb;
-  --index: #8a8a92;
-  --up: #23854a;
-  --down: #c4503a;
-  --grid: rgba(27, 27, 31, 0.06);
-  --paper: #fffdf8;
-  --paper-ink: #2a2a2e;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.08);
-  /* highlighters and post-its keep dark text in both themes */
-  --hl-yellow: #ffe680;
-  --hl-green: #c9efa6;
-  --hl-pink: #ffc8de;
-  --hl-lilac: #dcd4ff;
-  --hl-blue: #cbe4ff;
-  --hl-ink: #1f1f24;
+  --select: #f6d7b8;
+  --handle: #c4513a;
+  --index: #4f7c8c;
+  --up: #2c7a4b;
+  --down: #c0442d;
+  --grid: rgba(42, 33, 28, 0.08);
+  --paper: #fffaf0;
+  --paper-ink: #2a211c;
+  /* cut paper: a tight contact shadow, then a soft lift */
+  --shadow: 0 1px 1px rgba(70, 40, 20, 0.08), 0 14px 26px -12px rgba(90, 50, 20, 0.35);
+  /* washi tape, in the landscape's colours (dark text in both themes) */
+  --hl-yellow: #f3c66a;
+  --hl-green: #a8c98b;
+  --hl-pink: #f0a3b8;
+  --hl-lilac: #c7b5e2;
+  --hl-blue: #9dcfd2;
+  --hl-ink: #1f1915;
+  /* the landscape */
+  --l-sky1: #6cc6cc;
+  --l-sky2: #bfe3dc;
+  --l-sky3: #f6d9b6;
+  --l-sun1: #f7b24a;
+  --l-sun2: #ec6f3c;
+  --l-sun3: #ffd89a;
+  --l-cloud: #fbf6ee;
+  --l-cloud2: #d9d2cb;
+  --l-snow: #f4f6fa;
+  --l-snow2: #a9bad3;
+  --l-snow3: #7f93b5;
+  --l-rock: #d7744f;
+  --l-rock2: #a8452f;
+  --l-rock3: #f0a27a;
+  --l-autumn: #b4502a;
+  --l-autumn2: #7d3218;
+  --l-pine: #2b5a44;
+  --l-pine2: #1d4334;
+  --l-pine3: #3f7458;
+  --l-lake: #5a7f78;
+  --l-grass: #8f9c55;
+  --l-canyon: #b9583a;
+  --l-canyon2: #8e3a25;
+  --l-canyon3: #d98a5f;
+  --l-river: #cfe6f2;
+  --l-river2: #8fb7cf;
+  --l-flower: #d9558c;
+  --l-flower2: #f19ab9;
+  --l-flower3: #f6d26b;
+  --l-leaf: #4f7a3a;
+  --l-bird: #2a1f1a;
+  --l-figure: #1e1a18;
+  --l-cut: #fffaf0;
+  /* strata of the allocation cliffs */
+  --s1: #d7744f;
+  --s2: #3f7458;
+  --s3: #f3c66a;
+  --s4: #5f9bb0;
+  --s5: #d9558c;
+  --s6: #8e3a25;
+  --s7: #a9bad3;
+  --s8: #b4502a;
+  --s9: #8f9c55;
+  --l-day: 1;
+  --l-night: 0;
   --menubar-h: 32px;
   --dock-h: 76px;
-  /* SF Pro on Apple devices (the system font), the closest system font elsewhere */
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* figures use SF Pro too, with tabular (fixed-width) digits so columns line up */
   --mono: var(--sans);
   color-scheme: light;
 }
@@ -56,24 +101,69 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #141416;
-  --surface: #1f1f23;
-  --surface2: #26262b;
-  --ink: #f2f2f0;
-  --muted: #a3a3ab;
-  --line: rgba(255, 255, 255, 0.1);
-  --line2: rgba(255, 255, 255, 0.18);
-  --accent: #6b9cff;
+  /* dusk: the same landscape after sunset, the moon up, the peaks in silhouette */
+  --bg: #1b1a2b;
+  --surface: #252338;
+  --surface2: #2c2a42;
+  --ink: #f3eadc;
+  --muted: #b6aca4;
+  --line: rgba(243, 234, 220, 0.12);
+  --line2: rgba(243, 234, 220, 0.22);
+  --accent: #f08a5d;
   --claude: #e08560;
-  --select: rgba(70, 125, 240, 0.42);
-  --handle: #6b9cff;
-  --index: #9a9aa3;
-  --up: #6cc58c;
-  --down: #f08a72;
-  --grid: rgba(255, 255, 255, 0.07);
-  --paper: #f4f1e8;
-  --paper-ink: #2a2a2e;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.45);
+  --select: rgba(240, 138, 93, 0.35);
+  --handle: #f08a5d;
+  --index: #8fbccb;
+  --up: #7cc796;
+  --down: #f28b74;
+  --grid: rgba(243, 234, 220, 0.08);
+  --paper: #252338;
+  --paper-ink: #f3eadc;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 16px 30px -12px rgba(0, 0, 0, 0.6);
+  --l-sky1: #10152d;
+  --l-sky2: #2b2a4e;
+  --l-sky3: #6b3d58;
+  --l-sun1: #f4ecd2;
+  --l-sun2: #c9c3e0;
+  --l-sun3: #fffbe9;
+  --l-cloud: #3a3858;
+  --l-cloud2: #24223c;
+  --l-snow: #b9c3df;
+  --l-snow2: #6f7aa3;
+  --l-snow3: #4b5480;
+  --l-rock: #6e3a43;
+  --l-rock2: #4a2330;
+  --l-rock3: #8f5560;
+  --l-autumn: #4d2632;
+  --l-autumn2: #2f1722;
+  --l-pine: #132b2a;
+  --l-pine2: #0b1c1d;
+  --l-pine3: #1c3a36;
+  --l-lake: #26345a;
+  --l-grass: #2f3a33;
+  --l-canyon: #56303b;
+  --l-canyon2: #3a1d29;
+  --l-canyon3: #74424d;
+  --l-river: #7e95c8;
+  --l-river2: #4c5f93;
+  --l-flower: #8a3f6b;
+  --l-flower2: #a9628a;
+  --l-flower3: #9b8a56;
+  --l-leaf: #233425;
+  --l-bird: #0c0c18;
+  --l-figure: #0c0c16;
+  --l-cut: #4a4566;
+  --s1: #e0866a;
+  --s2: #5fa587;
+  --s3: #efcb7a;
+  --s4: #7fb3cf;
+  --s5: #e07aa6;
+  --s6: #b0614f;
+  --s7: #b8c4e6;
+  --s8: #c98a5a;
+  --s9: #a5b46a;
+  --l-day: 0;
+  --l-night: 1;
   color-scheme: dark;
 }
 
@@ -283,4 +373,40 @@ footer {
     filter: none;
     transform: none;
   }
+}
+
+/* a torn paper edge along the top or bottom of a block (a mask: the colour is the block's own) */
+.torn-top {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' preserveAspectRatio='none'%3E%3Cpath d='M0 9 L11 5 L19 8 L30 3 L41 7 L49 4 L62 9 L70 5 L83 7 L91 2 L104 6 L113 4 L124 8 L136 3 L147 7 L156 5 L168 9 L177 4 L190 6 L199 2 L211 7 L222 4 L232 8 L240 5 L240 14 L0 14 Z'/%3E%3C/svg%3E") top left / 240px 14px repeat-x, linear-gradient(#000, #000) left 13px / 100% calc(100% - 13px) no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' preserveAspectRatio='none'%3E%3Cpath d='M0 9 L11 5 L19 8 L30 3 L41 7 L49 4 L62 9 L70 5 L83 7 L91 2 L104 6 L113 4 L124 8 L136 3 L147 7 L156 5 L168 9 L177 4 L190 6 L199 2 L211 7 L222 4 L232 8 L240 5 L240 14 L0 14 Z'/%3E%3C/svg%3E") top left / 240px 14px repeat-x, linear-gradient(#000, #000) left 13px / 100% calc(100% - 13px) no-repeat;
+}
+
+/* a strip of washi tape, holding a piece of paper */
+.tape {
+  position: absolute;
+  width: 92px;
+  height: 24px;
+  background: var(--hl-yellow);
+  opacity: 0.85;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='24'%3E%3Cpath d='M2 0 L4 3 L1 6 L4 9 L1 12 L4 15 L1 18 L4 21 L2 24 L90 24 L88 21 L91 18 L88 15 L91 12 L88 9 L91 6 L88 3 L90 0 Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='24'%3E%3Cpath d='M2 0 L4 3 L1 6 L4 9 L1 12 L4 15 L1 18 L4 21 L2 24 L90 24 L88 21 L91 18 L88 15 L91 12 L88 9 L91 6 L88 3 L90 0 Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  pointer-events: none;
+}
+
+/* words laid on a strip of washi tape */
+.taped {
+  position: relative;
+  z-index: 0;
+  color: var(--hl-ink);
+}
+
+.taped::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.2em -0.12em 0.04em -0.14em;
+  background: var(--hl-yellow);
+  opacity: 0.9;
+  transform: rotate(-1.2deg);
 }

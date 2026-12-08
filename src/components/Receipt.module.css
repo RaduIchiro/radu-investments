@@ -483,3 +483,55 @@ button.line:hover,
     opacity: 0.88;
   }
 }
+
+/* ---------- collage: the receipt is taped in, not printed ---------- */
+
+/* a real paper receipt: light in both themes, with its own ink */
+.paper {
+  --paper: #fbf3e2;
+  --paper-ink: #2a211c;
+  --ink: #2a211c;
+  --muted: #6e6058;
+  --line: rgba(42, 33, 28, 0.12);
+  --line2: rgba(42, 33, 28, 0.22);
+  --up: #2c7a4b;
+  --down: #c0442d;
+  color-scheme: light;
+}
+
+.clip {
+  margin-top: 18px;
+  overflow: visible;
+}
+
+.paper,
+.printed {
+  transform: rotate(-0.8deg);
+  transition: none;
+  box-shadow: var(--shadow);
+}
+
+.tapeL,
+.tapeR {
+  z-index: 2;
+  top: -12px;
+}
+
+.tapeL {
+  left: 18%;
+  rotate: -4deg;
+  background: var(--hl-green);
+}
+
+.tapeR {
+  right: 16%;
+  rotate: 5deg;
+  background: var(--hl-pink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper,
+  .printed {
+    transform: none;
+  }
+}

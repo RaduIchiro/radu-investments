@@ -9,6 +9,7 @@ import { linePath, niceTicks, periodWindow } from "../lib/chart";
 import { longDate, num, shortDate, signedPct } from "../lib/format";
 import { cx } from "../lib/css";
 import { Hint } from "./Hint";
+import { River } from "./River";
 import { Window } from "./Window";
 import styles from "./Performance.module.css";
 
@@ -52,6 +53,9 @@ export function Performance() {
       xTicks: [...new Set(xTicks)],
       pPath: linePath(xs, points.map((p) => y(p.portfolio))),
       bPath: linePath(xs, points.map((p) => y(p.benchmark))),
+      /* the same lines closed down to the axis: two ridges of cut paper */
+      pArea: `${linePath(xs, points.map((p) => y(p.portfolio)))}L${(xs[xs.length - 1] ?? 0).toFixed(1)} ${height - M.bottom}L${(xs[0] ?? 0).toFixed(1)} ${height - M.bottom}Z`,
+      bArea: `${linePath(xs, points.map((p) => y(p.benchmark)))}L${(xs[xs.length - 1] ?? 0).toFixed(1)} ${height - M.bottom}L${(xs[0] ?? 0).toFixed(1)} ${height - M.bottom}Z`,
       iw
     };
   }, [width, height, points, narrow]);
@@ -124,6 +128,14 @@ export function Performance() {
                 <div key={period} className={cx(styles.wipe, inView ? styles.play : styles.wait)} aria-hidden="true">
                   <div className={styles.wipeInner}>
                     <svg className={styles.svg} width={width} height={height}>
+                      <defs>
+                        <linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" className={styles.ridgeTop} />
+                          <stop offset="1" className={styles.ridgeFoot} />
+                        </linearGradient>
+                      </defs>
+                      <path d={geo.bArea} className={styles.bArea} />
+                      <path d={geo.pArea} className={styles.pArea} />
                       <path d={geo.bPath} className={styles.bLine} />
                       <path d={geo.pPath} className={styles.pLine} />
                     </svg>
@@ -133,8 +145,18 @@ export function Performance() {
                 {last && (
                   <div className={cx(styles.ends, inView && styles.endsIn, live && "live")} aria-hidden="true">
                     <span className={styles.dotB} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 3.5}px, ${geo.y(last.benchmark) - 3.5}px)` }} />
-                    <span className={styles.dotP} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 4.5}px, ${geo.y(last.portfolio) - 4.5}px)` }}>
-                      <span className={cx("loop", styles.ring)} />
+                    {/* the hiker on today's summit, planting a flag */}
+                    <span className={styles.hiker} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 9}px, ${geo.y(last.portfolio) - 26}px)` }}>
+                      <svg viewBox="-9 -26 18 26" width="18" height="26">
+                        <g className={styles.flagPole}>
+                          <path d="M5 -25 L5 -6" />
+                          <path className={cx("loop", styles.flag)} d="M5 -25 L12 -22.5 L5 -20 Z" />
+                        </g>
+                        <circle cx="-1" cy="-15.5" r="2.4" />
+                        <path d="M-3.2 -12.5 L1.4 -12.5 L1.8 -5 L0.6 0 L-0.8 0 L-0.6 -4.5 L-1.6 -4.5 L-2.4 0 L-3.8 0 L-3.4 -5 Z" />
+                        <path d="M-6.4 -12 L-3.2 -12.2 L-3.2 -6 L-6 -6.4 Z" />
+                        <path d="M1.4 -11.5 L5 -13" className={styles.arm} />
+                      </svg>
                     </span>
                   </div>
                 )}
@@ -169,6 +191,8 @@ export function Performance() {
             <p>{t.performance.note(PORTFOLIO.benchmark.name, PORTFOLIO.benchmark.exchange)}</p>
           </figcaption>
         </figure>
+
+        <River />
 
         <table className="sr-only">
           <caption>{t.performance.tableCaption}</caption>

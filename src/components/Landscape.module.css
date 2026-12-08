@@ -1,0 +1,283 @@
+.land {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  will-change: transform;
+}
+
+/* every cut-out keeps the white rim of paper cut with scissors, and a little shadow below it */
+.cut {
+  stroke: var(--l-cut);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.layer:nth-of-type(2),
+.layer:nth-of-type(3),
+.layer:nth-of-type(5) {
+  filter: drop-shadow(0 4px 5px rgba(60, 30, 10, 0.22));
+}
+
+/* ---------- sky ---------- */
+
+.stars {
+  opacity: var(--l-night);
+  transition: opacity 0.6s;
+}
+
+.star {
+  fill: #fff8e0;
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.sun {
+  opacity: var(--l-day);
+  transition: opacity 0.6s;
+}
+
+.rays {
+  transform-box: view-box;
+  transform-origin: 720px 470px;
+  animation: spin 140s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ray {
+  fill: var(--l-sun2);
+  stroke: var(--l-sun1);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.ray2 {
+  fill: var(--l-sun1);
+}
+
+.disc {
+  fill: var(--l-sun1);
+  stroke: var(--l-sun3);
+  stroke-width: 4;
+}
+
+.spiral {
+  fill: none;
+  stroke: var(--l-sun2);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.moon {
+  opacity: var(--l-night);
+  transition: opacity 0.6s;
+}
+
+.moonDisc {
+  fill: var(--l-sun3);
+  filter: drop-shadow(0 0 18px rgba(255, 246, 214, 0.45));
+}
+
+.crater {
+  fill: var(--l-sun2);
+  opacity: 0.5;
+}
+
+.cloud {
+  fill: var(--l-cloud);
+  stroke: var(--l-cut);
+  stroke-width: 2;
+}
+
+.cloudShade {
+  fill: var(--l-cloud2);
+  opacity: 0.8;
+}
+
+.cloudL,
+.cloudR {
+  filter: drop-shadow(0 6px 8px rgba(40, 60, 80, 0.18));
+}
+
+.cloudL {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.cloudR {
+  animation: drift 34s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(36px);
+  }
+}
+
+.flock {
+  animation: fly 48s ease-in-out infinite alternate;
+}
+
+@keyframes fly {
+  to {
+    transform: translate(140px, -26px);
+  }
+}
+
+.bird {
+  fill: var(--l-bird);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.9s ease-in-out infinite;
+}
+
+@keyframes flap {
+  50% {
+    scale: 1 0.45;
+  }
+}
+
+/* ---------- land ---------- */
+
+.autumn {
+  fill: var(--l-autumn);
+}
+
+.autumn2 {
+  fill: var(--l-autumn2);
+  opacity: 0.55;
+}
+
+.snow {
+  fill: var(--l-snow);
+}
+
+.snow2 {
+  fill: var(--l-snow2);
+}
+
+.snow3 {
+  fill: var(--l-snow3);
+  opacity: 0.6;
+}
+
+.rock {
+  fill: var(--l-rock);
+}
+
+.rock2 {
+  fill: var(--l-rock2);
+  opacity: 0.75;
+}
+
+.rock3 {
+  fill: var(--l-rock3);
+  opacity: 0.8;
+}
+
+.grass {
+  fill: var(--l-grass);
+}
+
+.lake {
+  fill: var(--l-lake);
+}
+
+.lakeShine {
+  stroke: var(--l-river);
+  stroke-width: 2;
+  opacity: 0.5;
+  stroke-linecap: round;
+}
+
+.pine {
+  fill: var(--l-pine);
+}
+
+.pine2 {
+  fill: var(--l-pine2);
+}
+
+.pine3 {
+  fill: var(--l-pine3);
+}
+
+.canyon {
+  fill: var(--l-canyon);
+}
+
+.canyon2 {
+  fill: var(--l-canyon2);
+  opacity: 0.7;
+}
+
+.canyon3 {
+  fill: var(--l-canyon3);
+  opacity: 0.8;
+}
+
+.river {
+  fill: var(--l-river);
+}
+
+.riverShine {
+  fill: none;
+  stroke: var(--l-river2);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 14 18;
+  animation: flow 2.4s linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+.leaf {
+  fill: var(--l-leaf);
+}
+
+.flower {
+  fill: var(--l-flower);
+}
+
+.flower2 {
+  fill: var(--l-flower2);
+}
+
+.flower3 {
+  fill: var(--l-flower3);
+}
+
+.figure {
+  fill: var(--l-figure);
+  stroke: var(--l-cut);
+  stroke-width: 0.8;
+  paint-order: stroke;
+}
+
+/* paused, or "reduce motion": the landscape holds still */
+.still *,
+.still {
+  animation-play-state: paused !important;
+}

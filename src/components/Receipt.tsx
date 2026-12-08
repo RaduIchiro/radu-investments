@@ -63,12 +63,11 @@ export function Receipt() {
   return (
     <Window id="positions" file={t.positions.file} title={t.positions.title}>
       <div ref={ref} className={cx(styles.stage, live && "live")}>
-        <div className={styles.slot} aria-hidden="true">
-          <span className={cx("loop", styles.led)} />
-          <span className={cx(styles.head2, printed && styles.headPrint)} style={{ "--lines": lines } as CSSVars} />
-        </div>
         <div className={styles.clip}>
           <div className={cx(styles.paper, printed && styles.printed)} style={{ "--feed": `${lines * LINE_MS + 500}ms`, "--step": `${LINE_MS}ms` } as CSSVars}>
+            {/* a till receipt kept as a souvenir and taped into the collage */}
+            <span className={cx("tape", styles.tapeL)} aria-hidden="true" />
+            <span className={cx("tape", styles.tapeR)} aria-hidden="true" />
             <header className={cx(styles.head, styles.pl)} style={at(0)}>
               <p className={styles.shop}>{t.positions.shop}</p>
               <p>{t.positions.shopSub}</p>

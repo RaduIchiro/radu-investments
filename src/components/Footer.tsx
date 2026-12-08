@@ -5,7 +5,6 @@ import { usePrefs } from "../hooks/usePrefs";
 import { longDate } from "../lib/format";
 import { ArrowLeftIcon } from "./Icons";
 import { Reveal } from "./Reveal";
-import { Selection } from "./Selection";
 import styles from "./Footer.module.css";
 
 export function Footer() {
@@ -27,7 +26,7 @@ export function Footer() {
         <Reveal className={styles.cta}>
           <p className={styles.big}>
             {t.footer.ctaBefore}
-            <Selection loop>{t.footer.ctaSelected}</Selection>
+            <span className="taped">{t.footer.ctaSelected}</span>
             {t.footer.ctaAfter}
           </p>
           <p className={styles.text}>{t.footer.ctaText}</p>

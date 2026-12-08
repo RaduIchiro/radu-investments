@@ -94,6 +94,10 @@ export interface Copy {
     summary: (period: string, start: string, end: string, p: string, b: string) => string;
     tableCaption: string;
     date: string;
+    /** the river of monthly returns under the chart */
+    riverTitle: string;
+    riverNote: string;
+    monthLabel: (month: string, partial: boolean) => string;
   };
   allocation: {
     file: string;
@@ -205,7 +209,10 @@ export const COPY: Record<Lang, Copy> = {
       historyNote: (d) => `The history starts on ${d}: shorter than the selected period.`,
       summary: (period, s, e, p, b) => `${period}, from ${s} to ${e}: portfolio ${p}, MSCI World ${b}.`,
       tableCaption: "Index levels, base 100",
-      date: "Date"
+      date: "Date",
+      riverTitle: "Month by month",
+      riverNote: "Each stone is one calendar month: the portfolio's return that month, and the MSCI World's below it. The first month starts at inception.",
+      monthLabel: (m, partial) => (partial ? `${m} (so far)` : m)
     },
     allocation: {
       file: "allocation.storage",
@@ -329,7 +336,10 @@ export const COPY: Record<Lang, Copy> = {
       historyNote: (d) => `L'historique commence le ${d} : il est plus court que la période choisie.`,
       summary: (period, s, e, p, b) => `${period}, du ${s} au ${e} : portefeuille ${p}, MSCI World ${b}.`,
       tableCaption: "Niveaux en base 100",
-      date: "Date"
+      date: "Date",
+      riverTitle: "Mois par mois",
+      riverNote: "Chaque pierre est un mois civil : la performance du portefeuille ce mois-là, et celle du MSCI World en dessous. Le premier mois commence au lancement.",
+      monthLabel: (m, partial) => (partial ? `${m} (en cours)` : m)
     },
     allocation: {
       file: "repartition.stockage",
