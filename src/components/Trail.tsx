@@ -22,6 +22,8 @@ interface Geo {
   h: number;
   d: string;
   marks: Mark[];
+  /** height ranges where the trail crosses the page: the hiker takes the whole range to cross */
+  zones: [number, number][];
 }
 
 const MARKS: MarkKind[] = ["pines", "rocks", "fence", "pines", "lamp", "rocks"];
@@ -72,11 +74,37 @@ function measure(main: HTMLElement): Geo | null {
     y = y1;
   };
 
-  bands.forEach((b, i) => {
-    const bottom = b.offsetTop + b.offsetHeight;
-    run(bottom - g, i);
-    if (i < bands.length - 1) {
+  // walk down the page: a run along the margin for each section, a crossing in each gap between
+  // two sections, and a crossing along the floor of each stop (forest, tavern) on the way
+  const mainTop = main.getBoundingClientRect().top;
+  const anchor = (el: HTMLElement, frac: number) => {
+    const a = el.querySelector("[data-path-anchor]");
+    return a ? a.getBoundingClientRect().top - mainTop : el.offsetTop + el.offsetHeight * frac;
+  };
+  const zones: [number, number][] = [];
+  const items = Array.from(main.children).filter((el) => el.matches("section.band, [data-stop]")) as HTMLElement[];
+  let runIndex = 0;
+  items.forEach((el, i) => {
+    const next = items[i + 1];
+    const bottom = el.offsetTop + el.offsetHeight;
+    if (el.matches("[data-stop]")) {
+      const yc = anchor(el, 0.64);
       const nx = xs[1 - side]!;
+      const dir = Math.sign(nx - x);
+      const span = Math.abs(nx - x);
+      const yEnd = bottom + g;
+      zones.push([y, yEnd]);
+      d += ` C${x} ${yc} ${mid - dir * span * 0.25} ${yc} ${mid} ${yc}`;
+      d += ` C${mid + dir * span * 0.25} ${yc} ${nx} ${yc} ${nx} ${yEnd}`;
+      side = 1 - side;
+      x = nx;
+      y = yEnd;
+      return;
+    }
+    run(bottom - g, runIndex++);
+    if (next && !next.matches("[data-stop]")) {
+      const nx = xs[1 - side]!;
+      zones.push([y, bottom + g]);
       d += ` C${x} ${bottom + g * 0.1} ${nx} ${bottom - g * 0.1} ${nx} ${bottom + g}`;
       side = 1 - side;
       x = nx;
@@ -85,9 +113,10 @@ function measure(main: HTMLElement): Geo | null {
   });
 
   const vTop = village.offsetTop;
-  const end = vTop + village.offsetHeight * 0.74;
+  const end = anchor(village, 0.8);
+  zones.push([y, end]);
   d += ` C${x} ${vTop + 40} ${mid} ${vTop - 30} ${mid} ${vTop + 50} L${mid} ${end}`;
-  return { w, h, d, marks };
+  return { w, h, d, marks, zones };
 }
 
 function Hiker() {
@@ -197,6 +226,20 @@ export function Trail() {
       xs[i] = p.x;
       ys[i] = p.y;
     }
+    // where the trail runs across the page, its height barely changes; spread the crossing over the
+    // whole scroll range of the zone, so the hiker walks across instead of jumping
+    const keys = Float32Array.from(ys);
+    for (const [a, b] of geo.zones) {
+      let i0 = -1;
+      let i1 = -1;
+      for (let i = 0; i <= n; i++) {
+        if (ys[i]! >= a && ys[i]! <= b) {
+          if (i0 < 0) i0 = i;
+          i1 = i;
+        }
+      }
+      if (i0 >= 0 && i1 > i0) for (let i = i0; i <= i1; i++) keys[i] = a + ((i - i0) / (i1 - i0)) * (b - a);
+    }
     const strokes = Array.from(walk.querySelectorAll<SVGPathElement>("path"));
     for (const s of strokes) s.style.strokeDasharray = `${total} ${total}`;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -215,12 +258,12 @@ export function Trail() {
       raf = 0;
       const top = svg.getBoundingClientRect().top;
       const target = window.innerHeight * 0.62 - top;
-      // the trail only ever goes down, so its points are sorted by height: binary search
+      // the keys only ever grow down the trail: binary search
       let lo = 0;
       let hi = n;
       while (lo < hi) {
         const m = (lo + hi) >> 1;
-        if (ys[m]! < target) lo = m + 1;
+        if (keys[m]! < target) lo = m + 1;
         else hi = m;
       }
       place(lo);

@@ -7,6 +7,7 @@ import { MenuBar } from "./components/MenuBar";
 import { Method } from "./components/Method";
 import { Performance } from "./components/Performance";
 import { Receipt } from "./components/Receipt";
+import { Stop } from "./components/Stop";
 import { Trail } from "./components/Trail";
 import { Village } from "./components/Village";
 import { PrefsProvider } from "./hooks/usePrefs";
@@ -19,8 +20,10 @@ export function App() {
         <Hero />
         <Contents />
         <Performance />
+        <Stop kind="forest" />
         <Allocation />
         <Receipt />
+        <Stop kind="tavern" />
         <Method />
         <Village />
         <Trail />

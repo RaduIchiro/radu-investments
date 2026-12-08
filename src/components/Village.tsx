@@ -42,6 +42,20 @@ const BACK: House[] = [
   { x: 1090, base: 262, w: 62, h: 52, roof: "round", wall: W1, top: R4 }
 ];
 
+const FAR: House[] = [
+  { x: 230, base: 214, w: 44, h: 36, roof: "gable", wall: W2, top: R1 },
+  { x: 286, base: 210, w: 38, h: 46, roof: "step", wall: SN, top: R2 },
+  { x: 338, base: 206, w: 50, h: 34, roof: "round", wall: W1, top: R3, smoke: true },
+  { x: 452, base: 200, w: 46, h: 76, roof: "spire", wall: SN, top: R1 },
+  { x: 514, base: 204, w: 48, h: 40, roof: "gable", wall: W3, top: R3 },
+  { x: 576, base: 206, w: 40, h: 36, roof: "flat", wall: W5, top: R2 },
+  { x: 832, base: 206, w: 46, h: 40, roof: "gable", wall: W4, top: R1 },
+  { x: 892, base: 204, w: 40, h: 52, roof: "step", wall: W2, top: R2, smoke: true },
+  { x: 946, base: 206, w: 52, h: 36, roof: "round", wall: W3, top: R3 },
+  { x: 1012, base: 208, w: 44, h: 42, roof: "gable", wall: W1, top: R2 },
+  { x: 1070, base: 210, w: 40, h: 34, roof: "flat", wall: SN, top: R1 }
+];
+
 const FRONT: House[] = [
   { x: 150, base: 330, w: 90, h: 70, roof: "gable", wall: W1, top: R1, smoke: true },
   { x: 260, base: 334, w: 70, h: 96, roof: "step", wall: W4, top: R3 },
@@ -119,7 +133,28 @@ export function Village() {
   const { paused } = usePrefs();
   return (
     <div className={cx(styles.village, paused && styles.still)} data-village aria-hidden="true">
-      <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" className={styles.svg}>
+      <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" className={styles.svg}>
+        {/* the upper village, further up the hill: a church, a windmill, small houses */}
+        <path className={cx(styles.far, styles.cut)} d="M-20 380 V170 C200 100 420 124 600 112 C700 106 760 106 840 112 C1040 124 1240 92 1460 134 V380 Z" />
+        {[40, 90, 150, 1300, 1350, 1400].map((x, i) => (
+          <path key={x} className={cx(i % 2 ? styles.pine2 : styles.pine, styles.cut)} d={`M${x} ${110 + (i % 3) * 12} l14 34 h-7 l12 26 h-38 l12 -26 h-7 Z`} />
+        ))}
+        {FAR.map((h, i) => (
+          <HouseArt key={`u${i}`} h={h} i={i + 7} />
+        ))}
+        <g transform="translate(1186 214)">
+          <path d="M-22 0 L-14 -92 H14 L22 0 Z" className={cx(styles.mill, styles.cut)} />
+          <path d="M-7 0 V-22 a7 7 0 0 1 14 0 V0 Z" className={styles.millDoor} />
+          <g transform="translate(0 -92)">
+            <g className={styles.blades}>
+              {[0, 90, 180, 270].map((a) => (
+                <rect key={a} x="-5" y="-62" width="10" height="58" rx="2" transform={`rotate(${a})`} className={cx(styles.blade, styles.cut)} />
+              ))}
+            </g>
+            <circle r="6" className={styles.hub} />
+          </g>
+        </g>
+        <g transform="translate(0 160)">
         <path className={cx(styles.hill, styles.cut)} d="M-20 340 V190 C160 140 360 170 560 156 C760 142 960 120 1160 140 C1300 152 1400 170 1460 176 V340 Z" />
         {[60, 96, 1300, 1340, 1384].map((x, i) => (
           <path key={x} className={cx(i % 2 ? styles.pine2 : styles.pine, styles.cut)} d={`M${x} ${150 + (i % 3) * 10} l16 40 h-8 l14 30 h-44 l14 -30 h-8 Z`} />
@@ -153,6 +188,8 @@ export function Village() {
         {[110, 420, 650, 790, 1010, 1340].map((x, i) => (
           <circle key={x} cx={x} cy={368 + (i % 2) * 6} r={5 + (i % 3)} className={i % 2 ? styles.flower : styles.flower2} />
         ))}
+        </g>
+        <rect data-path-anchor x="720" y="460" width="1" height="1" fill="none" />
       </svg>
     </div>
   );
