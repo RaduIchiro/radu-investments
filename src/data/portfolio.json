@@ -150,37 +150,37 @@
     },
     {
       "date": "2026-12-01",
-      "portfolio": 98.82,
-      "benchmark": 100.24,
+      "portfolio": 98.76,
+      "benchmark": 100.22,
       "sp500": 100.2
     },
     {
       "date": "2026-12-02",
-      "portfolio": 100.28,
-      "benchmark": 100.66,
+      "portfolio": 100.26,
+      "benchmark": 100.64,
       "sp500": 100.39
     },
     {
       "date": "2026-12-03",
-      "portfolio": 101.21,
-      "benchmark": 101,
+      "portfolio": 101.19,
+      "benchmark": 100.99,
       "sp500": 100.69
     },
     {
       "date": "2026-12-04",
-      "portfolio": 98.91,
-      "benchmark": 99.99,
+      "portfolio": 99.44,
+      "benchmark": 100,
       "sp500": 99.43
     },
     {
       "date": "2026-12-07",
-      "portfolio": 97.24,
-      "benchmark": 98.5,
+      "portfolio": 97.76,
+      "benchmark": 98.51,
       "sp500": 97.73
     },
     {
       "date": "2026-12-08",
-      "portfolio": 97.08,
+      "portfolio": 97.6,
       "benchmark": 98.38,
       "sp500": 98.2
     }

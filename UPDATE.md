@@ -25,8 +25,8 @@ Créer le dossier des exports, hors du projet (`mkdir -p -m 700 ~/.radu-ibkr`), 
 | `~/.radu-ibkr/performance.json` | `get_pa_performance_all_periods` | aucun |
 | `~/.radu-ibkr/positions.json` | `get_account_positions` | aucun |
 | `~/.radu-ibkr/allocation.json` | `get_pa_allocation` | `type: "FINANCIAL_INSTRUMENT"` |
-| `~/.radu-ibkr/benchmark.json` | `get_price_history` | `contract_id: 100292038` (IWDA, Euronext Amsterdam, EUR), `security_type: "STK"`, `exchange: "AEB"`, `step: "ONE_DAY"`, `period: "THREE_MONTHS"`, `outside_rth: false` |
-| `~/.radu-ibkr/sp500.json` | `get_price_history` | `contract_id: 75776072` (SXR8, iShares Core S&P 500, Xetra, EUR), `security_type: "STK"`, `step: "ONE_DAY"`, `period: "THREE_MONTHS"`, `outside_rth: false` (sans `exchange` : l'accès direct à Xetra est refusé, SMART fonctionne) |
+| `~/.radu-ibkr/benchmark.json` | `get_price_history` | `contract_id: 100292038` (IWDA, Euronext Amsterdam, EUR), `security_type: "STK"`, `exchange: "AEB"`, `step: "ONE_DAY"`, `period: "ONE_YEAR"`, `outside_rth: false` |
+| `~/.radu-ibkr/sp500.json` | `get_price_history` | `contract_id: 75776072` (SXR8, iShares Core S&P 500, Xetra, EUR), `security_type: "STK"`, `step: "ONE_DAY"`, `period: "ONE_YEAR"`, `outside_rth: false` (sans `exchange` : l'accès direct à Xetra est refusé, SMART fonctionne) |
 | `~/.radu-ibkr/fx.json` | `get_price_history` | `contract_id: 12087792` (EUR.USD), `security_type: "CASH"`, `exchange: "IDEALPRO"`, `step: "ONE_DAY"`, `step_count: 5`, `outside_rth: false` |
 
 Vérifier dans `performance.json` que `portfolio_measure` vaut `"TWR"` (performance pondérée dans le temps).
@@ -44,7 +44,7 @@ npm run compute-data
 
 Le script :
 
-- garde la série déjà publiée et y ajoute les nouveaux jours, enchaînés sur le dernier jour publié
+- recalcule à partir d'IBKR tous les jours qu'IBKR fournit encore (IBKR corrige parfois les derniers jours après coup), en gardant tels quels seulement les jours plus anciens que son historique
   (base 100 au 30 octobre 2026 ; les versements ne comptent pas comme des gains, car la série vient de la performance pondérée dans le temps d'IBKR) ;
 - ajoute le MSCI World (IWDA) et le S&P 500 (SXR8) sur les mêmes dates ;
 - choisit l'indice affiché par défaut sur le site : **celui des deux qui a le moins progressé depuis le lancement** (`defaultIndex`). Le visiteur peut passer à l'autre avec le bouton « Comparer à » ;

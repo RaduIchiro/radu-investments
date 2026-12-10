@@ -94,12 +94,13 @@ const fixtures = () => ({
   "allocation.json": { allocations: { FINANCIAL_INSTRUMENT: { long_positions: { items: [{ id: "CASH_BALANCE", nav: 100 }] } } } }
 });
 
-function compute(change: (f: any) => void = () => {}, inside = false) {
+function compute(change: (f: any) => void = () => {}, inside = false, published?: unknown) {
   const dir = mkdtempSync(join(tmpdir(), "radu-test-"));
   sandboxes.push(dir);
   const project = join(dir, "project");
   for (const file of ["scripts/compute-data.ts", "scripts/instruments.ts", "src/data/types.ts", "src/data/validate.ts"]) cpSync(join(root, file), join(project, file));
   writeFileSync(join(project, "package.json"), '{"type":"module"}');
+  if (published) writeFileSync(join(project, "src/data/portfolio.json"), JSON.stringify(published));
   const exports = inside ? join(project, "exports") : join(dir, "exports");
   mkdirSync(exports, { recursive: true });
   const files: any = fixtures();
@@ -136,6 +137,16 @@ test("an unreadable export is not quoted in the log", () => {
   const { status, output } = compute((f) => (f["positions.json"] = '{"positions": SECRETMARKER 987654'));
   assert.equal(status, 1);
   assert.ok(!output.includes("SECRETMARKER") && !output.includes("987654"), output);
+});
+
+test("days revised by IBKR after publication are recomputed, not kept", () => {
+  const first = compute();
+  const published = JSON.parse(readFileSync(join(first.project, "src/data/portfolio.json"), "utf8"));
+  /* IBKR revises the last day from +1% to +2% */
+  const { status, output, project } = compute((f) => (f["performance.json"].accounts.account.periods["1M"].cps[2] = 0.02), false, published);
+  assert.equal(status, 0, output);
+  const out = JSON.parse(readFileSync(join(project, "src/data/portfolio.json"), "utf8"));
+  assert.equal(out.series[out.series.length - 1].portfolio, 102);
 });
 
 test("exports inside the project are refused", () => assert.equal(compute(() => {}, true).status, 1));

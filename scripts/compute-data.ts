@@ -127,18 +127,25 @@ if (!previous) {
     .slice(startIdx)
     .map((d) => ({ date: d, portfolio: round((100 * growth.get(d)!) / g0), benchmark: round((100 * closeOn(d)) / b0), sp500: round((100 * spOn(d)) / s0) }));
 } else {
-  /* monthly update: keep what is published and chain the new days onto the last published day */
-  const last = previous.series[previous.series.length - 1]!;
-  const gLast = growth.get(last.date) ?? fail(`IBKR history no longer includes ${last.date}: use a longer period`);
-  const bLast = closeOn(last.date);
-  const sLast = spOn(last.date);
-  const added = pDates.filter((d) => d > last.date).map((d) => ({
-    date: d,
-    portfolio: round((last.portfolio * growth.get(d)!) / gLast),
-    benchmark: round((last.benchmark * closeOn(d)) / bLast),
-    sp500: round((last.sp500 * spOn(d)) / sLast)
-  }));
-  series = [...previous.series, ...added];
+  /* monthly update. IBKR revises recent days after the fact, so every published day that IBKR still
+     reports is recomputed from IBKR, anchored on the earliest such day (the inception date while the
+     history reaches back that far); only older days are kept as published. */
+  const known = new Map(previous.series.map((p) => [p.date, p]));
+  const anchorDate = pDates.find((d) => known.has(d)) ?? fail("IBKR history no longer overlaps the published series: use a longer period");
+  const a = known.get(anchorDate)!;
+  const g0 = growth.get(anchorDate)!;
+  const b0 = closeOn(anchorDate);
+  const s0 = spOn(anchorDate);
+  const kept = previous.series.filter((p) => p.date < anchorDate);
+  const redone = pDates
+    .filter((d) => d >= anchorDate)
+    .map((d) => ({
+      date: d,
+      portfolio: round((a.portfolio * growth.get(d)!) / g0),
+      benchmark: round((a.benchmark * closeOn(d)) / b0),
+      sp500: round((a.sp500 * spOn(d)) / s0)
+    }));
+  series = [...kept, ...redone];
 }
 
 /* ---------- 3. Positions: weights from market values converted to EUR ---------- */
