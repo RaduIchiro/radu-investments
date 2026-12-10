@@ -2,7 +2,7 @@
  * All editable text of the site lives in this file (English and French).
  * Figures live in src/data/portfolio.json.
  */
-import type { AssetType, Region, Sector, StatementKind, ThesisPart, TypeBucket } from "./data/types";
+import type { AssetType, IndexId, Region, Sector, StatementKind, ThesisPart, TypeBucket } from "./data/types";
 
 export type Lang = "en" | "fr";
 export type Theme = "dark" | "light";
@@ -66,7 +66,7 @@ export interface Copy {
     widgetTitle: string;
     keyLabel: string;
     keyNote: string;
-    benchLabel: string;
+    benchLabel: (index: string) => string;
     diffLabel: string;
     updated: string;
     since: string;
@@ -88,18 +88,17 @@ export interface Copy {
     periods: Record<PeriodId, string>;
     periodsLabel: string;
     portfolio: string;
-    benchmark: string;
-    /** secondary line, for information only */
-    reference: string;
-    referenceNote: string;
-    note: (benchmark: string, exchange: string) => string;
+    /** names of the two indices the visitor can compare with */
+    indexes: Record<IndexId, string>;
+    compareLabel: string;
+    note: (index: string, fund: string, ticker: string, exchange: string) => string;
     historyNote: (date: string) => string;
     summary: (period: string, start: string, end: string, p: string, b: string) => string;
     tableCaption: string;
     date: string;
     /** the river of monthly returns under the chart */
     riverTitle: string;
-    riverNote: string;
+    riverNote: (index: string) => string;
     monthLabel: (month: string, partial: boolean) => string;
   };
   allocation: {
@@ -184,12 +183,12 @@ export const COPY: Record<Lang, Copy> = {
       widgetTitle: "Since inception",
       keyLabel: "Portfolio",
       keyNote: "Time-weighted return: monthly contributions are not counted as gains.",
-      benchLabel: "MSCI World, same period",
+      benchLabel: (i) => `${i}, same period`,
       diffLabel: "Difference",
       updated: "Updated",
       since: "since",
       menu: [
-        { label: "Compare with the MSCI World", target: "performance" },
+        { label: "Compare with an index", target: "performance" },
         { label: "Open the positions", target: "positions" },
         { label: "Read the method", target: "method" }
       ],
@@ -207,16 +206,15 @@ export const COPY: Record<Lang, Copy> = {
       periods: { "1m": "1M", "3m": "3M", all: "Since inception" },
       periodsLabel: "Period",
       portfolio: "Portfolio",
-      benchmark: "MSCI World",
-      reference: "S&P 500",
-      referenceNote: "Grey line, for information only: the S&P 500 (SXR8, Xetra, in euros). It covers US companies only, so it is not the benchmark of a global portfolio.",
-      note: (b, ex) => `Benchmark: ${b} (IWDA, ${ex}, in euros), which tracks the MSCI World index. Portfolio: time-weighted return in euros, after fees.`,
+      indexes: { msci: "MSCI World", sp500: "S&P 500" },
+      compareLabel: "Compare with",
+      note: (i, f, tk, ex) => `Index: ${f} (${tk}, ${ex}, in euros), which tracks the ${i}. Portfolio: time-weighted return in euros, after fees.`,
       historyNote: (d) => `The history starts on ${d}: shorter than the selected period.`,
-      summary: (period, s, e, p, b) => `${period}, from ${s} to ${e}: portfolio ${p}, MSCI World ${b}.`,
+      summary: (period, s, e, p, b) => `${period}, from ${s} to ${e}: portfolio ${p}, index ${b}.`,
       tableCaption: "Index levels, base 100",
       date: "Date",
       riverTitle: "Month by month",
-      riverNote: "Each stone is one calendar month: the portfolio's return that month, and the MSCI World's below it. The first month starts at inception.",
+      riverNote: (i) => `Each stone is one calendar month: the portfolio's return that month, and the ${i}'s below it. The first month starts at inception.`,
       monthLabel: (m, partial) => (partial ? `${m} (so far)` : m)
     },
     allocation: {
@@ -313,12 +311,12 @@ export const COPY: Record<Lang, Copy> = {
       widgetTitle: "Depuis le début",
       keyLabel: "Portefeuille",
       keyNote: "Performance pondérée dans le temps : les versements mensuels ne comptent pas comme des gains.",
-      benchLabel: "MSCI World, même période",
+      benchLabel: (i) => `${i}, même période`,
       diffLabel: "Écart",
       updated: "Mis à jour le",
       since: "depuis le",
       menu: [
-        { label: "Comparer au MSCI World", target: "performance" },
+        { label: "Comparer à un indice", target: "performance" },
         { label: "Ouvrir les positions", target: "positions" },
         { label: "Lire la méthode", target: "method" }
       ],
@@ -336,16 +334,15 @@ export const COPY: Record<Lang, Copy> = {
       periods: { "1m": "1 M", "3m": "3 M", all: "Depuis le début" },
       periodsLabel: "Période",
       portfolio: "Portefeuille",
-      benchmark: "MSCI World",
-      reference: "S&P 500",
-      referenceNote: "Ligne grise, pour information : le S&P 500 (SXR8, Xetra, en euros). Il ne couvre que les entreprises américaines : ce n'est donc pas l'indice de comparaison d'un portefeuille mondial.",
-      note: (b, ex) => `Indice de comparaison : ${b} (IWDA, ${ex}, en euros), qui suit l'indice MSCI World. Portefeuille : performance pondérée dans le temps, en euros, après frais.`,
+      indexes: { msci: "MSCI World", sp500: "S&P 500" },
+      compareLabel: "Comparer à",
+      note: (i, f, tk, ex) => `Indice : ${f} (${tk}, ${ex}, en euros), qui suit le ${i}. Portefeuille : performance pondérée dans le temps, en euros, après frais.`,
       historyNote: (d) => `L'historique commence le ${d} : il est plus court que la période choisie.`,
-      summary: (period, s, e, p, b) => `${period}, du ${s} au ${e} : portefeuille ${p}, MSCI World ${b}.`,
+      summary: (period, s, e, p, b) => `${period}, du ${s} au ${e} : portefeuille ${p}, indice ${b}.`,
       tableCaption: "Niveaux en base 100",
       date: "Date",
       riverTitle: "Mois par mois",
-      riverNote: "Chaque pierre est un mois civil : la performance du portefeuille ce mois-là, et celle du MSCI World en dessous. Le premier mois commence au lancement.",
+      riverNote: (i) => `Chaque pierre est un mois civil : la performance du portefeuille ce mois-là, et celle du ${i} en dessous. Le premier mois commence au lancement.`,
       monthLabel: (m, partial) => (partial ? `${m} (en cours)` : m)
     },
     allocation: {

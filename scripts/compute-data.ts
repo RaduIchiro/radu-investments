@@ -218,6 +218,8 @@ const out: Portfolio = {
   source: "Interactive Brokers — PortfolioAnalyst",
   benchmark: { ticker: "IWDA", name: "iShares Core MSCI World UCITS ETF", exchange: "Euronext Amsterdam" },
   reference: { ticker: "SXR8", name: "iShares Core S&P 500 UCITS ETF", exchange: "Xetra" },
+  /* the page opens on the weaker of the two indices since inception */
+  defaultIndex: lastPoint.sp500 < lastPoint.benchmark ? "sp500" : "msci",
   series,
   allocation: {
     type: slices(TYPE_BUCKETS, (p) => bucket(p.type)),
@@ -234,4 +236,5 @@ writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n");
 const pct = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(2)} %`;
 console.log(`✔ portfolio.json written — valuation date ${out.updated}, ${series.length} points since ${out.inception}`);
 console.log(`  Portfolio since inception (TWR): ${pct(lastPoint.portfolio - 100)}   MSCI World (IWDA): ${pct(lastPoint.benchmark - 100)}   S&P 500 (SXR8): ${pct(lastPoint.sp500 - 100)}`);
+console.log(`  Index shown by default (the weaker one): ${out.defaultIndex === "sp500" ? "S&P 500" : "MSCI World"}`);
 console.log(`  ${positions.length} lines; theses still to approve: ${positions.filter((p) => p.thesis && !p.thesis.approved).map((p) => p.ticker).join(", ") || "none"}`);

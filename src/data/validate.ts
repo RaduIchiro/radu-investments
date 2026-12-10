@@ -98,7 +98,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   if (!isObj(x)) return { ok: false, errors: ["portfolio.json must contain an object"] };
 
   scanForMoney(x, "portfolio", errors);
-  onlyKeys(x, ["sample", "updated", "inception", "method", "source", "benchmark", "reference", "series", "allocation", "positions"], "portfolio", errors);
+  onlyKeys(x, ["sample", "updated", "inception", "method", "source", "benchmark", "reference", "defaultIndex", "series", "allocation", "positions"], "portfolio", errors);
   if (isObj(x.benchmark)) onlyKeys(x.benchmark, ["ticker", "name", "exchange"], "benchmark", errors);
   if (isObj(x.reference)) onlyKeys(x.reference, ["ticker", "name", "exchange"], "reference", errors);
 
@@ -131,6 +131,11 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
     if (isObj(first) && (first.portfolio !== 100 || first.benchmark !== 100 || first.sp500 !== 100)) errors.push("series[0]: every line must start at 100");
     if (isObj(first) && first.date !== x.inception) errors.push("inception: must equal the first date of the series");
     if (isObj(last) && last.date !== x.updated) errors.push("updated: must equal the last date of the series");
+    /* the index shown by default is the weaker of the two since inception (see UPDATE.md) */
+    if (isObj(last) && isNum(last.benchmark) && isNum(last.sp500)) {
+      const weaker = last.sp500 < last.benchmark ? "sp500" : "msci";
+      if (x.defaultIndex !== weaker) errors.push(`defaultIndex: expected "${weaker}", the index with the lower return since inception`);
+    }
   }
 
   /* allocation */

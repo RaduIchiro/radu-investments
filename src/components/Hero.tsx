@@ -4,6 +4,7 @@ import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { longDate } from "../lib/format";
 import { cx } from "../lib/css";
+import { indexLevel } from "../lib/indexes";
 import { Figure } from "./Figure";
 import { Landscape } from "./Landscape";
 import styles from "./Hero.module.css";
@@ -13,7 +14,7 @@ import styles from "./Hero.module.css";
  * The key figure is a piece of paper taped on; the shortcuts are paper tags.
  */
 export function Hero() {
-  const { t, lang } = usePrefs();
+  const { t, lang, index } = usePrefs();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { threshold: 0.3, once: true });
   const sectionRef = useRef<HTMLElement>(null);
@@ -21,7 +22,7 @@ export function Hero() {
   const first = PORTFOLIO.series[0];
   const last = PORTFOLIO.series[PORTFOLIO.series.length - 1];
   const p = last && first ? (last.portfolio / first.portfolio - 1) * 100 : 0;
-  const b = last && first ? (last.benchmark / first.benchmark - 1) * 100 : 0;
+  const b = last && first ? (indexLevel(last, index) / indexLevel(first, index) - 1) * 100 : 0;
 
   return (
     <section ref={sectionRef} className={cx(styles.hero, live && "live")} aria-labelledby="hero-title">
@@ -56,7 +57,7 @@ export function Hero() {
           <Figure className={styles.big} value={p} lang={lang} start={inView} />
           <dl className={styles.facts}>
             <div>
-              <dt>{t.hero.benchLabel}</dt>
+              <dt>{t.hero.benchLabel(t.performance.indexes[index])}</dt>
               <dd>
                 <Figure value={b} lang={lang} start={inView} />
               </dd>

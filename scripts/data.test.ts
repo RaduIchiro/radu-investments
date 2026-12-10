@@ -59,6 +59,10 @@ test("error messages never repeat the rejected content", () => {
   assert.ok(!messages.join("\n").includes("SECRETMARKER"), messages.join("\n"));
 });
 
+test("the default index must be the weaker one since inception", () => {
+  assert.notDeepEqual(errorsAfter((d) => (d.defaultIndex = d.defaultIndex === "sp500" ? "msci" : "sp500")), []);
+});
+
 test("a draft thesis cannot be published; the placeholder can", () => {
   assert.notDeepEqual(errorsAfter((d) => (withThesis(d).thesis.approved = false)), []);
   assert.deepEqual(

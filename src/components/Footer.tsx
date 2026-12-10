@@ -3,13 +3,14 @@ import { SETTINGS } from "../content";
 import { PORTFOLIO } from "../data/portfolio";
 import { usePrefs } from "../hooks/usePrefs";
 import { longDate } from "../lib/format";
+import { indexFund } from "../lib/indexes";
 import { ArrowLeftIcon } from "./Icons";
 import { Reveal } from "./Reveal";
 import styles from "./Footer.module.css";
 
 export function Footer() {
-  const { t, lang } = usePrefs();
-  const b = PORTFOLIO.benchmark;
+  const { t, lang, index } = usePrefs();
+  const b = indexFund(index);
   /* a mailto link does nothing when no mail app is set up: the address is also copied, and said so */
   const [copied, setCopied] = useState(false);
   useEffect(() => {

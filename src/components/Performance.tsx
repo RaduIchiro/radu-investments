@@ -8,6 +8,8 @@ import { useWidth } from "../hooks/useWidth";
 import { linePath, niceTicks, periodWindow } from "../lib/chart";
 import { longDate, num, shortDate, signedPct } from "../lib/format";
 import { cx } from "../lib/css";
+import { indexFund, indexLevel } from "../lib/indexes";
+import { INDEX_IDS } from "../data/types";
 import { Hint } from "./Hint";
 import { River } from "./River";
 import { Window } from "./Window";
@@ -17,7 +19,10 @@ const PERIODS: PeriodId[] = ["1m", "3m", "all"];
 const M = { top: 18, right: 58, bottom: 30, left: 8 };
 
 export function Performance() {
-  const { t, lang } = usePrefs();
+  const { t, lang, index, setIndex } = usePrefs();
+  const indexName = t.performance.indexes[index];
+  const fund = indexFund(index);
+  const lvl = (p: (typeof PORTFOLIO.series)[number]) => indexLevel(p, index);
   const [period, setPeriod] = useState<PeriodId>("all");
   const [hover, setHover] = useState<number | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -33,7 +38,7 @@ export function Performance() {
 
   const geo = useMemo(() => {
     if (!width || points.length < 2) return null;
-    const values = points.flatMap((p) => [p.portfolio, p.benchmark, p.sp500]);
+    const values = points.flatMap((p) => [p.portfolio, lvl(p)]);
     const lo = Math.min(...values);
     const hi = Math.max(...values);
     const pad = Math.max(0.5, (hi - lo) * 0.12);
@@ -52,14 +57,13 @@ export function Performance() {
       yTicks: niceTicks(yMin, yMax, narrow ? 4 : 5),
       xTicks: [...new Set(xTicks)],
       pPath: linePath(xs, points.map((p) => y(p.portfolio))),
-      bPath: linePath(xs, points.map((p) => y(p.benchmark))),
-      sPath: linePath(xs, points.map((p) => y(p.sp500))),
+      bPath: linePath(xs, points.map((p) => y(lvl(p)))),
       /* the same lines closed down to the axis: two ridges of cut paper */
       pArea: `${linePath(xs, points.map((p) => y(p.portfolio)))}L${(xs[xs.length - 1] ?? 0).toFixed(1)} ${height - M.bottom}L${(xs[0] ?? 0).toFixed(1)} ${height - M.bottom}Z`,
-      bArea: `${linePath(xs, points.map((p) => y(p.benchmark)))}L${(xs[xs.length - 1] ?? 0).toFixed(1)} ${height - M.bottom}L${(xs[0] ?? 0).toFixed(1)} ${height - M.bottom}Z`,
+      bArea: `${linePath(xs, points.map((p) => y(lvl(p))))}L${(xs[xs.length - 1] ?? 0).toFixed(1)} ${height - M.bottom}L${(xs[0] ?? 0).toFixed(1)} ${height - M.bottom}Z`,
       iw
     };
-  }, [width, height, points, narrow]);
+  }, [width, height, points, narrow, index]);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!geo) return;
@@ -69,8 +73,7 @@ export function Performance() {
   };
 
   const pRet = last ? last.portfolio - 100 : 0;
-  const bRet = last ? last.benchmark - 100 : 0;
-  const sRet = last ? last.sp500 - 100 : 0;
+  const bRet = last ? lvl(last) - 100 : 0;
   const summary =
     first && last ? t.performance.summary(t.performance.periods[period], longDate(first.date, lang), longDate(last.date, lang), signedPct(pRet, lang), signedPct(bRet, lang)) : "";
   const hp = hover !== null ? points[hover] : undefined;
@@ -86,13 +89,19 @@ export function Performance() {
             </li>
             <li>
               <span className={cx(styles.swatch, styles.swB)} aria-hidden="true" />
-              {t.performance.benchmark} <strong className={cx("num", bRet > 0 ? "up" : bRet < 0 ? "down" : undefined)}>{signedPct(bRet, lang)}</strong>
-            </li>
-            <li className={styles.ref}>
-              <span className={cx(styles.swatch, styles.swS)} aria-hidden="true" />
-              {t.performance.reference} <strong className="num">{signedPct(sRet, lang)}</strong>
+              {indexName} <strong className={cx("num", bRet > 0 ? "up" : bRet < 0 ? "down" : undefined)}>{signedPct(bRet, lang)}</strong>
             </li>
           </ul>
+          <div className={styles.compare} role="group" aria-label={t.performance.compareLabel}>
+            <span className={styles.compareLabel}>{t.performance.compareLabel}</span>
+            <div className={styles.periods}>
+              {INDEX_IDS.map((id) => (
+                <button key={id} type="button" data-index={id} aria-pressed={index === id} className={cx(styles.period, index === id && styles.active)} onClick={() => setIndex(id)}>
+                  {t.performance.indexes[id]}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className={styles.periods} role="group" aria-label={t.performance.periodsLabel}>
             {PERIODS.map((id) => (
               <button key={id} type="button" data-period={id} aria-pressed={period === id} className={cx(styles.period, period === id && styles.active)} onClick={() => setPeriod(id)}>
@@ -131,7 +140,7 @@ export function Performance() {
                 </svg>
 
                 {/* the two lines draw themselves from left to right (transform only); replayed on each period change */}
-                <div key={period} className={cx(styles.wipe, inView ? styles.play : styles.wait)} aria-hidden="true">
+                <div key={`${period}-${index}`} className={cx(styles.wipe, inView ? styles.play : styles.wait)} aria-hidden="true">
                   <div className={styles.wipeInner}>
                     <svg className={styles.svg} width={width} height={height}>
                       <defs>
@@ -142,7 +151,6 @@ export function Performance() {
                       </defs>
                       <path d={geo.bArea} className={styles.bArea} />
                       <path d={geo.pArea} className={styles.pArea} />
-                      <path d={geo.sPath} className={styles.sLine} />
                       <path d={geo.bPath} className={styles.bLine} />
                       <path d={geo.pPath} className={styles.pLine} />
                     </svg>
@@ -151,7 +159,7 @@ export function Performance() {
 
                 {last && (
                   <div className={cx(styles.ends, inView && styles.endsIn, live && "live")} aria-hidden="true">
-                    <span className={styles.dotB} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 3.5}px, ${geo.y(last.benchmark) - 3.5}px)` }} />
+                    <span className={styles.dotB} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 3.5}px, ${geo.y(lvl(last)) - 3.5}px)` }} />
                     {/* the hiker on today's summit, planting a flag */}
                     <span className={styles.hiker} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 9}px, ${geo.y(last.portfolio) - 26}px)` }}>
                       <svg viewBox="-9 -26 18 26" width="18" height="26">
@@ -182,11 +190,7 @@ export function Performance() {
                       </div>
                       <div>
                         <span className={cx(styles.swatch, styles.swB)} />
-                        {t.performance.benchmark} <b className="num">{num(hp.benchmark, lang)}</b>
-                      </div>
-                      <div className={styles.ref}>
-                        <span className={cx(styles.swatch, styles.swS)} />
-                        {t.performance.reference} <b className="num">{num(hp.sp500, lang)}</b>
+                        {indexName} <b className="num">{num(lvl(hp), lang)}</b>
                       </div>
                     </div>
                   </div>
@@ -199,8 +203,7 @@ export function Performance() {
               {summary}
             </p>
             {truncated && <p className={styles.history}>{t.performance.historyNote(longDate(PORTFOLIO.inception, lang))}</p>}
-            <p>{t.performance.note(PORTFOLIO.benchmark.name, PORTFOLIO.benchmark.exchange)}</p>
-            <p>{t.performance.referenceNote}</p>
+            <p>{t.performance.note(indexName, fund.name, fund.ticker, fund.exchange)}</p>
           </figcaption>
         </figure>
 
@@ -212,8 +215,7 @@ export function Performance() {
             <tr>
               <th scope="col">{t.performance.date}</th>
               <th scope="col">{t.performance.portfolio}</th>
-              <th scope="col">{t.performance.benchmark}</th>
-              <th scope="col">{t.performance.reference}</th>
+              <th scope="col">{indexName}</th>
             </tr>
           </thead>
           <tbody>
@@ -221,8 +223,7 @@ export function Performance() {
               <tr key={p.date}>
                 <th scope="row">{longDate(p.date, lang)}</th>
                 <td>{num(p.portfolio, lang)}</td>
-                <td>{num(p.benchmark, lang)}</td>
-                <td>{num(p.sp500, lang)}</td>
+                <td>{num(lvl(p), lang)}</td>
               </tr>
             ))}
           </tbody>

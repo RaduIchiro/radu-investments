@@ -46,7 +46,8 @@ Le script :
 
 - garde la série déjà publiée et y ajoute les nouveaux jours, enchaînés sur le dernier jour publié
   (base 100 au 30 octobre 2026 ; les versements ne comptent pas comme des gains, car la série vient de la performance pondérée dans le temps d'IBKR) ;
-- ajoute l'indice MSCI World (IWDA) sur les mêmes dates, et le S&P 500 (SXR8) en ligne grise, pour information ;
+- ajoute le MSCI World (IWDA) et le S&P 500 (SXR8) sur les mêmes dates ;
+- choisit l'indice affiché par défaut sur le site : **celui des deux qui a le moins progressé depuis le lancement** (`defaultIndex`). Le visiteur peut passer à l'autre avec le bouton « Comparer à » ;
 - recalcule le poids de chaque ligne (valeurs converties en euros au dernier cours EUR.USD) et son évolution depuis l'achat (cours / prix d'achat moyen − 1) ;
 - recalcule la répartition par type, région et secteur ;
 - conserve les thèses existantes ;

@@ -49,7 +49,7 @@ export interface SeriesPoint {
   date: string;
   portfolio: number;
   benchmark: number;
-  /** Secondary reference, shown for information only: the S&P 500, in euros. */
+  /** The S&P 500 in euros (SXR8), the second index the visitor can compare with. */
   sp500: number;
 }
 
@@ -92,6 +92,9 @@ export interface Position {
   thesis: Thesis | null;
 }
 
+export type IndexId = "msci" | "sp500";
+export const INDEX_IDS: IndexId[] = ["msci", "sp500"];
+
 export interface Benchmark {
   ticker: string;
   name: string;
@@ -109,8 +112,10 @@ export interface Portfolio {
   method: "TWR";
   source: string;
   benchmark: Benchmark;
-  /** Secondary reference line (S&P 500), for information only. */
+  /** The second index (S&P 500, SXR8). */
   reference: Benchmark;
+  /** Index selected when the page opens: each monthly update picks the one with the lower return since inception. */
+  defaultIndex: IndexId;
   series: SeriesPoint[];
   allocation: {
     type: Slice<TypeBucket>[];
