@@ -89,6 +89,9 @@ export interface Copy {
     periodsLabel: string;
     portfolio: string;
     benchmark: string;
+    /** secondary line, for information only */
+    reference: string;
+    referenceNote: string;
     note: (benchmark: string, exchange: string) => string;
     historyNote: (date: string) => string;
     summary: (period: string, start: string, end: string, p: string, b: string) => string;
@@ -205,6 +208,8 @@ export const COPY: Record<Lang, Copy> = {
       periodsLabel: "Period",
       portfolio: "Portfolio",
       benchmark: "MSCI World",
+      reference: "S&P 500",
+      referenceNote: "Grey line, for information only: the S&P 500 (SXR8, Xetra, in euros). It covers US companies only, so it is not the benchmark of a global portfolio.",
       note: (b, ex) => `Benchmark: ${b} (IWDA, ${ex}, in euros), which tracks the MSCI World index. Portfolio: time-weighted return in euros, after fees.`,
       historyNote: (d) => `The history starts on ${d}: shorter than the selected period.`,
       summary: (period, s, e, p, b) => `${period}, from ${s} to ${e}: portfolio ${p}, MSCI World ${b}.`,
@@ -332,6 +337,8 @@ export const COPY: Record<Lang, Copy> = {
       periodsLabel: "Période",
       portfolio: "Portefeuille",
       benchmark: "MSCI World",
+      reference: "S&P 500",
+      referenceNote: "Ligne grise, pour information : le S&P 500 (SXR8, Xetra, en euros). Il ne couvre que les entreprises américaines : ce n'est donc pas l'indice de comparaison d'un portefeuille mondial.",
       note: (b, ex) => `Indice de comparaison : ${b} (IWDA, ${ex}, en euros), qui suit l'indice MSCI World. Portefeuille : performance pondérée dans le temps, en euros, après frais.`,
       historyNote: (d) => `L'historique commence le ${d} : il est plus court que la période choisie.`,
       summary: (period, s, e, p, b) => `${period}, du ${s} au ${e} : portefeuille ${p}, MSCI World ${b}.`,

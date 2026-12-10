@@ -10,6 +10,7 @@
  *   allocation.json   get_pa_allocation (FINANCIAL_INSTRUMENT or ALL) — for the cash balance
  *   benchmark.json    get_price_history of IWDA (Euronext Amsterdam, EUR), daily bars
  *   fx.json           get_price_history of EUR.USD (IDEALPRO), daily bars
+ *   sp500.json        get_price_history of SXR8 (iShares Core S&P 500, Xetra, EUR), daily bars
  *
  * Run: npm run compute-data
  */
@@ -92,15 +93,21 @@ const growth = new Map<string, number>(pDates.map((d, i) => [d, positive(1 + cps
 
 /* ---------- 2. Benchmark: IWDA closes, matched to each portfolio date (last close on or before) ---------- */
 
-const bm = raw("benchmark.json");
-const bmTimes = list(bm.time, "benchmark dates");
-const bmValues = dated(bm.close, bmTimes.length, "benchmark closes");
-const bmCloses: [string, number][] = bmTimes.map((t: unknown, i: number) => [String(t).slice(0, 10), positive(bmValues[i], "benchmark close")]);
-const closeOn = (date: string): number => {
-  let found: number | undefined;
-  for (const [d, c] of bmCloses) if (d <= date) found = c;
-  return found ?? fail(`no benchmark close on or before ${date}: fetch a longer IWDA history`);
+/** Daily closes of an export, and the last close on or before a date. */
+const closesFrom = (file: string, label: string) => {
+  const x = raw(file);
+  const times = list(x.time, `${label} dates`);
+  const values = dated(x.close, times.length, `${label} closes`);
+  const closes: [string, number][] = times.map((t: unknown, i: number) => [String(t).slice(0, 10), positive(values[i], `${label} close`)]);
+  return (date: string): number => {
+    let found: number | undefined;
+    for (const [d, c] of closes) if (d <= date) found = c;
+    return found ?? fail(`no ${label} close on or before ${date}: fetch a longer history`);
+  };
 };
+const closeOn = closesFrom("benchmark.json", "benchmark");
+/* secondary reference, for information: S&P 500 in euros (SXR8) */
+const spOn = closesFrom("sp500.json", "S&P 500");
 
 let series: SeriesPoint[];
 if (!previous) {
@@ -115,15 +122,22 @@ if (!previous) {
   const start = pDates[startIdx]!;
   const g0 = growth.get(start)!;
   const b0 = closeOn(start);
-  series = pDates.slice(startIdx).map((d) => ({ date: d, portfolio: round((100 * growth.get(d)!) / g0), benchmark: round((100 * closeOn(d)) / b0) }));
+  const s0 = spOn(start);
+  series = pDates
+    .slice(startIdx)
+    .map((d) => ({ date: d, portfolio: round((100 * growth.get(d)!) / g0), benchmark: round((100 * closeOn(d)) / b0), sp500: round((100 * spOn(d)) / s0) }));
 } else {
   /* monthly update: keep what is published and chain the new days onto the last published day */
   const last = previous.series[previous.series.length - 1]!;
   const gLast = growth.get(last.date) ?? fail(`IBKR history no longer includes ${last.date}: use a longer period`);
   const bLast = closeOn(last.date);
-  const added = pDates
-    .filter((d) => d > last.date)
-    .map((d) => ({ date: d, portfolio: round((last.portfolio * growth.get(d)!) / gLast), benchmark: round((last.benchmark * closeOn(d)) / bLast) }));
+  const sLast = spOn(last.date);
+  const added = pDates.filter((d) => d > last.date).map((d) => ({
+    date: d,
+    portfolio: round((last.portfolio * growth.get(d)!) / gLast),
+    benchmark: round((last.benchmark * closeOn(d)) / bLast),
+    sp500: round((last.sp500 * spOn(d)) / sLast)
+  }));
   series = [...previous.series, ...added];
 }
 
@@ -203,6 +217,7 @@ const out: Portfolio = {
   method: "TWR",
   source: "Interactive Brokers — PortfolioAnalyst",
   benchmark: { ticker: "IWDA", name: "iShares Core MSCI World UCITS ETF", exchange: "Euronext Amsterdam" },
+  reference: { ticker: "SXR8", name: "iShares Core S&P 500 UCITS ETF", exchange: "Xetra" },
   series,
   allocation: {
     type: slices(TYPE_BUCKETS, (p) => bucket(p.type)),
@@ -218,5 +233,5 @@ writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n");
 
 const pct = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(2)} %`;
 console.log(`✔ portfolio.json written — valuation date ${out.updated}, ${series.length} points since ${out.inception}`);
-console.log(`  Portfolio since inception (TWR): ${pct(lastPoint.portfolio - 100)}   MSCI World (IWDA): ${pct(lastPoint.benchmark - 100)}`);
+console.log(`  Portfolio since inception (TWR): ${pct(lastPoint.portfolio - 100)}   MSCI World (IWDA): ${pct(lastPoint.benchmark - 100)}   S&P 500 (SXR8): ${pct(lastPoint.sp500 - 100)}`);
 console.log(`  ${positions.length} lines; theses still to approve: ${positions.filter((p) => p.thesis && !p.thesis.approved).map((p) => p.ticker).join(", ") || "none"}`);

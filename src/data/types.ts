@@ -49,6 +49,8 @@ export interface SeriesPoint {
   date: string;
   portfolio: number;
   benchmark: number;
+  /** Secondary reference, shown for information only: the S&P 500, in euros. */
+  sp500: number;
 }
 
 export interface Slice<K extends string> {
@@ -107,6 +109,8 @@ export interface Portfolio {
   method: "TWR";
   source: string;
   benchmark: Benchmark;
+  /** Secondary reference line (S&P 500), for information only. */
+  reference: Benchmark;
   series: SeriesPoint[];
   allocation: {
     type: Slice<TypeBucket>[];

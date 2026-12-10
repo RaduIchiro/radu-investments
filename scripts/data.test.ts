@@ -29,6 +29,7 @@ test("unknown fields are rejected at every level", () => {
   const targets: ((d: any) => any)[] = [
     (d) => d,
     (d) => d.benchmark,
+    (d) => d.reference,
     (d) => d.series[1],
     (d) => d.allocation,
     (d) => d.allocation.type[0],
@@ -79,6 +80,7 @@ const fixtures = () => ({
   "performance.json": { portfolio_measure: "TWR", accounts: { account: { periods: { "1M": { dates: ["20260101", "20260102", "20260103"], cps: [0, 0, 0.01], nav: [0, 1000, 1010] } } } } },
   "benchmark.json": { time: ["2026-01-01", "2026-01-02", "2026-01-03"], close: [50, 51, 52] },
   "fx.json": { close: [1.1] },
+  "sp500.json": { time: ["2026-01-01", "2026-01-02", "2026-01-03"], close: [70, 71, 70] },
   "positions.json": {
     positions: [
       { contract_description: "IUSQ", market_value: 600, currency: "EUR", market_price: 11, average_price: 10 },
@@ -120,7 +122,8 @@ test("a missing value stops the calculation instead of becoming zero", () => {
     ["market value", (f) => delete f["positions.json"].positions[0].market_value],
     ["average price", (f) => (f["positions.json"].positions[0].average_price = 0)],
     ["benchmark", (f) => f["benchmark.json"].close.pop()],
-    ["exchange rate", (f) => (f["fx.json"].close = [])]
+    ["exchange rate", (f) => (f["fx.json"].close = [])],
+    ["S&P 500", (f) => f["sp500.json"].close.pop()]
   ];
   for (const [name, change] of broken) assert.equal(compute(change).status, 1, name);
 });

@@ -98,8 +98,9 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   if (!isObj(x)) return { ok: false, errors: ["portfolio.json must contain an object"] };
 
   scanForMoney(x, "portfolio", errors);
-  onlyKeys(x, ["sample", "updated", "inception", "method", "source", "benchmark", "series", "allocation", "positions"], "portfolio", errors);
+  onlyKeys(x, ["sample", "updated", "inception", "method", "source", "benchmark", "reference", "series", "allocation", "positions"], "portfolio", errors);
   if (isObj(x.benchmark)) onlyKeys(x.benchmark, ["ticker", "name", "exchange"], "benchmark", errors);
+  if (isObj(x.reference)) onlyKeys(x.reference, ["ticker", "name", "exchange"], "reference", errors);
 
   if (typeof x.sample !== "boolean") errors.push("sample: expected true or false");
   for (const k of ["updated", "inception"] as const) {
@@ -108,6 +109,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   if (x.method !== "TWR") errors.push('method: expected "TWR"');
   if (!isStr(x.source) || !x.source) errors.push("source: missing");
   if (!isObj(x.benchmark) || !isStr(x.benchmark.ticker) || !isStr(x.benchmark.name) || !isStr(x.benchmark.exchange)) errors.push("benchmark: expected { ticker, name, exchange }");
+  if (!isObj(x.reference) || !isStr(x.reference.ticker) || !isStr(x.reference.name) || !isStr(x.reference.exchange)) errors.push("reference: expected { ticker, name, exchange }");
 
   /* performance series */
   if (!Array.isArray(x.series) || x.series.length < 2) {
@@ -115,18 +117,18 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   } else {
     let prev = "";
     x.series.forEach((p, i) => {
-      if (isObj(p)) onlyKeys(p, ["date", "portfolio", "benchmark"], `series[${i}]`, errors);
+      if (isObj(p)) onlyKeys(p, ["date", "portfolio", "benchmark", "sp500"], `series[${i}]`, errors);
       if (!isObj(p) || !isStr(p.date) || !ISO_DATE.test(p.date)) {
         errors.push(`series[${i}].date: expected an ISO date`);
         return;
       }
       if (p.date <= prev) errors.push(`series[${i}].date: dates must be strictly increasing (${p.date})`);
       prev = p.date;
-      for (const k of ["portfolio", "benchmark"] as const) if (!isNum(p[k]) || (p[k] as number) <= 0) errors.push(`series[${i}].${k}: expected a positive index level`);
+      for (const k of ["portfolio", "benchmark", "sp500"] as const) if (!isNum(p[k]) || (p[k] as number) <= 0) errors.push(`series[${i}].${k}: expected a positive index level`);
     });
     const first = x.series[0];
     const last = x.series[x.series.length - 1];
-    if (isObj(first) && (first.portfolio !== 100 || first.benchmark !== 100)) errors.push("series[0]: both lines must start at 100");
+    if (isObj(first) && (first.portfolio !== 100 || first.benchmark !== 100 || first.sp500 !== 100)) errors.push("series[0]: every line must start at 100");
     if (isObj(first) && first.date !== x.inception) errors.push("inception: must equal the first date of the series");
     if (isObj(last) && last.date !== x.updated) errors.push("updated: must equal the last date of the series");
   }

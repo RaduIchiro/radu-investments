@@ -26,7 +26,7 @@ export function periodWindow(series: SeriesPoint[], period: PeriodId): Window {
   const slice = series.slice(startIdx);
   const base = slice[0]!;
   return {
-    points: slice.map((p) => ({ date: p.date, portfolio: (100 * p.portfolio) / base.portfolio, benchmark: (100 * p.benchmark) / base.benchmark })),
+    points: slice.map((p) => ({ date: p.date, portfolio: (100 * p.portfolio) / base.portfolio, benchmark: (100 * p.benchmark) / base.benchmark, sp500: (100 * p.sp500) / base.sp500 })),
     truncated
   };
 }

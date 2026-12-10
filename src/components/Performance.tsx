@@ -33,7 +33,7 @@ export function Performance() {
 
   const geo = useMemo(() => {
     if (!width || points.length < 2) return null;
-    const values = points.flatMap((p) => [p.portfolio, p.benchmark]);
+    const values = points.flatMap((p) => [p.portfolio, p.benchmark, p.sp500]);
     const lo = Math.min(...values);
     const hi = Math.max(...values);
     const pad = Math.max(0.5, (hi - lo) * 0.12);
@@ -53,6 +53,7 @@ export function Performance() {
       xTicks: [...new Set(xTicks)],
       pPath: linePath(xs, points.map((p) => y(p.portfolio))),
       bPath: linePath(xs, points.map((p) => y(p.benchmark))),
+      sPath: linePath(xs, points.map((p) => y(p.sp500))),
       /* the same lines closed down to the axis: two ridges of cut paper */
       pArea: `${linePath(xs, points.map((p) => y(p.portfolio)))}L${(xs[xs.length - 1] ?? 0).toFixed(1)} ${height - M.bottom}L${(xs[0] ?? 0).toFixed(1)} ${height - M.bottom}Z`,
       bArea: `${linePath(xs, points.map((p) => y(p.benchmark)))}L${(xs[xs.length - 1] ?? 0).toFixed(1)} ${height - M.bottom}L${(xs[0] ?? 0).toFixed(1)} ${height - M.bottom}Z`,
@@ -69,6 +70,7 @@ export function Performance() {
 
   const pRet = last ? last.portfolio - 100 : 0;
   const bRet = last ? last.benchmark - 100 : 0;
+  const sRet = last ? last.sp500 - 100 : 0;
   const summary =
     first && last ? t.performance.summary(t.performance.periods[period], longDate(first.date, lang), longDate(last.date, lang), signedPct(pRet, lang), signedPct(bRet, lang)) : "";
   const hp = hover !== null ? points[hover] : undefined;
@@ -85,6 +87,10 @@ export function Performance() {
             <li>
               <span className={cx(styles.swatch, styles.swB)} aria-hidden="true" />
               {t.performance.benchmark} <strong className={cx("num", bRet > 0 ? "up" : bRet < 0 ? "down" : undefined)}>{signedPct(bRet, lang)}</strong>
+            </li>
+            <li className={styles.ref}>
+              <span className={cx(styles.swatch, styles.swS)} aria-hidden="true" />
+              {t.performance.reference} <strong className="num">{signedPct(sRet, lang)}</strong>
             </li>
           </ul>
           <div className={styles.periods} role="group" aria-label={t.performance.periodsLabel}>
@@ -136,6 +142,7 @@ export function Performance() {
                       </defs>
                       <path d={geo.bArea} className={styles.bArea} />
                       <path d={geo.pArea} className={styles.pArea} />
+                      <path d={geo.sPath} className={styles.sLine} />
                       <path d={geo.bPath} className={styles.bLine} />
                       <path d={geo.pPath} className={styles.pLine} />
                     </svg>
@@ -177,6 +184,10 @@ export function Performance() {
                         <span className={cx(styles.swatch, styles.swB)} />
                         {t.performance.benchmark} <b className="num">{num(hp.benchmark, lang)}</b>
                       </div>
+                      <div className={styles.ref}>
+                        <span className={cx(styles.swatch, styles.swS)} />
+                        {t.performance.reference} <b className="num">{num(hp.sp500, lang)}</b>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -189,6 +200,7 @@ export function Performance() {
             </p>
             {truncated && <p className={styles.history}>{t.performance.historyNote(longDate(PORTFOLIO.inception, lang))}</p>}
             <p>{t.performance.note(PORTFOLIO.benchmark.name, PORTFOLIO.benchmark.exchange)}</p>
+            <p>{t.performance.referenceNote}</p>
           </figcaption>
         </figure>
 
@@ -201,6 +213,7 @@ export function Performance() {
               <th scope="col">{t.performance.date}</th>
               <th scope="col">{t.performance.portfolio}</th>
               <th scope="col">{t.performance.benchmark}</th>
+              <th scope="col">{t.performance.reference}</th>
             </tr>
           </thead>
           <tbody>
@@ -209,6 +222,7 @@ export function Performance() {
                 <th scope="row">{longDate(p.date, lang)}</th>
                 <td>{num(p.portfolio, lang)}</td>
                 <td>{num(p.benchmark, lang)}</td>
+                <td>{num(p.sp500, lang)}</td>
               </tr>
             ))}
           </tbody>
