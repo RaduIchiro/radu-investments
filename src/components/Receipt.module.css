@@ -447,6 +447,38 @@ button.line:hover,
     font-size: 13px;
   }
 
+  /* on a phone the name no longer fits beside the figures: ticker and figures on one line,
+     the full name below, across the whole ticket */
+  .rows .line {
+    grid-template-areas:
+      "ticker weight perf"
+      "name name name";
+    row-gap: 3px;
+  }
+
+  .rows .item {
+    display: contents;
+  }
+
+  .rows .ticker {
+    grid-area: ticker;
+    justify-self: start;
+  }
+
+  .rows .name {
+    grid-area: name;
+    position: relative;
+    z-index: 1;
+  }
+
+  .rows .w {
+    grid-area: weight;
+  }
+
+  .rows .p {
+    grid-area: perf;
+  }
+
   /* not enough room beside the total on a phone: the stamp is struck just below it */
   .total {
     grid-template-columns: 1fr auto;
