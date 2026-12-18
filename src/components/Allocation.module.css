@@ -73,6 +73,12 @@
   outline: 1.5px solid var(--l-cut);
 }
 
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 .value {
   color: var(--muted);
   font-size: 13px;
@@ -100,6 +106,27 @@
 
   .legend {
     margin-top: 0;
+  }
+}
+
+/* phones: the cliff on top, a full-width legend below it, so long names (sectors) fit on one line */
+@media (max-width: 520px) {
+  .rows {
+    gap: 30px;
+  }
+
+  .row {
+    display: block;
+  }
+
+  .cliff {
+    height: 110px;
+  }
+
+  .legend {
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 14px;
   }
 }
 

@@ -370,3 +370,11 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+/* touch screens: taller segments, easier to hit with a thumb */
+@media (pointer: coarse) {
+  .period {
+    min-height: 38px;
+    padding: 0 14px;
+  }
+}
