@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import styles from "./Stop.module.css";
@@ -182,8 +184,11 @@ function Tavern({ fr }: { fr: boolean }) {
 
 export function Stop({ kind }: { kind: StopKind }) {
   const { lang, paused } = usePrefs();
+  /* fireflies, smoke and sign only move while this stop is on screen */
+  const ref = useRef<HTMLDivElement>(null);
+  const live = useInView(ref);
   return (
-    <div className={cx(styles.stop, paused && styles.still)} data-stop={kind} aria-hidden="true">
+    <div ref={ref} className={cx(styles.stop, (paused || !live) && styles.still)} data-stop={kind} aria-hidden="true">
       <svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" className={styles.svg}>
         {kind === "forest" ? <Forest /> : <Tavern fr={lang === "fr"} />}
         <rect data-path-anchor x="720" y={YC} width="1" height="1" fill="none" />

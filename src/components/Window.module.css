@@ -1,11 +1,38 @@
-/* the sheet carries the shadow; the paper inside is torn along the top (a mask clips shadows) */
+/* the paper inside the sheet is torn along the top, and a mask clips shadows: the shadow is cast by a
+   still copy of the sheet's outline (torn paper + sticker) laid just beneath it. The animations on the
+   paper then no longer make the browser recompute a large blurred shadow on every frame.
+   No filter on the sheet itself (it would also pick up the reveal blur). */
 .sheet {
   position: relative;
+  filter: none;
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   filter: drop-shadow(0 1px 1px rgba(70, 40, 20, 0.1)) drop-shadow(0 16px 22px rgba(90, 50, 20, 0.16));
 }
 
-:root[data-theme="dark"] .sheet {
+:root[data-theme="dark"] .shadow {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45));
+}
+
+.outline {
+  display: block;
+  height: 100%;
+  background: var(--surface);
+  border-radius: 0 0 6px 6px;
+}
+
+/* the sticker's copy only lends its outline to the shadow: the real sticker keeps its own soft shadow,
+   and its see-through tape would show through the real one */
+.shadow .sticker {
+  box-shadow: none;
+}
+
+.shadow .stickerTape {
+  visibility: hidden;
 }
 
 .paper {

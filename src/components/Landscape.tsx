@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import styles from "./Landscape.module.css";
@@ -80,6 +81,8 @@ const FLOWERS = (() => {
 export function Landscape({ className }: { className?: string }) {
   const { paused } = usePrefs();
   const rootRef = useRef<HTMLDivElement>(null);
+  /* stars, clouds, birds and the river only move while the landscape is on screen */
+  const live = useInView(rootRef);
 
   const forest = useMemo(() => {
     const r = rand(3);
@@ -125,7 +128,7 @@ export function Landscape({ className }: { className?: string }) {
   }, []);
 
   return (
-    <div ref={rootRef} className={cx(styles.land, paused && styles.still, className)} aria-hidden="true">
+    <div ref={rootRef} className={cx(styles.land, (paused || !live) && styles.still, className)} aria-hidden="true">
       {/* 1. sky things: stars, sun or moon, clouds, birds */}
       <svg data-depth="0.42" className={styles.layer} viewBox={VB} preserveAspectRatio="xMidYMax slice">
         <g className={styles.stars}>

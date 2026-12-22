@@ -23,10 +23,21 @@ interface Props {
 export function Window({ id, title, intro, children, className }: Props) {
   const { t } = usePrefs();
   const ink = SECTION_ORDER.find((s) => s.id === id)?.ink ?? "yellow";
+  const sticker = (
+    <span className={cx(styles.sticker, styles[`st-${id}`])} aria-hidden="true">
+      <SectionIcon id={id} className={styles.stickerArt} />
+      <span className={cx("tape", styles.stickerTape)} />
+    </span>
+  );
   return (
     <section className="band" id={id} aria-labelledby={`${id}-title`}>
       <div className="wrap">
         <Reveal className={cx(styles.sheet, className)}>
+          {/* still outline that casts the sheet's shadow (see Window.module.css) */}
+          <span className={styles.shadow} aria-hidden="true">
+            <span className={cx("torn-top", styles.outline)} />
+            {sticker}
+          </span>
           <div className={cx("torn-top", styles.paper)}>
             <p className={styles.kicker}>
               <SectionIcon id={id} className={styles.icon} />
@@ -38,10 +49,7 @@ export function Window({ id, title, intro, children, className }: Props) {
             {intro && <p className={styles.intro}>{intro}</p>}
             {children}
           </div>
-          <span className={cx(styles.sticker, styles[`st-${id}`])} aria-hidden="true">
-            <SectionIcon id={id} className={styles.stickerArt} />
-            <span className={cx("tape", styles.stickerTape)} />
-          </span>
+          {sticker}
         </Reveal>
       </div>
     </section>

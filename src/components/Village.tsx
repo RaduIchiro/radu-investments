@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import styles from "./Village.module.css";
@@ -131,8 +133,11 @@ const BUNT = ["var(--hl-yellow)", "var(--hl-pink)", "var(--hl-blue)", "var(--hl-
 
 export function Village() {
   const { paused } = usePrefs();
+  /* the smoke and bunting only move while the village is on screen */
+  const ref = useRef<HTMLDivElement>(null);
+  const live = useInView(ref);
   return (
-    <div className={cx(styles.village, paused && styles.still)} data-village aria-hidden="true">
+    <div ref={ref} className={cx(styles.village, (paused || !live) && styles.still)} data-village aria-hidden="true">
       <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" className={styles.svg}>
         {/* the upper village, further up the hill: a church, a windmill, small houses */}
         <path className={cx(styles.far, styles.cut)} d="M-20 380 V170 C200 100 420 124 600 112 C700 106 760 106 840 112 C1040 124 1240 92 1460 134 V380 Z" />
