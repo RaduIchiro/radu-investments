@@ -1,6 +1,7 @@
 .land {
   position: relative;
-  overflow: hidden;
+  /* cut at the sides and the foot, but not above: the clouds rise into the sky */
+  clip-path: inset(-300px 0 0);
   pointer-events: none;
 }
 

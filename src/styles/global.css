@@ -1,26 +1,36 @@
-/* "Collage": a paper landscape (sky, sun, red rock peaks, pines, a winding river) frames the
-   page; the figures always sit on plain paper. Day palette, and a dusk one for the dark theme.
-   SF Pro (Apple's system font) everywhere, with tabular figures for numbers. */
+/* "Trail map": the paper landscape (sky, sun, red rock peaks, pines, a winding river) frames the
+   page, the ground is the green of a hiking map and the figures sit on plain paper. Day palette,
+   and a dusk one for the dark theme. Font: National Park, drawn after the carved wooden signs of
+   the US national parks (src/fonts, OFL licence). */
+@font-face {
+  font-family: "National Park";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../fonts/national-park.woff2") format("woff2");
+}
+
 :root {
-  --bg: #f3e8d6;
-  --surface: #fffaf0;
-  --surface2: #f6ecdb;
-  --ink: #2a211c;
-  --muted: #6e6058;
-  --line: rgba(42, 33, 28, 0.12);
-  --line2: rgba(42, 33, 28, 0.22);
-  --accent: #c4513a;
-  --claude: #c96442;
-  --select: #f6d7b8;
-  --handle: #c4513a;
-  --index: #4f7c8c;
+  --bg: #d9e7c8;
+  --surface: #fbfdf6;
+  --surface2: #eaf2de;
+  --ink: #1d2b1f;
+  --muted: #536353;
+  --line: rgba(29, 43, 31, 0.14);
+  --line2: rgba(29, 43, 31, 0.26);
+  /* the vivid colour, from the flowers at the foot of the landscape; deep: the base of the chart */
+  --accent: #b3206b;
+  --accent-deep: #7d1249;
+  --on-accent: #ffffff;
+  --select: #f3c3da;
+  --index: #2f6f8f;
   --up: #2c7a4b;
-  --down: #c0442d;
-  --grid: rgba(42, 33, 28, 0.08);
-  --paper: #fffaf0;
-  --paper-ink: #2a211c;
+  --down: #b53d27;
+  --grid: rgba(29, 43, 31, 0.09);
+  --paper: #fbfdf6;
+  --paper-ink: #1d2b1f;
   /* cut paper: a tight contact shadow, then a soft lift */
-  --shadow: 0 1px 1px rgba(70, 40, 20, 0.08), 0 14px 26px -12px rgba(90, 50, 20, 0.35);
+  --shadow: 0 1px 1px rgba(29, 43, 31, 0.08), 0 14px 26px -12px rgba(29, 60, 35, 0.35);
   /* washi tape, in the landscape's colours (dark text in both themes) */
   --hl-yellow: #f3c66a;
   --hl-green: #a8c98b;
@@ -61,17 +71,17 @@
   --l-leaf: #4f7a3a;
   --l-bird: #2a1f1a;
   --l-figure: #1e1a18;
-  --l-cut: #fffaf0;
+  --l-cut: #fbfdf6;
   --l-path: #e6c896;
   --l-path2: #c9a46c;
   --l-window: #a9cfd8;
   --l-roof: #c4513a;
   /* strata of the allocation cliffs */
-  --s1: #d7744f;
+  --s1: #b3206b;
   --s2: #3f7458;
   --s3: #f3c66a;
   --s4: #5f9bb0;
-  --s5: #d9558c;
+  --s5: #8b77b8;
   --s6: #8e3a25;
   --s7: #a9bad3;
   --s8: #b4502a;
@@ -80,7 +90,7 @@
   --l-night: 0;
   --menubar-h: 32px;
   --dock-h: 76px;
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: "National Park", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: var(--sans);
   color-scheme: light;
 }
@@ -106,23 +116,23 @@
 
 :root[data-theme="dark"] {
   /* dusk: the same landscape after sunset, the moon up, the peaks in silhouette */
-  --bg: #1b1a2b;
-  --surface: #252338;
-  --surface2: #2c2a42;
-  --ink: #f3eadc;
-  --muted: #b6aca4;
-  --line: rgba(243, 234, 220, 0.12);
-  --line2: rgba(243, 234, 220, 0.22);
-  --accent: #f08a5d;
-  --claude: #e08560;
-  --select: rgba(240, 138, 93, 0.35);
-  --handle: #f08a5d;
-  --index: #8fbccb;
+  --bg: #1a2b25;
+  --surface: #243a32;
+  --surface2: #2d463c;
+  --ink: #eef4e4;
+  --muted: #b4c4b4;
+  --line: rgba(238, 244, 228, 0.13);
+  --line2: rgba(238, 244, 228, 0.24);
+  --accent: #f07ab4;
+  --accent-deep: #8e2f63;
+  --on-accent: #1a2b25;
+  --select: rgba(240, 122, 180, 0.35);
+  --index: #8fc4dc;
   --up: #7cc796;
-  --down: #f28b74;
-  --grid: rgba(243, 234, 220, 0.08);
-  --paper: #252338;
-  --paper-ink: #f3eadc;
+  --down: #f79c87;
+  --grid: rgba(238, 244, 228, 0.09);
+  --paper: #243a32;
+  --paper-ink: #eef4e4;
   --shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 16px 30px -12px rgba(0, 0, 0, 0.6);
   --l-sky1: #10152d;
   --l-sky2: #2b2a4e;
@@ -161,11 +171,11 @@
   --l-path2: #9a8296;
   --l-window: #ffd27a;
   --l-roof: #6e3442;
-  --s1: #e0866a;
+  --s1: #f07ab4;
   --s2: #5fa587;
   --s3: #efcb7a;
   --s4: #7fb3cf;
-  --s5: #e07aa6;
+  --s5: #b39ddb;
   --s6: #b0614f;
   --s7: #b8c4e6;
   --s8: #c98a5a;
@@ -209,7 +219,7 @@ h2,
 h3 {
   margin: 0;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
@@ -244,7 +254,7 @@ footer {
   padding: clamp(40px, 6vw, 80px) 0;
 }
 
-/* every figure: SF Pro with tabular (aligned) digits */
+/* every figure: tabular (aligned) digits */
 .num {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;

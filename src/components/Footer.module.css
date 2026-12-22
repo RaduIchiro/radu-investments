@@ -13,7 +13,7 @@
   font-weight: 600;
   line-height: 1.08;
   text-wrap: balance;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
 }
 
 .text {
@@ -55,7 +55,7 @@
 .pills a:hover,
 .pills a:focus-visible {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .pills svg {

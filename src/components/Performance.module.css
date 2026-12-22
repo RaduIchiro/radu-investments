@@ -77,8 +77,8 @@
 
 .active,
 .active:hover {
-  background: var(--surface);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
@@ -277,11 +277,11 @@
 /* ---------- collage: the two ridges ---------- */
 
 .ridgeTop {
-  stop-color: var(--l-rock);
+  stop-color: var(--accent);
 }
 
 .ridgeFoot {
-  stop-color: var(--l-canyon2);
+  stop-color: var(--accent-deep);
 }
 
 .pArea {
@@ -341,7 +341,7 @@
 }
 
 .swP {
-  border-top-color: var(--l-rock);
+  border-top-color: var(--accent);
 }
 
 /* which index the portfolio is compared with */
