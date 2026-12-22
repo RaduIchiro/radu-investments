@@ -1,6 +1,7 @@
 /**
  * Small cut-out pictures of the landscape, one per section: a summit under the sun (performance),
- * rock strata (allocation), pines (positions), a compass (method), and the way back home.
+ * rock strata (allocation), pines (positions), a tent pitched at the end of a stage (closed
+ * positions), a compass (method), and the way back home.
  * Decorative (aria-hidden); the labels live next to them. Colours follow the theme.
  */
 import type { SectionId } from "../content";
@@ -36,6 +37,17 @@ export function SectionIcon({ id, className }: Props & { id: SectionId | "home" 
           <path d="M33 12 L40 25 L37 25 L42 34 L36 34 L36 39 L30 39 L30 34 L24 34 L29 25 L26 25 Z" fill="var(--l-pine)" />
         </g>
       )}
+      {id === "closed" && (
+        <g stroke="var(--l-cut)" strokeWidth="1.2" strokeLinejoin="round">
+          <rect x="3" y="35" width="42" height="8" fill="var(--l-grass)" stroke="none" />
+          <path d="M8 36 L22 13 L36 36 Z" fill="var(--l-autumn)" />
+          <path d="M22 13 L18 36 L26 36 Z" fill="var(--l-rock2)" />
+          <path d="M22 13 L22 9" stroke="var(--l-figure)" strokeWidth="1.4" />
+          <path d="M22 9 L27 10.5 L22 12" fill="var(--l-sun1)" />
+          <circle cx="38" cy="31" r="2.4" fill="var(--l-sun1)" stroke="none" />
+          <path d="M34.5 36 L41.5 36" stroke="var(--l-rock2)" strokeWidth="1.6" strokeLinecap="round" />
+        </g>
+      )}
       {id === "method" && (
         <g>
           <circle cx="24" cy="24" r="13" fill="var(--surface)" stroke="var(--l-rock2)" strokeWidth="2" />
@@ -61,5 +73,6 @@ export const DESK_OBJECT: Record<SectionId, (p: Props) => JSX.Element> = {
   performance: (p) => <SectionIcon id="performance" {...p} />,
   allocation: (p) => <SectionIcon id="allocation" {...p} />,
   positions: (p) => <SectionIcon id="positions" {...p} />,
+  closed: (p) => <SectionIcon id="closed" {...p} />,
   method: (p) => <SectionIcon id="method" {...p} />
 };

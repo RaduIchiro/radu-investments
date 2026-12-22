@@ -1,4 +1,5 @@
 import { Allocation } from "./components/Allocation";
+import { Closed } from "./components/Closed";
 import { Contents } from "./components/Contents";
 import { Dock } from "./components/Dock";
 import { Footer } from "./components/Footer";
@@ -23,6 +24,7 @@ export function App() {
         <Stop kind="forest" />
         <Allocation />
         <Receipt />
+        <Closed />
         <Stop kind="tavern" />
         <Method />
         <Village />

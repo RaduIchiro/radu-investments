@@ -98,7 +98,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
   if (!isObj(x)) return { ok: false, errors: ["portfolio.json must contain an object"] };
 
   scanForMoney(x, "portfolio", errors);
-  onlyKeys(x, ["sample", "updated", "inception", "method", "source", "benchmark", "reference", "defaultIndex", "series", "allocation", "positions"], "portfolio", errors);
+  onlyKeys(x, ["sample", "updated", "inception", "method", "source", "benchmark", "reference", "defaultIndex", "series", "allocation", "positions", "closed"], "portfolio", errors);
   if (isObj(x.benchmark)) onlyKeys(x.benchmark, ["ticker", "name", "exchange"], "benchmark", errors);
   if (isObj(x.reference)) onlyKeys(x.reference, ["ticker", "name", "exchange"], "reference", errors);
 
@@ -157,7 +157,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
         errors.push(`${w}: expected an object`);
         return;
       }
-      onlyKeys(p, ["ticker", "name", "type", "region", "sector", "weight", "performance", "thesis"], w, errors);
+      onlyKeys(p, ["ticker", "name", "type", "region", "sector", "weight", "performance", "thesis", "opened", "partlySold"], w, errors);
       const name = isStr(p.ticker) && /^[A-Z0-9.]{1,8}$/.test(p.ticker) ? `${w} (${p.ticker})` : w;
       if (!isStr(p.ticker) || !/^[A-Z0-9.]{1,8}$/.test(p.ticker)) errors.push(`${w}.ticker: expected an upper-case ticker`);
       else if (tickers.has(p.ticker)) errors.push(`${name}: duplicate ticker`);
@@ -170,6 +170,13 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
       if (p.performance !== null && !isNum(p.performance)) errors.push(`${name}.performance: expected a percentage or null`);
 
       const isCash = p.type === "cash";
+      /* purchase and partial-sale dates: dates only, and none for cash */
+      for (const k of ["opened", "partlySold"] as const) {
+        const v = p[k];
+        if (v === undefined) continue;
+        if (isCash ? v !== null : v !== null && (!isStr(v) || !ISO_DATE.test(v))) errors.push(`${name}.${k}: expected an ISO date or null${isCash ? " (null for cash)" : ""}`);
+      }
+      if (isStr(p.opened) && isStr(p.partlySold) && p.partlySold < p.opened) errors.push(`${name}.partlySold: before the purchase date`);
       if (isCash) {
         if (p.thesis !== null) errors.push(`${name}.thesis: cash has no thesis (use null)`);
       } else if (!isObj(p.thesis)) {
@@ -207,6 +214,51 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
       "positions",
       errors
     );
+  }
+
+  /* finished lines: bought, then entirely sold */
+  if (x.closed !== undefined) {
+    if (!Array.isArray(x.closed)) errors.push("closed: expected a list");
+    else {
+      let prevClosed = "";
+      const keys = new Set<string>();
+      x.closed.forEach((c, i) => {
+        const w = `closed[${i}]`;
+        if (!isObj(c)) {
+          errors.push(`${w}: expected an object`);
+          return;
+        }
+        onlyKeys(c, ["ticker", "name", "type", "opened", "closed", "result", "currency", "reasons"], w, errors);
+        const ok = isStr(c.ticker) && /^[A-Z0-9.]{1,8}$/.test(c.ticker);
+        const name = ok ? `${w} (${c.ticker})` : w;
+        if (!ok) errors.push(`${w}.ticker: expected an upper-case ticker`);
+        checkBilingual(c.name, `${name}.name`, errors);
+        if (!ASSET_TYPES.includes(c.type as never) || c.type === "cash") errors.push(`${name}.type: unknown type`);
+        for (const k of ["opened", "closed"] as const) if (!isStr(c[k]) || !ISO_DATE.test(c[k] as string)) errors.push(`${name}.${k}: expected an ISO date`);
+        if (isStr(c.opened) && isStr(c.closed)) {
+          if (c.closed < c.opened) errors.push(`${name}: sold before it was bought`);
+          if (isStr(x.updated) && c.closed > x.updated) errors.push(`${name}.closed: after the valuation date`);
+          if (prevClosed && c.closed > prevClosed) errors.push(`${name}: the most recent sale must come first`);
+          prevClosed = c.closed;
+          const key = `${c.ticker}:${c.opened}`;
+          if (keys.has(key)) errors.push(`${name}: listed twice`);
+          keys.add(key);
+        }
+        if (!isNum(c.result) || c.result <= -100 || c.result > 10000) errors.push(`${name}.result: expected a percentage above −100`);
+        if (!isStr(c.currency) || !/^[A-Z]{3}$/.test(c.currency)) errors.push(`${name}.currency: expected a currency code`);
+        if (!isObj(c.reasons)) errors.push(`${name}.reasons: missing`);
+        else {
+          onlyKeys(c.reasons, ["approved", "buy", "sell"], `${name}.reasons`, errors);
+          if (typeof c.reasons.approved !== "boolean") errors.push(`${name}.reasons.approved: expected true or false`);
+          for (const k of ["buy", "sell"] as const) {
+            const t = c.reasons[k];
+            checkBilingual(t, `${name}.reasons.${k}`, errors);
+            if (c.reasons.approved === false && (!isObj(t) || t.en !== DRAFT_PLACEHOLDER.en || t.fr !== DRAFT_PLACEHOLDER.fr))
+              errors.push(`${name}.reasons.${k}: unapproved reasons may only contain the placeholder (keep drafts out of the repository)`);
+          }
+        }
+      });
+    }
   }
 
   return errors.length ? { ok: false, errors } : { ok: true, data: x as unknown as Portfolio };

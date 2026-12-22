@@ -90,6 +90,39 @@ export interface Position {
   performance: number | null;
   /** Null for cash. */
   thesis: Thesis | null;
+  /**
+   * ISO date of the first purchase of the current holding (null for cash). Kept from one update to
+   * the next, so that a line sold years later still has its purchase date. A date, never an amount.
+   */
+  opened?: string | null;
+  /** ISO date of the first partial sale of the current holding, if any (null otherwise and for cash). */
+  partlySold?: string | null;
+}
+
+/** Why a finished line was bought and why it was sold. Shown only once Radu has approved them. */
+export interface ClosedReasons {
+  approved: boolean;
+  buy: Bilingual;
+  sell: Bilingual;
+}
+
+/**
+ * A line that was bought, then entirely sold (no share left). A partial sale is not a closed line.
+ * Only dates and a percentage: never an amount, a price or a quantity.
+ */
+export interface ClosedPosition {
+  ticker: string;
+  name: Bilingual;
+  type: AssetType;
+  /** ISO date of the first purchase */
+  opened: string;
+  /** ISO date of the last sale */
+  closed: string;
+  /** (sales net of fees − purchase cost including fees) / purchase cost, in percent, in the trading currency */
+  result: number;
+  /** Trading currency of the result, e.g. "USD" */
+  currency: string;
+  reasons: ClosedReasons;
 }
 
 export type IndexId = "msci" | "sp500";
@@ -123,4 +156,6 @@ export interface Portfolio {
     sector: Slice<Sector>[];
   };
   positions: Position[];
+  /** Lines bought then entirely sold, most recent sale first. */
+  closed?: ClosedPosition[];
 }

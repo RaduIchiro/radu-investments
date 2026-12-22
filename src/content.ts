@@ -30,7 +30,7 @@ export const SETTINGS: Settings = {
   defaultTheme: "dark"
 };
 
-export type SectionId = "performance" | "allocation" | "positions" | "method";
+export type SectionId = "performance" | "allocation" | "positions" | "closed" | "method";
 export type PeriodId = "1m" | "3m" | "all";
 /** Highlighter colour of a label */
 export type Ink = "yellow" | "green" | "pink" | "lilac" | "blue";
@@ -134,6 +134,27 @@ export interface Copy {
     thanks: string;
     note: string;
   };
+  /** Lines bought, then entirely sold */
+  closed: {
+    file: string;
+    title: string;
+    intro: string;
+    count: string;
+    winners: string;
+    losers: string;
+    bought: string;
+    sold: string;
+    held: string;
+    duration: (days: number) => string;
+    /** "in USD" under the result */
+    inCurrency: (currency: string) => string;
+    whyBuy: string;
+    whySell: string;
+    pending: string;
+    stamp: string;
+    empty: string;
+    note: string;
+  };
   method: {
     file: string;
     title: string;
@@ -156,7 +177,7 @@ export interface Copy {
 
 export const COPY: Record<Lang, Copy> = {
   en: {
-    sections: { performance: "Performance", allocation: "Allocation", positions: "Positions", method: "Method" },
+    sections: { performance: "Performance", allocation: "Allocation", positions: "Positions", closed: "Closed", method: "Method" },
     langButton: "FR",
     langLabel: "Français",
     themeToDark: "Night",
@@ -259,6 +280,32 @@ export const COPY: Record<Lang, Copy> = {
       thanks: "Thank you · Not investment advice",
       note: "Change since purchase: price against average purchase price, in the line's trading currency, before currency effects."
     },
+    closed: {
+      file: "closed.stubs",
+      title: "closed positions",
+      intro: "Lines I bought, then sold entirely: gains and losses alike.",
+      count: "Closed",
+      winners: "Winners",
+      losers: "Losers",
+      bought: "Bought",
+      sold: "Sold",
+      held: "Held",
+      duration: (d) => {
+        if (d < 62) return `${d} day${d === 1 ? "" : "s"}`;
+        const m = Math.round(d / 30.44);
+        if (m < 24) return `${m} months`;
+        const y = Math.floor(m / 12);
+        const r = m % 12;
+        return `${y} years${r ? ` ${r} month${r === 1 ? "" : "s"}` : ""}`;
+      },
+      inCurrency: (c) => `in ${c}`,
+      whyBuy: "Why I bought",
+      whySell: "Why I sold",
+      pending: "Reasons coming soon",
+      stamp: "SOLD",
+      empty: "No line sold entirely yet.",
+      note: "Result: sales net of fees minus purchase cost including fees, divided by the purchase cost, in the line's trading currency, before currency effects and dividends. A partial sale stays in the positions."
+    },
     method: {
       file: "method.notes",
       title: "method",
@@ -284,7 +331,7 @@ export const COPY: Record<Lang, Copy> = {
     }
   },
   fr: {
-    sections: { performance: "Performance", allocation: "Répartition", positions: "Positions", method: "Méthode" },
+    sections: { performance: "Performance", allocation: "Répartition", positions: "Positions", closed: "Terminés", method: "Méthode" },
     langButton: "EN",
     langLabel: "English",
     themeToDark: "Nuit",
@@ -387,6 +434,32 @@ export const COPY: Record<Lang, Copy> = {
       thanks: "Merci · Pas un conseil en investissement",
       note: "Évolution depuis l'achat : cours comparé au prix d'achat moyen, dans la devise de cotation de la ligne, hors effet de change."
     },
+    closed: {
+      file: "termines.talons",
+      title: "investissements terminés",
+      intro: "Les lignes achetées puis entièrement vendues : les pertes comme les gains.",
+      count: "Terminées",
+      winners: "Gagnantes",
+      losers: "Perdantes",
+      bought: "Achat",
+      sold: "Vente",
+      held: "Détention",
+      duration: (d) => {
+        if (d < 62) return `${d} jour${d === 1 ? "" : "s"}`;
+        const m = Math.round(d / 30.44);
+        if (m < 24) return `${m} mois`;
+        const y = Math.floor(m / 12);
+        const r = m % 12;
+        return `${y} ans${r ? ` et ${r} mois` : ""}`;
+      },
+      inCurrency: (c) => `en ${c}`,
+      whyBuy: "Pourquoi je l'ai achetée",
+      whySell: "Pourquoi je l'ai vendue",
+      pending: "Raisons bientôt en ligne",
+      stamp: "VENDU",
+      empty: "Aucune ligne entièrement vendue pour l'instant.",
+      note: "Résultat : ventes nettes de frais moins coût d'achat frais compris, divisé par le coût d'achat, dans la devise de cotation de la ligne, hors effet de change et hors dividendes. Une vente partielle reste dans les positions."
+    },
     method: {
       file: "methode.notes",
       title: "méthode",
@@ -418,5 +491,6 @@ export const SECTION_ORDER: { id: SectionId; ink: Ink }[] = [
   { id: "performance", ink: "lilac" },
   { id: "allocation", ink: "green" },
   { id: "positions", ink: "yellow" },
+  { id: "closed", ink: "blue" },
   { id: "method", ink: "pink" }
 ];

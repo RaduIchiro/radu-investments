@@ -11,6 +11,7 @@
  *   benchmark.json    get_price_history of IWDA (Euronext Amsterdam, EUR), daily bars
  *   fx.json           get_price_history of EUR.USD (IDEALPRO), daily bars
  *   sp500.json        get_price_history of SXR8 (iShares Core S&P 500, Xetra, EUR), daily bars
+ *   trades.json       get_account_trades over DAYS_90 — purchases and sales, for the finished lines
  *
  * Run: npm run compute-data
  */
@@ -18,7 +19,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, relative, resolve } from "node:path";
 import { INSTRUMENTS, ORDER } from "./instruments.ts";
-import type { Portfolio, Position, Region, Sector, SeriesPoint, Slice, Thesis, TypeBucket } from "../src/data/types.ts";
+import type { ClosedPosition, ClosedReasons, Portfolio, Position, Region, Sector, SeriesPoint, Slice, Thesis, TypeBucket } from "../src/data/types.ts";
 import { REGIONS, SECTORS, TYPE_BUCKETS } from "../src/data/types.ts";
 import { DRAFT_PLACEHOLDER, validatePortfolio } from "../src/data/validate.ts";
 
@@ -160,9 +161,14 @@ interface Line {
   eur: number;
   performance: number | null;
 }
-const lines: Line[] = list(raw("positions.json").positions, "positions").map((p: any): Line => {
+/** Number of shares held now, per ticker: only used to follow the trades, never written out. */
+const heldNow = new Map<string, number>();
+/* IBKR keeps a line sold on the day with a size of zero: it is no longer held */
+const rawPositions = list(raw("positions.json").positions, "positions").filter((p: any) => !(p?.position === 0 && p?.market_value === 0));
+const lines: Line[] = list(rawPositions, "positions still held").map((p: any): Line => {
   const ticker = String(p?.contract_description).split(" ")[0]!;
   if (!INSTRUMENTS[ticker]) fail(`new holding ${/^[A-Z0-9.]{1,8}$/.test(ticker) ? ticker : "<unreadable>"}: add it to scripts/instruments.ts (see UPDATE.md)`);
+  heldNow.set(ticker, positive(p.position, `${ticker} position size`));
   const performance = round((positive(p.market_price, `${ticker} market price`) / positive(p.average_price, `${ticker} average price`) - 1) * 100);
   return { ticker, eur: toEur(num(p.market_value, `${ticker} market value`), p.currency), performance };
 });
@@ -182,6 +188,158 @@ const draft = (): Thesis => ({
 });
 const oldThesis = new Map(previous?.positions.map((p) => [p.ticker, p.thesis]) ?? []);
 
+/* ---------- 3b. Finished lines: bought, then entirely sold ---------- */
+
+/* trades.json: get_account_trades over the last 90 days. Each line is followed trade by trade from
+   the start of that window: when it gets back to zero shares, it is a finished line. Only the dates
+   and the result in percent leave this script. A partial sale is not a finished line. */
+const TRADES_DAYS = 90;
+/** The window is counted from the day the export was made, which can be a few days after the valuation date. */
+const SLACK_DAYS = 3;
+const EPS = 1e-6;
+const valuation = series[series.length - 1]!.date;
+const daysBefore = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
+/** First day the trades export is sure to cover. */
+const coverStart = daysBefore(valuation, TRADES_DAYS - SLACK_DAYS);
+if (previous && previous.updated < coverStart)
+  fail(`trades.json only covers the last ${TRADES_DAYS} days, which no longer reach back to the last update (${previous.updated}): a sale could be missed. Tell Radu (see UPDATE.md)`);
+
+interface Trade {
+  id: string;
+  ticker: string;
+  buy: boolean;
+  size: number;
+  /** price × size, in the trading currency */
+  gross: number;
+  fee: number;
+  /** IBKR's realized gain of a sale, net of fees */
+  realized: number;
+  date: string;
+  time: string;
+  currency: string;
+}
+const tradesExport = raw("trades.json");
+if (!Array.isArray(tradesExport?.trades)) fail("trades.json has no list of trades (an empty list is fine, a missing one is not)");
+const tradeById = new Map<string, Trade>();
+for (const [i, t] of (tradesExport.trades as any[]).entries()) {
+  if (t?.sec_type !== "STK") continue; /* currency conversions and other instruments */
+  const ticker = String(t.symbol);
+  if (!/^[A-Z0-9.]{1,8}$/.test(ticker)) fail(`trades.json: unreadable symbol on trade ${i}`);
+  if (t.side !== "BUY" && t.side !== "SELL") fail(`trades.json: ${ticker} trade ${i} is neither a purchase nor a sale`);
+  const time = typeof t.trade_time === "string" && /^\d{4}-\d{2}-\d{2}T/.test(t.trade_time) ? t.trade_time : fail(`trades.json: ${ticker} trade ${i} has no valid time`);
+  if (typeof t.currency !== "string" || !/^[A-Z]{3}$/.test(t.currency)) fail(`trades.json: ${ticker} trade ${i} has no currency`);
+  const id = typeof t.trade_id === "string" && t.trade_id ? t.trade_id : fail(`trades.json: ${ticker} trade ${i} has no id`);
+  tradeById.set(id, {
+    id,
+    ticker,
+    buy: t.side === "BUY",
+    size: positive(t.size, `${ticker} trade ${i} size`),
+    gross: positive(t.net_amount, `${ticker} trade ${i} amount`),
+    fee: num(t.commission, `${ticker} trade ${i} fees`),
+    realized: num(t.realized_pnl, `${ticker} trade ${i} realized gain`),
+    date: time.slice(0, 10),
+    time,
+    currency: t.currency
+  });
+}
+const trades = [...tradeById.values()].sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : a.buy === b.buy ? 0 : a.buy ? -1 : 1));
+const earliestTrade = trades[0]?.date;
+if (earliestTrade && earliestTrade < daysBefore(valuation, TRADES_DAYS + SLACK_DAYS + 30)) fail("trades.json reaches further back than 90 days: use the period DAYS_90 (see UPDATE.md)");
+
+const placeholderReasons = (): ClosedReasons => ({ approved: false, buy: { ...DRAFT_PLACEHOLDER }, sell: { ...DRAFT_PLACEHOLDER } });
+const oldReasons = new Map((previous?.closed ?? []).map((c) => [`${c.ticker}:${c.opened}`, c.reasons]));
+const prevHolding = new Map((previous?.positions ?? []).filter((p) => p.type !== "cash").map((p) => [p.ticker, p]));
+/** Purchase date (and first partial sale) of each line still held. */
+const openInfo = new Map<string, { opened: string; partlySold: string | null }>();
+const closedNow: ClosedPosition[] = [];
+
+interface Cycle {
+  opened: string;
+  partlySold: string | null;
+  /** true when the first purchase is in the export: the result is computed from every trade */
+  complete: boolean;
+  buys: Trade[];
+  sells: Trade[];
+}
+
+function finish(ticker: string, c: Cycle, closed: string) {
+  const ins = INSTRUMENTS[ticker] ?? fail(`finished line ${ticker} is not in scripts/instruments.ts: add it (see UPDATE.md)`);
+  const all = [...c.buys, ...c.sells];
+  const currency = all[0]!.currency;
+  if (all.some((t) => t.currency !== currency)) fail(`${ticker}: trades in more than one currency`);
+  const realized = c.sells.reduce((a, t) => a + t.realized, 0);
+  let result: number;
+  if (c.complete) {
+    /* Radu's rule: (sales net of fees − purchase cost including fees) / purchase cost */
+    const cost = positive(c.buys.reduce((a, t) => a + t.gross + t.fee, 0), `${ticker} purchase cost`);
+    const proceeds = c.sells.reduce((a, t) => a - t.fee + t.gross, 0);
+    /* cross-check with the gain IBKR itself reports on the sales */
+    if (Math.abs(proceeds - cost - realized) > 0.005 * cost) fail(`${ticker}: the trades and IBKR's realized gain disagree; check the export before publishing`);
+    result = ((proceeds - cost) / cost) * 100;
+  } else {
+    /* first purchase older than the export: IBKR's realized gain on the sales, against the cost of what was sold */
+    if (c.partlySold && c.partlySold < coverStart) fail(`${ticker}: was partly sold before the period of trades.json, so the earlier sales are missing; tell Radu (see UPDATE.md)`);
+    const costSold = positive(c.sells.reduce((a, t) => a + t.gross - t.fee - t.realized, 0), `${ticker} cost of the shares sold`);
+    result = (realized / costSold) * 100;
+  }
+  closedNow.push({
+    ticker,
+    name: ins.name,
+    type: ins.type,
+    opened: c.opened,
+    closed,
+    result: round(result),
+    currency,
+    reasons: oldReasons.get(`${ticker}:${c.opened}`) ?? placeholderReasons()
+  });
+}
+
+const followed = new Set<string>([...heldNow.keys(), ...prevHolding.keys(), ...trades.map((t) => t.ticker)]);
+for (const ticker of followed) {
+  const own = trades.filter((t) => t.ticker === ticker);
+  const now = heldNow.get(ticker) ?? 0;
+  /* shares held at the start of the export */
+  let qty = now - own.reduce((a, t) => a + (t.buy ? t.size : -t.size), 0);
+  if (qty < -EPS) fail(`${ticker}: the trades do not match the position held (more shares sold than bought)`);
+  if (Math.abs(qty) < EPS) qty = 0;
+  let cycle: Cycle | null = null;
+  if (qty > 0) {
+    const prev = prevHolding.get(ticker);
+    if (!prev?.opened) fail(`${ticker}: its first purchase is older than trades.json and its purchase date is not known yet; tell Radu (see UPDATE.md)`);
+    cycle = { opened: prev!.opened!, partlySold: prev!.partlySold ?? null, complete: false, buys: [], sells: [] };
+  }
+  for (const t of own) {
+    if (t.buy) {
+      if (!cycle) cycle = { opened: t.date, partlySold: null, complete: true, buys: [], sells: [] };
+      cycle.buys.push(t);
+      qty += t.size;
+    } else {
+      if (!cycle) fail(`${ticker}: a sale while no share was held`);
+      cycle!.sells.push(t);
+      qty -= t.size;
+      if (qty < -EPS) fail(`${ticker}: more shares sold than held`);
+      if (Math.abs(qty) < EPS) {
+        finish(ticker, cycle!, t.date);
+        cycle = null;
+        qty = 0;
+      } else if (!cycle!.partlySold) cycle!.partlySold = t.date;
+    }
+  }
+  if (now > 0) {
+    if (!cycle || Math.abs(qty - now) > EPS) fail(`${ticker}: the trades do not match the position held`);
+    openInfo.set(ticker, { opened: cycle!.opened, partlySold: cycle!.partlySold });
+  } else if (prevHolding.has(ticker) && !closedNow.some((c) => c.ticker === ticker)) {
+    /* a line that leaves the table must have been sold in the period of the export */
+    fail(`${ticker} is no longer held but trades.json has no sale of it: check the export (or a corporate action) before publishing`);
+  }
+}
+
+/* lines finished before this export stay as published; those seen again are recomputed */
+const closedKeys = new Set(closedNow.map((c) => `${c.ticker}:${c.opened}`));
+const closed: ClosedPosition[] = [...(previous?.closed ?? []).filter((c) => !closedKeys.has(`${c.ticker}:${c.opened}`)), ...closedNow].sort((a, b) =>
+  a.closed !== b.closed ? (a.closed < b.closed ? 1 : -1) : a.opened < b.opened ? 1 : -1
+);
+
 const positions: Position[] = lines
   .sort((a, b) => ORDER.indexOf(a.ticker) - ORDER.indexOf(b.ticker))
   .map((l) => {
@@ -194,7 +352,9 @@ const positions: Position[] = lines
       sector: ins.sector,
       weight: round((100 * l.eur) / total),
       performance: l.performance,
-      thesis: ins.type === "cash" ? null : (oldThesis.get(l.ticker) ?? draft())
+      thesis: ins.type === "cash" ? null : (oldThesis.get(l.ticker) ?? draft()),
+      opened: ins.type === "cash" ? null : openInfo.get(l.ticker)!.opened,
+      partlySold: ins.type === "cash" ? null : openInfo.get(l.ticker)!.partlySold
     };
   });
 
@@ -233,7 +393,8 @@ const out: Portfolio = {
     region: slices<Region>(REGIONS, (p) => p.region),
     sector: slices<Sector>(SECTORS, (p) => p.sector)
   },
-  positions
+  positions,
+  closed
 };
 
 const result = validatePortfolio(out);
@@ -245,3 +406,4 @@ console.log(`✔ portfolio.json written — valuation date ${out.updated}, ${ser
 console.log(`  Portfolio since inception (TWR): ${pct(lastPoint.portfolio - 100)}   MSCI World (IWDA): ${pct(lastPoint.benchmark - 100)}   S&P 500 (SXR8): ${pct(lastPoint.sp500 - 100)}`);
 console.log(`  Index shown by default (the weaker one): ${out.defaultIndex === "sp500" ? "S&P 500" : "MSCI World"}`);
 console.log(`  ${positions.length} lines; theses still to approve: ${positions.filter((p) => p.thesis && !p.thesis.approved).map((p) => p.ticker).join(", ") || "none"}`);
+console.log(`  Finished lines: ${closed.length}${closed.map((c) => `\n    ${c.ticker}  bought ${c.opened}, sold ${c.closed}: ${pct(c.result)} (${c.currency})${c.reasons.approved ? "" : "  — reasons to write and approve"}`).join("")}`);

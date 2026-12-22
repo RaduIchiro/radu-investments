@@ -1,0 +1,278 @@
+/* ---------- summary: closed, winners, losers — the same size, so a loss is as visible as a gain ---------- */
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 26px 0 0;
+}
+
+/* always the three side by side, the same width: losers are never pushed onto a line of their own */
+.stat {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 200px;
+  padding: 12px 16px 10px;
+  border: 1.5px dashed var(--line);
+  border-radius: 8px;
+}
+
+.stat dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stat dd {
+  margin: 2px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.win dd {
+  color: var(--up);
+}
+
+.loss dd {
+  color: var(--down);
+}
+
+.empty {
+  margin: 26px 0 0;
+  color: var(--muted);
+}
+
+/* ---------- the stubs: paper torn off a ticket, light in both themes, with its own ink ---------- */
+
+.stubs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: clamp(22px, 3vw, 34px);
+  margin: 34px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.stub {
+  --paper: #fbf3e2;
+  --paper-ink: #2a211c;
+  --muted: #6e6058;
+  --line: rgba(42, 33, 28, 0.14);
+  position: relative;
+  padding: 24px clamp(16px, 3vw, 24px) 64px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: var(--shadow);
+  color-scheme: light;
+  transform: rotate(var(--r));
+}
+
+/* zig-zag edge where it was torn off */
+.stub::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background: linear-gradient(-45deg, transparent 6px, var(--paper) 0) 0 0 / 12px 100% repeat-x,
+    linear-gradient(45deg, transparent 6px, var(--paper) 0) 0 0 / 12px 100% repeat-x;
+}
+
+.tape {
+  z-index: 2;
+  top: -12px;
+  left: 50%;
+  width: 84px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: var(--hl-blue);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ticker {
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.result {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 6px;
+  margin: 0;
+  text-align: right;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.arrow {
+  font-size: 15px;
+}
+
+.ccy {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* gains and losses printed for a light paper, as on the positions ticket */
+.up {
+  color: #23854a;
+}
+
+.down {
+  color: #c4503a;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 12px 0;
+  border-top: 1.5px dashed var(--line);
+  border-bottom: 1.5px dashed var(--line);
+  font-size: 13px;
+}
+
+.dates dt,
+.reasons dt {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dates dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.reasons {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.reasons dd {
+  margin: 2px 0 0;
+}
+
+.pending {
+  margin: 14px 0 0;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* the stamp struck on the stub */
+.stamp {
+  position: absolute;
+  right: clamp(14px, 3vw, 22px);
+  bottom: 16px;
+  padding: 2px 12px;
+  border: 3px double #c4503a;
+  border-radius: 6px;
+  color: #c4503a;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  rotate: -8deg;
+}
+
+/* ---------- entrance: each stub drops onto the page in turn (transform and opacity only) ---------- */
+
+.stubs .stub {
+  opacity: 0;
+  translate: 0 -14px;
+  transition: opacity 0.45s, translate 0.7s var(--spring);
+  transition-delay: calc(var(--i) * 110ms);
+}
+
+.stubs.in .stub {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.stubs .stamp {
+  scale: 1.8;
+  opacity: 0;
+  transition: opacity 0.12s ease-in, scale 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition-delay: calc(var(--i) * 110ms + 650ms);
+}
+
+.stubs.in .stamp {
+  scale: 1;
+  opacity: 0.85;
+}
+
+@media (max-width: 520px) {
+  .dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .result {
+    font-size: 24px;
+  }
+
+  .summary {
+    gap: 8px;
+  }
+
+  .stat {
+    padding: 10px 10px 8px;
+  }
+
+  .stat dt {
+    font-size: 12px;
+  }
+
+  .stat dd {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stubs .stub,
+  .stubs .stamp {
+    transition: none;
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+
+  .stubs .stamp {
+    opacity: 0.85;
+  }
+}

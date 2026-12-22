@@ -143,6 +143,15 @@
   rotate: 6deg;
 }
 
+.st-closed {
+  rotate: -6deg;
+}
+
+.st-closed .stickerTape {
+  background: var(--hl-lilac, var(--hl-yellow));
+  rotate: 8deg;
+}
+
 @media (max-width: 600px) {
   .sticker {
     top: -18px;
