@@ -7,11 +7,11 @@
   margin: 26px 0 0;
 }
 
-/* always the three side by side, the same width: losers are never pushed onto a line of their own */
+/* always the three side by side, the same width, across the whole sheet: losers are never pushed
+   onto a line of their own */
 .stat {
   flex: 1 1 0;
   min-width: 0;
-  max-width: 200px;
   padding: 12px 16px 10px;
   border: 1.5px dashed var(--line);
   border-radius: 8px;
@@ -260,6 +260,67 @@
 
   .stat dd {
     font-size: 26px;
+  }
+}
+
+/* ---------- wide screens: one stub per row, across the whole sheet, read left to right ----------
+   left: the line, its result, its dates and the stamp; right: why it was bought and why it was sold */
+@media (min-width: 900px) {
+  .stubs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .stub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "head reasons"
+      "dates reasons"
+      "stamp reasons";
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(28px, 4vw, 48px);
+    padding: 30px clamp(24px, 3vw, 36px) 28px;
+    /* a long strip of paper: a smaller tilt, or its far end would lift off */
+    transform: rotate(calc(var(--r) * 0.35));
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  /* each date keeps its natural width and never breaks; they wrap as a whole if the strip is narrow */
+  .dates {
+    grid-area: dates;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px clamp(24px, 3vw, 40px);
+  }
+
+  .dates dd {
+    white-space: nowrap;
+  }
+
+  .reasons,
+  .pending {
+    grid-area: reasons;
+    align-self: center;
+    margin: 0;
+    padding-left: clamp(24px, 3vw, 40px);
+    border-left: 1.5px dashed var(--line);
+  }
+
+  .reasons {
+    gap: 18px;
+    font-size: 15px;
+  }
+
+  .stamp {
+    grid-area: stamp;
+    position: static;
+    justify-self: start;
+    align-self: end;
+    margin-top: 18px;
   }
 }
 
