@@ -30,9 +30,7 @@ export function Hero() {
         <div className={styles.copy}>
           {PORTFOLIO.sample && <p className={styles.sample}>{t.sampleBanner}</p>}
           <h1 id="hero-title" className={styles.title}>
-            {t.hero.titleBefore}
-            <span className={styles.taped}>{t.hero.titleSelected}</span>
-            {t.hero.titleAfter}
+            {t.hero.title}
           </h1>
           <p className={styles.lede}>{t.hero.lede}</p>
           <nav className={styles.tags} aria-label={t.hero.menuLabel}>
@@ -54,18 +52,18 @@ export function Hero() {
             </span>
           </div>
           <div className={styles.label}>{t.hero.keyLabel}</div>
-          <Figure className={styles.big} value={p} lang={lang} start={inView} />
+          <Figure className={styles.big} value={p} lang={lang} />
           <dl className={styles.facts}>
             <div>
               <dt>{t.hero.benchLabel(t.performance.indexes[index])}</dt>
               <dd>
-                <Figure value={b} lang={lang} start={inView} />
+                <Figure value={b} lang={lang} />
               </dd>
             </div>
             <div>
               <dt>{t.hero.diffLabel}</dt>
               <dd>
-                <Figure value={p - b} lang={lang} start={inView} />
+                <Figure value={p - b} lang={lang} />
               </dd>
             </div>
           </dl>

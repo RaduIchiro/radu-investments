@@ -340,21 +340,6 @@ footer {
   }
 }
 
-/* scroll reveal (see components/Reveal.tsx) */
-/* it "materialises": the blur clears as it settles, like a surface coming into focus */
-.reveal {
-  opacity: 0;
-  filter: blur(5px);
-  transform: translateY(18px) scale(0.985);
-  transition: opacity 0.6s, filter 0.5s ease-out, transform 0.8s var(--spring);
-}
-
-.reveal.is-in {
-  opacity: 1;
-  filter: none;
-  transform: none;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -364,10 +349,6 @@ footer {
   white-space: nowrap;
 }
 
-/*
- * "Reduce motion": see the end of this block. "Reduce transparency" (in Dock, MenuBar, Hero):
- * the translucent bars become solid, without blur.
- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -379,12 +360,6 @@ footer {
   *::after {
     transition-property: opacity, color, background-color, border-color, box-shadow !important;
     animation: none !important;
-  }
-
-  .reveal {
-    opacity: 1;
-    filter: none;
-    transform: none;
   }
 }
 
@@ -405,21 +380,4 @@ footer {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='24'%3E%3Cpath d='M2 0 L4 3 L1 6 L4 9 L1 12 L4 15 L1 18 L4 21 L2 24 L90 24 L88 21 L91 18 L88 15 L91 12 L88 9 L91 6 L88 3 L90 0 Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='24'%3E%3Cpath d='M2 0 L4 3 L1 6 L4 9 L1 12 L4 15 L1 18 L4 21 L2 24 L90 24 L88 21 L91 18 L88 15 L91 12 L88 9 L91 6 L88 3 L90 0 Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
   pointer-events: none;
-}
-
-/* words laid on a strip of washi tape */
-.taped {
-  position: relative;
-  z-index: 0;
-  color: var(--hl-ink);
-}
-
-.taped::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0.2em -0.12em 0.04em -0.14em;
-  background: var(--hl-yellow);
-  opacity: 0.9;
-  transform: rotate(-1.2deg);
 }

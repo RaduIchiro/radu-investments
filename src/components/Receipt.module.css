@@ -68,21 +68,6 @@
   color: var(--paper-ink);
   font-size: 13.5px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-  transform: translateY(-101%);
-  transition: transform var(--feed, 1.6s) cubic-bezier(0.35, 0.1, 0.35, 1);
-}
-
-/* each printed line appears in turn, a little after the paper starts moving */
-.pl {
-  opacity: 0;
-  transform: translateY(-5px);
-  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
-  transition-delay: calc(var(--n) * var(--step, 85ms) + 250ms);
-}
-
-.printed .pl {
-  opacity: 1;
-  transform: none;
 }
 
 /* torn, zig-zag bottom edge */
@@ -97,10 +82,6 @@
     linear-gradient(45deg, transparent 6px, var(--paper) 0) 0 0 / 12px 100% repeat-x;
 }
 
-.printed {
-  transform: none;
-}
-
 .head {
   text-align: center;
   font-family: var(--mono);
@@ -113,6 +94,14 @@
 
 .head p {
   margin: 0;
+  text-wrap: balance;
+}
+
+/* the ticket number and its date, one at each end of the line */
+.issue {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .shop {
@@ -149,14 +138,6 @@
   inset: 1px -4px 0;
   border-radius: 3px 5px 4px 3px;
   opacity: 0.75;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.45s var(--spring);
-  transition-delay: calc(var(--n) * var(--step, 85ms) + 500ms);
-}
-
-.printed .stroke {
-  transform: none;
 }
 
 button.line {
@@ -225,8 +206,13 @@ button.line:hover,
 
 .name {
   font-size: 12px;
-  color: rgba(42, 42, 46, 0.7);
+  color: var(--paper-ink);
   line-height: 1.35;
+}
+
+.type {
+  margin-left: 6px;
+  color: rgba(42, 42, 46, 0.7);
 }
 
 /* a dividend under the line: paid in green, still to be received in plain ink */
@@ -312,10 +298,9 @@ button.line:hover,
 
 .thesis h4 {
   margin: 0 0 4px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: #6b4e00;
 }
 
@@ -335,10 +320,8 @@ button.line:hover,
   display: inline-block;
   padding: 0 6px;
   border-radius: 4px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   vertical-align: 1px;
   color: #1f1f24;
 }
@@ -361,6 +344,7 @@ button.line:hover,
 }
 
 .source {
+  display: block;
   color: rgba(42, 42, 46, 0.6);
   font-size: 12px;
 }
@@ -395,13 +379,6 @@ button.line:hover,
   letter-spacing: 0.08em;
   white-space: nowrap;
   mix-blend-mode: multiply;
-  opacity: 0;
-  transform: translateY(-50%) rotate(-9deg) scale(1.9);
-  transition: opacity 0.12s ease-in, transform 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
-  transition-delay: calc(var(--n) * var(--step, 85ms) + 650ms);
-}
-
-.printed .stamp {
   opacity: 0.88;
   transform: translateY(-50%) rotate(-9deg);
 }
@@ -509,29 +486,11 @@ button.line:hover,
     top: auto;
     bottom: 6px;
     margin-left: -80px;
-    transform: rotate(-6deg) scale(1.9);
-  }
-
-  .printed .stamp {
     transform: rotate(-6deg);
   }
 
   .slot {
     margin: 0 -6px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .paper,
-  .pl,
-  .stroke,
-  .thesis {
-    transform: none;
-    opacity: 1;
-  }
-
-  .stamp {
-    opacity: 0.88;
   }
 }
 
@@ -555,10 +514,8 @@ button.line:hover,
   overflow: visible;
 }
 
-.paper,
-.printed {
+.paper {
   transform: rotate(-0.8deg);
-  transition: none;
   box-shadow: var(--shadow);
 }
 
@@ -578,11 +535,4 @@ button.line:hover,
   right: 16%;
   rotate: 5deg;
   background: var(--hl-pink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .paper,
-  .printed {
-    transform: none;
-  }
 }

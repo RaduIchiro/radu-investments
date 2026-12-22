@@ -115,6 +115,10 @@
 .name {
   font-size: 13px;
   font-weight: 400;
+}
+
+.type {
+  margin-left: 6px;
   color: var(--muted);
 }
 
@@ -165,9 +169,7 @@
 
 .dates dt,
 .reasons dt {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -210,36 +212,9 @@
   color: #c4503a;
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.12em;
   mix-blend-mode: multiply;
   opacity: 0.85;
   rotate: -8deg;
-}
-
-/* ---------- entrance: each stub drops onto the page in turn (transform and opacity only) ---------- */
-
-.stubs .stub {
-  opacity: 0;
-  translate: 0 -14px;
-  transition: opacity 0.45s, translate 0.7s var(--spring);
-  transition-delay: calc(var(--i) * 110ms);
-}
-
-.stubs.in .stub {
-  opacity: 1;
-  translate: 0 0;
-}
-
-.stubs .stamp {
-  scale: 1.8;
-  opacity: 0;
-  transition: opacity 0.12s ease-in, scale 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
-  transition-delay: calc(var(--i) * 110ms + 650ms);
-}
-
-.stubs.in .stamp {
-  scale: 1;
-  opacity: 0.85;
 }
 
 @media (max-width: 520px) {
@@ -330,19 +305,5 @@
     justify-self: start;
     align-self: end;
     margin-top: 18px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stubs .stub,
-  .stubs .stamp {
-    transition: none;
-    opacity: 1;
-    translate: none;
-    scale: none;
-  }
-
-  .stubs .stamp {
-    opacity: 0.85;
   }
 }

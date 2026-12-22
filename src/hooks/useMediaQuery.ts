@@ -14,5 +14,3 @@ export function useMediaQuery(query: string): boolean {
 
   return matches;
 }
-
-export const useReducedMotion = () => useMediaQuery("(prefers-reduced-motion: reduce)");

@@ -4,14 +4,12 @@ import type { AssetType, Position, ThesisPart, TypeBucket } from "../data/types"
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { dayMonth, pct, signedPct } from "../lib/format";
-import { cx, type CSSVars } from "../lib/css";
+import { cx } from "../lib/css";
 import { clickOn, Hint } from "./Hint";
 import { Window } from "./Window";
 import styles from "./Receipt.module.css";
 
 const PARTS: ThesisPart[] = ["why", "risk", "sell"];
-/** Delay between two printed lines (ms) */
-const LINE_MS = 85;
 /** Highlighter colour of the ticker stroke, by type: ETFs blue, stocks yellow, money market and cash green */
 const INK: Record<AssetType, string> = { etf: "hl-blue", stock: "hl-yellow", moneyMarket: "hl-green", cash: "hl-green" };
 const BUCKET_INK: Record<TypeBucket, string> = { etf: "hl-blue", stock: "hl-yellow", cash: "hl-green" };
@@ -33,7 +31,7 @@ function Thesis({ position }: { position: Position }) {
               .map((p, i) => (
                 <li key={i}>
                   <span className={cx(styles.kind, styles[p.kind])}>{t.positions.kinds[p.kind]}</span> {p.text[lang]}
-                  {p.source && <span className={styles.source}> — {p.source}</span>}
+                  {p.source && <span className={styles.source}>{p.source}</span>}
                 </li>
               ))}
           </ul>
@@ -47,43 +45,40 @@ export function Receipt() {
   const { t, lang } = usePrefs();
   const [open, setOpen] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  const printed = useInView(ref, { threshold: 0.15, once: true });
   const live = useInView(ref);
   const total = PORTFOLIO.positions.reduce((a, p) => a + p.weight, 0);
   const [y, m, d] = PORTFOLIO.updated.split("-");
   const date = lang === "fr" ? `${d}/${m}/${y}` : `${d}.${m}.${y}`;
   const firstWithThesis = PORTFOLIO.positions.find((p) => p.thesis)?.ticker;
-  const n = PORTFOLIO.positions.length;
-  const totalLine = n + 2;
-  const lines = n + 6;
-  /** Style of the k-th printed line: it appears k × LINE_MS after printing starts */
-  const at = (k: number): CSSVars => ({ "--n": k });
   const balanced = Math.abs(total - 100) <= 0.5;
 
   return (
     <Window id="positions" file={t.positions.file} title={t.positions.title}>
       <div ref={ref} className={cx(styles.stage, live && "live")}>
         <div className={styles.clip}>
-          <div className={cx(styles.paper, printed && styles.printed)} style={{ "--feed": `${lines * LINE_MS + 500}ms`, "--step": `${LINE_MS}ms` } as CSSVars}>
+          <div className={styles.paper}>
             {/* a till receipt kept as a souvenir and taped into the collage */}
             <span className={cx("tape", styles.tapeL)} aria-hidden="true" />
             <span className={cx("tape", styles.tapeR)} aria-hidden="true" />
-            <header className={cx(styles.head, styles.pl)} style={at(0)}>
+            <header className={styles.head}>
               <p className={styles.shop}>{t.positions.shop}</p>
               <p>{t.positions.shopSub}</p>
-              <p className="num">
-                {t.positions.ticket} {y}-{m} · {date}
+              <p className={cx("num", styles.issue)}>
+                <span>
+                  {t.positions.ticket} {y}-{m}
+                </span>
+                <span>{date}</span>
               </p>
             </header>
 
-            <div className={cx(styles.line, styles.cols, styles.pl)} style={at(1)} aria-hidden="true">
+            <div className={cx(styles.line, styles.cols)} aria-hidden="true">
               <span>{t.positions.item}</span>
               <span>{t.positions.weight}</span>
               <span>{t.positions.performance}</span>
             </div>
 
             <ul className={styles.rows}>
-              {PORTFOLIO.positions.map((p, i) => {
+              {PORTFOLIO.positions.map((p) => {
                 const isOpen = open === p.ticker;
                 const perf = p.performance;
                 const cells = (
@@ -95,7 +90,9 @@ export function Receipt() {
                         <span className={styles.tickerText}>{p.ticker}</span>
                       </span>
                       <span className={styles.name}>
-                        {p.name[lang]} · {t.positions.types[p.type]}
+                        {p.name[lang]}
+                        {/* not repeated when the name already says it ("… UCITS ETF") */}
+                        {!p.name[lang].toLowerCase().includes(t.positions.types[p.type].toLowerCase()) && <span className={styles.type}> {t.positions.types[p.type]}</span>}
                       </span>
                       {p.dividends?.map((d) => (
                         <span key={d.exDate} className={cx(styles.div, d.status === "paid" && styles.divPaid)}>
@@ -110,7 +107,7 @@ export function Receipt() {
                   </>
                 );
                 return (
-                  <li key={p.ticker} className={cx(styles.pl, isOpen && styles.open)} style={at(i + 2)}>
+                  <li key={p.ticker} className={isOpen ? styles.open : undefined}>
                     {p.thesis ? (
                       <button
                         type="button"
@@ -144,17 +141,17 @@ export function Receipt() {
               })}
             </ul>
 
-            <div className={cx(styles.line, styles.total, styles.pl)} style={at(totalLine)}>
+            <div className={cx(styles.line, styles.total)}>
               <span>{t.positions.total}</span>
               <span className="num">{pct(total, lang)}</span>
-              {/* stamp, struck once the total is printed; only when the weights really add up to 100 % */}
+              {/* stamp: only when the weights really add up to 100 % */}
               {balanced && (
-                <span className={styles.stamp} style={at(lines)} aria-hidden="true">
+                <span className={styles.stamp} aria-hidden="true">
                   {t.positions.stamp}
                 </span>
               )}
             </div>
-            <div className={cx(styles.subs, styles.pl)} style={at(totalLine + 1)}>
+            <div className={styles.subs}>
               <span>{t.positions.subtotals}</span>
               {PORTFOLIO.allocation.type.map((s) => (
                 <span key={s.key}>
@@ -164,10 +161,10 @@ export function Receipt() {
               ))}
             </div>
 
-            <p className={cx(styles.thanks, styles.pl)} style={at(totalLine + 2)}>
+            <p className={styles.thanks}>
               {t.positions.thanks}
             </p>
-            <svg className={cx(styles.barcode, styles.pl)} style={at(totalLine + 3)} viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
+            <svg className={styles.barcode} viewBox="0 0 120 26" preserveAspectRatio="none" aria-hidden="true">
               {BARCODE.reduce<{ x: number; els: JSX.Element[] }>(
                 (acc, w, i) => {
                   if (i % 2 === 0) acc.els.push(<rect key={i} x={acc.x} y="0" width={w} height="26" />);

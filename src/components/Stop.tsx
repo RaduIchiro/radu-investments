@@ -156,7 +156,7 @@ function Tavern({ fr }: { fr: boolean }) {
           </g>
         </g>
         <text x="720" y={base - 146} className={styles.name} textAnchor="middle">
-          {fr ? "TAVERNE" : "TAVERN"}
+          {fr ? "Taverne" : "Tavern"}
         </text>
         {/* outside: barrels, a bench, a lantern */}
         {[560, 586].map((x) => (

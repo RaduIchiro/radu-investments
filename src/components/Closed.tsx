@@ -1,7 +1,5 @@
-import { useRef } from "react";
 import { PORTFOLIO } from "../data/portfolio";
 import type { AssetType } from "../data/types";
-import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx, type CSSVars } from "../lib/css";
 import { dayMonth, longDate, signedPct } from "../lib/format";
@@ -21,8 +19,6 @@ const DAY = 86400000;
 export function Closed() {
   const { t, lang } = usePrefs();
   const closed = PORTFOLIO.closed ?? [];
-  const ref = useRef<HTMLOListElement>(null);
-  const inView = useInView(ref, { threshold: 0.15, once: true });
   const winners = closed.filter((c) => c.result > 0).length;
   const losers = closed.filter((c) => c.result < 0).length;
 
@@ -52,18 +48,18 @@ export function Closed() {
       {closed.length === 0 ? (
         <p className={styles.empty}>{t.closed.empty}</p>
       ) : (
-        <ol ref={ref} className={cx(styles.stubs, inView && styles.in)}>
+        <ol className={styles.stubs}>
           {closed.map((c, i) => {
             const days = Math.round((Date.parse(c.closed) - Date.parse(c.opened)) / DAY);
             const dir = c.result > 0 ? styles.up : c.result < 0 ? styles.down : undefined;
             return (
-              <li key={`${c.ticker}:${c.opened}`} className={styles.stub} style={{ "--i": i, "--r": TILT[i % TILT.length] } as CSSVars}>
+              <li key={`${c.ticker}:${c.opened}`} className={styles.stub} style={{ "--r": TILT[i % TILT.length] } as CSSVars}>
                 <span className={cx("tape", styles.tape)} aria-hidden="true" />
                 <div className={styles.head}>
                   <h3 className={styles.id}>
                     <span className={cx("hl", INK[c.type], styles.ticker)}>{c.ticker}</span>
                     <span className={styles.name}>
-                      {c.name[lang]} · {t.positions.types[c.type]}
+                      {c.name[lang]} <span className={styles.type}>{t.positions.types[c.type]}</span>
                     </span>
                   </h3>
                   <p className={cx(styles.result, dir)}>

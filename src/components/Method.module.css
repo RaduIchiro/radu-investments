@@ -12,10 +12,9 @@
   padding: 26px 18px 22px;
   color: var(--hl-ink);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 10px 20px rgba(0, 0, 0, 0.08);
-  opacity: 0;
-  transform: translateY(-16px) rotate(0deg) scale(1.04);
-  transition: opacity 0.45s, transform 0.7s var(--spring);
-  transition-delay: calc(var(--i) * 110ms);
+  transform: rotate(var(--r));
+  animation: sway 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.7s);
 }
 
 /* a strip of tape at the top */
@@ -30,14 +29,6 @@
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(0, 0, 0, 0.06);
   transform: rotate(-3deg);
-}
-
-.in li {
-  opacity: 1;
-  transform: rotate(var(--r));
-  /* starts after the entrance, so the entrance transition is not cut */
-  animation: sway 6s ease-in-out infinite;
-  animation-delay: calc(1.4s + var(--i) * 0.7s);
 }
 
 @keyframes sway {
@@ -66,13 +57,7 @@
   background: var(--hl-lilac);
 }
 
-.n {
-  font-size: 12px;
-  opacity: 0.65;
-}
-
 .notes h3 {
-  margin-top: 8px;
   font-size: 17px;
   line-height: 1.25;
   letter-spacing: -0.02em;

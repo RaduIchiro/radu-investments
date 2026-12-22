@@ -3,7 +3,7 @@ import { PORTFOLIO } from "../data/portfolio";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { signedPct } from "../lib/format";
-import { cx, type CSSVars } from "../lib/css";
+import { cx } from "../lib/css";
 import { indexLevel } from "../lib/indexes";
 import type { IndexId } from "../data/types";
 import styles from "./River.module.css";
@@ -38,14 +38,12 @@ function months(lang: string, index: IndexId): Month[] {
 
 /**
  * The months as stepping stones along a winding river (the river of the landscape): one stone per
- * calendar month, newest last. The river flows (a slow moving shine), and the stones settle in one
- * after the other the first time they are seen.
+ * calendar month, newest last. The river flows (a slow moving shine).
  */
 export function River() {
   const { t, lang, index } = usePrefs();
   const list = useMemo(() => months(lang, index), [lang, index]);
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { threshold: 0.2, once: true });
   const live = useInView(ref);
   if (!list.length) return null;
   const rows = list.length;
@@ -57,7 +55,7 @@ export function River() {
   }).join(" ");
 
   return (
-    <div ref={ref} className={cx(styles.river, inView && styles.in, live && "live")}>
+    <div ref={ref} className={cx(styles.river, live && "live")}>
       <h3 className={styles.title}>{t.performance.riverTitle}</h3>
       <div className={styles.bed}>
         <svg className={styles.water} viewBox={`0 0 100 ${rows * 100}`} preserveAspectRatio="none" aria-hidden="true">
@@ -67,7 +65,7 @@ export function River() {
         </svg>
         <ol className={styles.stones}>
           {list.map((m, i) => (
-            <li key={m.key} className={i % 2 ? styles.right : styles.left} style={{ "--i": i } as CSSVars}>
+            <li key={m.key} className={i % 2 ? styles.right : styles.left}>
               <div className={styles.stone}>
                 <span className={styles.month}>{t.performance.monthLabel(m.label, m.partial)}</span>
                 <span className={cx("num", styles.p, m.p > 0 ? "up" : m.p < 0 ? "down" : undefined)}>{signedPct(m.p, lang)}</span>

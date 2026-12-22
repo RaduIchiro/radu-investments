@@ -31,16 +31,6 @@
   stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
-  transform-box: fill-box;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.5s, transform 0.9s var(--spring);
-  transition-delay: calc(var(--i) * 110ms);
-}
-
-.in .layer {
-  opacity: 1;
-  transform: none;
 }
 
 .legend {
@@ -57,12 +47,6 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 8px;
-  opacity: 0;
-  transition: opacity 0.4s 0.7s;
-}
-
-.in .legend li {
-  opacity: 1;
 }
 
 .dot {
@@ -127,15 +111,5 @@
     gap: 8px;
     margin-top: 14px;
     font-size: 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer {
-    transform: none;
-  }
-
-  .legend li {
-    opacity: 1;
   }
 }

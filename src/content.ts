@@ -58,10 +58,7 @@ export interface Copy {
     receipt: { text: string; action: string };
   };
   hero: {
-    /** The title is written in three parts: the middle one is shown as selected text */
-    titleBefore: string;
-    titleSelected: string;
-    titleAfter: string;
+    title: string;
     lede: string;
     widgetTitle: string;
     keyLabel: string;
@@ -133,7 +130,7 @@ export interface Copy {
     subtotals: string;
     thanks: string;
     note: string;
-    /** a dividend under a line: "Dividend +0.42% net · paid 8 Dec" */
+    /** a dividend under a line: "Dividend +0.42% net, paid 8 Dec" */
     dividend: (pct: string, paid: boolean, date: string) => string;
   };
   /** Lines bought, then entirely sold */
@@ -165,13 +162,11 @@ export interface Copy {
     items: { title: string; text: string }[];
   };
   footer: {
-    ctaBefore: string;
-    ctaSelected: string;
-    ctaAfter: string;
-    ctaText: string;
+    ask: string;
+    about: string;
     linkedin: string;
     mail: string;
-    copied: string;
+    copied: (email: string) => string;
     disclaimer: string;
     source: (source: string, date: string, benchmark: string) => string;
     back: string;
@@ -192,7 +187,7 @@ export const COPY: Record<Lang, Copy> = {
     clockCity: "Nagoya",
     dockLabel: "Sections",
     backToPortfolio: "Portfolio",
-    sampleBanner: "SAMPLE — illustrative figures, not the real account",
+    sampleBanner: "Sample data: illustrative figures, not the real account",
     hints: {
       name: "Radu",
       close: "Close the tip",
@@ -201,9 +196,7 @@ export const COPY: Record<Lang, Copy> = {
       receipt: { text: "Tap a line of the receipt to read why I own it.", action: "Open the first line" }
     },
     hero: {
-      titleBefore: "",
-      titleSelected: "long-term",
-      titleAfter: " portfolio",
+      title: "long-term portfolio",
       lede: "A 5 to 10-year horizon, regular monthly contributions, a diversified ETF core, and a smaller sleeve of growth companies.",
       widgetTitle: "Since inception",
       keyLabel: "Portfolio",
@@ -266,8 +259,8 @@ export const COPY: Record<Lang, Copy> = {
     positions: {
       file: "positions.receipt",
       title: "positions",
-      shop: "RADU · INVESTMENTS",
-      shopSub: "Long-term portfolio · Interactive Brokers",
+      shop: "RADU INVESTMENTS",
+      shopSub: "Long-term portfolio at Interactive Brokers",
       ticket: "Ticket",
       item: "Item",
       weight: "Weight",
@@ -281,9 +274,9 @@ export const COPY: Record<Lang, Copy> = {
       total: "TOTAL",
       stamp: "100 % ✓ CHECKED",
       subtotals: "Of which",
-      thanks: "Thank you · Not investment advice",
+      thanks: "Thank you. Not investment advice.",
       note: "Change since purchase: price against average purchase price, in the line's trading currency, before currency effects. Dividends: net of withholding tax, as a percentage of the average purchase price, paid or still to be received.",
-      dividend: (p, paid, d) => `Dividend ${p} net · ${paid ? "paid" : "due"} ${d}`
+      dividend: (p, paid, d) => `Dividend ${p} net, ${paid ? "paid" : "due"} ${d}`
     },
     closed: {
       file: "closed.stubs",
@@ -309,7 +302,7 @@ export const COPY: Record<Lang, Copy> = {
       dividend: "Dividend",
       dividendText: (p, paid, d) => `${p} net, ${paid ? "paid" : "due"} ${d}`,
       pending: "Reasons coming soon",
-      stamp: "SOLD",
+      stamp: "Sold",
       empty: "No line sold entirely yet.",
       note: "Result: sales net of fees minus purchase cost including fees, divided by the purchase cost, in the line's trading currency, before currency effects. Dividends are shown apart, net of withholding tax, as a percentage of the purchase price. A partial sale stays in the positions."
     },
@@ -324,13 +317,11 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     footer: {
-      ctaBefore: "let's ",
-      ctaSelected: "work",
-      ctaAfter: " together",
-      ctaText: "Global BBA student at NUCB, Nagoya. Looking for an investment banking internship, January to March 2027.",
+      ask: "Looking for an investment banking internship, January to March 2027",
+      about: "Global BBA student at NUCB, Nagoya.",
       linkedin: "LinkedIn",
       mail: "Email",
-      copied: "Address copied",
+      copied: (e) => `Address copied: ${e}`,
       disclaimer: "This is not investment advice.",
       source: (s, d, b) => `Data: ${s}, updated ${d}. Benchmark: ${b}.`,
       back: "My portfolio",
@@ -349,7 +340,7 @@ export const COPY: Record<Lang, Copy> = {
     clockCity: "Nagoya",
     dockLabel: "Sections",
     backToPortfolio: "Portfolio",
-    sampleBanner: "EXEMPLE — chiffres d'illustration, pas le vrai compte",
+    sampleBanner: "Exemple : chiffres d'illustration, pas le vrai compte",
     hints: {
       name: "Radu",
       close: "Fermer l'astuce",
@@ -358,9 +349,7 @@ export const COPY: Record<Lang, Copy> = {
       receipt: { text: "Touchez une ligne du ticket pour lire pourquoi je la détiens.", action: "Ouvrir la 1re ligne" }
     },
     hero: {
-      titleBefore: "portefeuille ",
-      titleSelected: "long terme",
-      titleAfter: "",
+      title: "portefeuille long terme",
       lede: "Un horizon de 5 à 10 ans, des versements mensuels réguliers, un socle d'ETF diversifiés et une part plus petite de valeurs de croissance.",
       widgetTitle: "Depuis le début",
       keyLabel: "Portefeuille",
@@ -423,8 +412,8 @@ export const COPY: Record<Lang, Copy> = {
     positions: {
       file: "positions.ticket",
       title: "positions",
-      shop: "RADU · INVESTMENTS",
-      shopSub: "Portefeuille long terme · Interactive Brokers",
+      shop: "RADU INVESTMENTS",
+      shopSub: "Portefeuille long terme chez Interactive Brokers",
       ticket: "Ticket",
       item: "Article",
       weight: "Poids",
@@ -438,9 +427,9 @@ export const COPY: Record<Lang, Copy> = {
       total: "TOTAL",
       stamp: "100 % ✓ VÉRIFIÉ",
       subtotals: "Dont",
-      thanks: "Merci · Pas un conseil en investissement",
+      thanks: "Merci. Pas un conseil en investissement.",
       note: "Évolution depuis l'achat : cours comparé au prix d'achat moyen, dans la devise de cotation de la ligne, hors effet de change. Dividendes : nets de retenue à la source, en pourcentage du prix d'achat moyen, versés ou à recevoir.",
-      dividend: (p, paid, d) => `Dividende ${p} net · ${paid ? "versé le" : "à recevoir le"} ${d}`
+      dividend: (p, paid, d) => `Dividende ${p} net, ${paid ? "versé le" : "à recevoir le"} ${d}`
     },
     closed: {
       file: "termines.talons",
@@ -466,7 +455,7 @@ export const COPY: Record<Lang, Copy> = {
       dividend: "Dividende",
       dividendText: (p, paid, d) => `${p} net, ${paid ? "versé le" : "à recevoir le"} ${d}`,
       pending: "Raisons bientôt en ligne",
-      stamp: "VENDU",
+      stamp: "Vendu",
       empty: "Aucune ligne entièrement vendue pour l'instant.",
       note: "Résultat : ventes nettes de frais moins coût d'achat frais compris, divisé par le coût d'achat, dans la devise de cotation de la ligne, hors effet de change. Les dividendes sont indiqués à part, nets de retenue à la source, en pourcentage du prix d'achat. Une vente partielle reste dans les positions."
     },
@@ -481,13 +470,11 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     footer: {
-      ctaBefore: "travaillons ",
-      ctaSelected: "ensemble",
-      ctaAfter: "",
-      ctaText: "Étudiant en Global BBA à la NUCB, à Nagoya. Je cherche un stage en banque d'investissement, de janvier à mars 2027.",
+      ask: "Je cherche un stage en banque d'investissement, de janvier à mars 2027",
+      about: "Étudiant en Global BBA à la NUCB, à Nagoya.",
       linkedin: "LinkedIn",
       mail: "E-mail",
-      copied: "Adresse copiée",
+      copied: (e) => `Adresse copiée : ${e}`,
       disclaimer: "Ceci n'est pas un conseil en investissement.",
       source: (s, d, b) => `Données : ${s}, mises à jour le ${d}. Indice de comparaison : ${b}.`,
       back: "Mon portfolio",

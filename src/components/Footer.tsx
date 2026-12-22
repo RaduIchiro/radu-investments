@@ -5,7 +5,6 @@ import { usePrefs } from "../hooks/usePrefs";
 import { longDate } from "../lib/format";
 import { indexFund } from "../lib/indexes";
 import { ArrowLeftIcon } from "./Icons";
-import { Reveal } from "./Reveal";
 import styles from "./Footer.module.css";
 
 export function Footer() {
@@ -24,13 +23,9 @@ export function Footer() {
   return (
     <footer className={styles.footer}>
       <div className="wrap">
-        <Reveal className={styles.cta}>
-          <p className={styles.big}>
-            {t.footer.ctaBefore}
-            <span className="taped">{t.footer.ctaSelected}</span>
-            {t.footer.ctaAfter}
-          </p>
-          <p className={styles.text}>{t.footer.ctaText}</p>
+        <div className={styles.cta}>
+          <p className={styles.big}>{t.footer.ask}</p>
+          <p className={styles.text}>{t.footer.about}</p>
           <div className={styles.pills}>
             <a href={SETTINGS.portfolioUrl}>
               <ArrowLeftIcon />
@@ -44,9 +39,9 @@ export function Footer() {
             </a>
           </div>
           <p className={styles.copied} data-show={copied || undefined} role="status">
-            {copied ? `✓ ${t.footer.copied} · ${SETTINGS.email}` : ""}
+            {copied ? `✓ ${t.footer.copied(SETTINGS.email)}` : ""}
           </p>
-        </Reveal>
+        </div>
         <div className={styles.legal}>
           <p className={styles.disclaimer}>{t.footer.disclaimer}</p>
           <p>

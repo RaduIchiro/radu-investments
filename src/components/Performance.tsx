@@ -27,7 +27,8 @@ export function Performance() {
   const [hover, setHover] = useState<number | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useWidth(boxRef);
-  const inView = useInView(boxRef, { threshold: 0.35, once: true });
+  /* the lines draw themselves again when the visitor picks a period or an index, not on arrival */
+  const [picked, setPicked] = useState(false);
   const live = useInView(boxRef);
   const narrow = useMediaQuery("(max-width: 640px)");
   const height = narrow ? 260 : 360;
@@ -96,7 +97,7 @@ export function Performance() {
             <span className={styles.compareLabel}>{t.performance.compareLabel}</span>
             <div className={styles.periods}>
               {INDEX_IDS.map((id) => (
-                <button key={id} type="button" data-index={id} aria-pressed={index === id} className={cx(styles.period, index === id && styles.active)} onClick={() => setIndex(id)}>
+                <button key={id} type="button" data-index={id} aria-pressed={index === id} className={cx(styles.period, index === id && styles.active)} onClick={() => (setIndex(id), setPicked(true))}>
                   {t.performance.indexes[id]}
                 </button>
               ))}
@@ -104,7 +105,7 @@ export function Performance() {
           </div>
           <div className={styles.periods} role="group" aria-label={t.performance.periodsLabel}>
             {PERIODS.map((id) => (
-              <button key={id} type="button" data-period={id} aria-pressed={period === id} className={cx(styles.period, period === id && styles.active)} onClick={() => setPeriod(id)}>
+              <button key={id} type="button" data-period={id} aria-pressed={period === id} className={cx(styles.period, period === id && styles.active)} onClick={() => (setPeriod(id), setPicked(true))}>
                 {t.performance.periods[id]}
               </button>
             ))}
@@ -139,8 +140,8 @@ export function Performance() {
                   <line x1={M.left} x2={width - M.right} y1={height - M.bottom} y2={height - M.bottom} className={styles.axis} />
                 </svg>
 
-                {/* the two lines draw themselves from left to right (transform only); replayed on each period change */}
-                <div key={`${period}-${index}`} className={cx(styles.wipe, inView ? styles.play : styles.wait)} aria-hidden="true">
+                {/* after a choice of period or index, the two lines draw themselves from left to right (transform only) */}
+                <div key={`${period}-${index}`} className={cx(styles.wipe, picked && styles.play)} aria-hidden="true">
                   <div className={styles.wipeInner}>
                     <svg className={styles.svg} width={width} height={height}>
                       <defs>
@@ -158,7 +159,7 @@ export function Performance() {
                 </div>
 
                 {last && (
-                  <div className={cx(styles.ends, inView && styles.endsIn, live && "live")} aria-hidden="true">
+                  <div className={cx(styles.ends, live && "live")} aria-hidden="true">
                     <span className={styles.dotB} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 3.5}px, ${geo.y(lvl(last)) - 3.5}px)` }} />
                     {/* the hiker on today's summit, planting a flag */}
                     <span className={styles.hiker} style={{ transform: `translate(${(geo.xs[geo.xs.length - 1] ?? 0) - 9}px, ${geo.y(last.portfolio) - 26}px)` }}>

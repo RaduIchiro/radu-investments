@@ -1,7 +1,5 @@
-import { useRef } from "react";
 import { PORTFOLIO } from "../data/portfolio";
 import type { Slice } from "../data/types";
-import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { pct } from "../lib/format";
 import { cx, type CSSVars } from "../lib/css";
@@ -30,13 +28,10 @@ function wave(y: number, amp: number, seed: number): string {
 
 /**
  * One breakdown as a cliff face of rock strata: each layer as thick as its share of the portfolio,
- * largest at the top, with wavy boundaries like sediment. The layers settle in from below, one
- * after the other. The legend beside it gives the exact figures.
+ * largest at the top, with wavy boundaries like sediment. The legend beside it gives the exact figures.
  */
 function Strata<K extends string>({ title, slices, label }: BarProps<K>) {
   const { lang } = usePrefs();
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { threshold: 0.35, once: true });
   const H = 100;
   let acc = 0;
   const layers = slices.map((s, i) => {
@@ -46,7 +41,7 @@ function Strata<K extends string>({ title, slices, label }: BarProps<K>) {
     return { s, i, top, bottom };
   });
   return (
-    <div ref={ref} className={cx(styles.row, inView && styles.in)}>
+    <div className={styles.row}>
       <h3>{title}</h3>
       <div className={styles.cliff} aria-hidden="true">
         <svg viewBox="0 -4 100 108" preserveAspectRatio="none">
@@ -60,7 +55,7 @@ function Strata<K extends string>({ title, slices, label }: BarProps<K>) {
                 key={s.key}
                 d={`M${upper} L${lower} Z`}
                 className={styles.layer}
-                style={{ fill: SWATCH[i % SWATCH.length], "--i": i } as CSSVars}
+                style={{ fill: SWATCH[i % SWATCH.length] }}
               />
             );
           })}

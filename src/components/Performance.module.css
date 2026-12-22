@@ -152,14 +152,6 @@
   overflow: hidden;
 }
 
-.wait {
-  transform: translateX(-100%);
-}
-
-.wait .wipeInner {
-  transform: translateX(100%);
-}
-
 .play {
   animation: wipeOuter 1.6s cubic-bezier(0.45, 0, 0.2, 1) both;
 }
@@ -190,8 +182,6 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.5s 1.5s;
 }
 
 .ends span {
@@ -199,10 +189,6 @@
   top: 0;
   left: 0;
   border-radius: 50%;
-}
-
-.endsIn {
-  opacity: 1;
 }
 
 .dotP {
