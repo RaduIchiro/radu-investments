@@ -229,6 +229,18 @@ button.line:hover,
   line-height: 1.35;
 }
 
+/* a dividend under the line: paid in green, still to be received in plain ink */
+.div {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(42, 42, 46, 0.7);
+}
+
+.divPaid {
+  color: #23854a;
+}
+
 .w,
 .p {
   font-size: 14px;
@@ -452,7 +464,8 @@ button.line:hover,
   .rows .line {
     grid-template-areas:
       "ticker weight perf"
-      "name name name";
+      "name name name"
+      "div div div";
     row-gap: 3px;
   }
 
@@ -463,6 +476,12 @@ button.line:hover,
   .rows .ticker {
     grid-area: ticker;
     justify-self: start;
+  }
+
+  .rows .div {
+    grid-area: div;
+    position: relative;
+    z-index: 1;
   }
 
   .rows .name {

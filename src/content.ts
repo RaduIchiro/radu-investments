@@ -133,6 +133,8 @@ export interface Copy {
     subtotals: string;
     thanks: string;
     note: string;
+    /** a dividend under a line: "Dividend +0.42% net · paid 8 Dec" */
+    dividend: (pct: string, paid: boolean, date: string) => string;
   };
   /** Lines bought, then entirely sold */
   closed: {
@@ -150,6 +152,8 @@ export interface Copy {
     inCurrency: (currency: string) => string;
     whyBuy: string;
     whySell: string;
+    dividend: string;
+    dividendText: (pct: string, paid: boolean, date: string) => string;
     pending: string;
     stamp: string;
     empty: string;
@@ -278,7 +282,8 @@ export const COPY: Record<Lang, Copy> = {
       stamp: "100 % ✓ CHECKED",
       subtotals: "Of which",
       thanks: "Thank you · Not investment advice",
-      note: "Change since purchase: price against average purchase price, in the line's trading currency, before currency effects."
+      note: "Change since purchase: price against average purchase price, in the line's trading currency, before currency effects. Dividends: net of withholding tax, as a percentage of the average purchase price, paid or still to be received.",
+      dividend: (p, paid, d) => `Dividend ${p} net · ${paid ? "paid" : "due"} ${d}`
     },
     closed: {
       file: "closed.stubs",
@@ -301,10 +306,12 @@ export const COPY: Record<Lang, Copy> = {
       inCurrency: (c) => `in ${c}`,
       whyBuy: "Why I bought",
       whySell: "Why I sold",
+      dividend: "Dividend",
+      dividendText: (p, paid, d) => `${p} net, ${paid ? "paid" : "due"} ${d}`,
       pending: "Reasons coming soon",
       stamp: "SOLD",
       empty: "No line sold entirely yet.",
-      note: "Result: sales net of fees minus purchase cost including fees, divided by the purchase cost, in the line's trading currency, before currency effects and dividends. A partial sale stays in the positions."
+      note: "Result: sales net of fees minus purchase cost including fees, divided by the purchase cost, in the line's trading currency, before currency effects. Dividends are shown apart, net of withholding tax, as a percentage of the purchase price. A partial sale stays in the positions."
     },
     method: {
       file: "method.notes",
@@ -432,7 +439,8 @@ export const COPY: Record<Lang, Copy> = {
       stamp: "100 % ✓ VÉRIFIÉ",
       subtotals: "Dont",
       thanks: "Merci · Pas un conseil en investissement",
-      note: "Évolution depuis l'achat : cours comparé au prix d'achat moyen, dans la devise de cotation de la ligne, hors effet de change."
+      note: "Évolution depuis l'achat : cours comparé au prix d'achat moyen, dans la devise de cotation de la ligne, hors effet de change. Dividendes : nets de retenue à la source, en pourcentage du prix d'achat moyen, versés ou à recevoir.",
+      dividend: (p, paid, d) => `Dividende ${p} net · ${paid ? "versé le" : "à recevoir le"} ${d}`
     },
     closed: {
       file: "termines.talons",
@@ -455,10 +463,12 @@ export const COPY: Record<Lang, Copy> = {
       inCurrency: (c) => `en ${c}`,
       whyBuy: "Pourquoi je l'ai achetée",
       whySell: "Pourquoi je l'ai vendue",
+      dividend: "Dividende",
+      dividendText: (p, paid, d) => `${p} net, ${paid ? "versé le" : "à recevoir le"} ${d}`,
       pending: "Raisons bientôt en ligne",
       stamp: "VENDU",
       empty: "Aucune ligne entièrement vendue pour l'instant.",
-      note: "Résultat : ventes nettes de frais moins coût d'achat frais compris, divisé par le coût d'achat, dans la devise de cotation de la ligne, hors effet de change et hors dividendes. Une vente partielle reste dans les positions."
+      note: "Résultat : ventes nettes de frais moins coût d'achat frais compris, divisé par le coût d'achat, dans la devise de cotation de la ligne, hors effet de change. Les dividendes sont indiqués à part, nets de retenue à la source, en pourcentage du prix d'achat. Une vente partielle reste dans les positions."
     },
     method: {
       file: "methode.notes",

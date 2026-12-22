@@ -3,7 +3,7 @@ import { PORTFOLIO } from "../data/portfolio";
 import type { AssetType, Position, ThesisPart, TypeBucket } from "../data/types";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
-import { pct, signedPct } from "../lib/format";
+import { dayMonth, pct, signedPct } from "../lib/format";
 import { cx, type CSSVars } from "../lib/css";
 import { clickOn, Hint } from "./Hint";
 import { Window } from "./Window";
@@ -97,6 +97,11 @@ export function Receipt() {
                       <span className={styles.name}>
                         {p.name[lang]} · {t.positions.types[p.type]}
                       </span>
+                      {p.dividends?.map((d) => (
+                        <span key={d.exDate} className={cx(styles.div, d.status === "paid" && styles.divPaid)}>
+                          {t.positions.dividend(signedPct(d.net, lang), d.status === "paid", dayMonth(d.payDate, lang, PORTFOLIO.updated))}
+                        </span>
+                      ))}
                     </span>
                     <span className={cx("num", styles.w)}>{pct(p.weight, lang)}</span>
                     <span className={cx("num", styles.p, perf !== null && (perf > 0 ? "up" : perf < 0 ? "down" : undefined))}>

@@ -97,6 +97,23 @@ export interface Position {
   opened?: string | null;
   /** ISO date of the first partial sale of the current holding, if any (null otherwise and for cash). */
   partlySold?: string | null;
+  /** Dividends of the current holding, paid or still to be received. */
+  dividends?: Dividend[];
+}
+
+/**
+ * One dividend, net of withholding tax, as a percentage of the average purchase price per share
+ * (the same base as "since buy"). Dates and a percentage only: never an amount.
+ */
+export interface Dividend {
+  /** paid: received in cash; due: the right is acquired (held on the ex-date) but not paid yet */
+  status: "paid" | "due";
+  /** ISO ex-dividend date */
+  exDate: string;
+  /** ISO payment date (done for "paid", expected for "due") */
+  payDate: string;
+  /** Net dividend per share / average purchase price per share, in percent, in the line's trading currency */
+  net: number;
 }
 
 /** Why a finished line was bought and why it was sold. Shown only once Radu has approved them. */
@@ -123,6 +140,8 @@ export interface ClosedPosition {
   /** Trading currency of the result, e.g. "USD" */
   currency: string;
   reasons: ClosedReasons;
+  /** Dividends earned while the line was held, shown apart from the result (paid or still due). */
+  dividends?: Dividend[];
 }
 
 export type IndexId = "msci" | "sp500";

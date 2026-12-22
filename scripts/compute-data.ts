@@ -12,6 +12,7 @@
  *   fx.json           get_price_history of EUR.USD (IDEALPRO), daily bars
  *   sp500.json        get_price_history of SXR8 (iShares Core S&P 500, Xetra, EUR), daily bars
  *   trades.json       get_account_trades over DAYS_90 — purchases and sales, for the finished lines
+ *   activity.csv      IBKR activity statement (CSV, exported by Radu from the IBKR portal) — dividends only
  *
  * Run: npm run compute-data
  */
@@ -19,7 +20,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, relative, resolve } from "node:path";
 import { INSTRUMENTS, ORDER } from "./instruments.ts";
-import type { ClosedPosition, ClosedReasons, Portfolio, Position, Region, Sector, SeriesPoint, Slice, Thesis, TypeBucket } from "../src/data/types.ts";
+import type { ClosedPosition, ClosedReasons, Dividend, Portfolio, Position, Region, Sector, SeriesPoint, Slice, Thesis, TypeBucket } from "../src/data/types.ts";
 import { REGIONS, SECTORS, TYPE_BUCKETS } from "../src/data/types.ts";
 import { DRAFT_PLACEHOLDER, validatePortfolio } from "../src/data/validate.ts";
 
@@ -163,12 +164,16 @@ interface Line {
 }
 /** Number of shares held now, per ticker: only used to follow the trades, never written out. */
 const heldNow = new Map<string, number>();
+/** Average purchase price per share and trading currency of each line held: for the dividends, never written out. */
+const avgNow = new Map<string, { price: number; currency: string }>();
 /* IBKR keeps a line sold on the day with a size of zero: it is no longer held */
 const rawPositions = list(raw("positions.json").positions, "positions").filter((p: any) => !(p?.position === 0 && p?.market_value === 0));
 const lines: Line[] = list(rawPositions, "positions still held").map((p: any): Line => {
   const ticker = String(p?.contract_description).split(" ")[0]!;
   if (!INSTRUMENTS[ticker]) fail(`new holding ${/^[A-Z0-9.]{1,8}$/.test(ticker) ? ticker : "<unreadable>"}: add it to scripts/instruments.ts (see UPDATE.md)`);
   heldNow.set(ticker, positive(p.position, `${ticker} position size`));
+  if (p.currency !== "EUR" && p.currency !== "USD") fail(`${ticker}: unsupported currency`);
+  avgNow.set(ticker, { price: positive(p.average_price, `${ticker} average price`), currency: p.currency });
   const performance = round((positive(p.market_price, `${ticker} market price`) / positive(p.average_price, `${ticker} average price`) - 1) * 100);
   return { ticker, eur: toEur(num(p.market_value, `${ticker} market value`), p.currency), performance };
 });
@@ -253,6 +258,154 @@ const prevHolding = new Map((previous?.positions ?? []).filter((p) => p.type !==
 const openInfo = new Map<string, { opened: string; partlySold: string | null }>();
 const closedNow: ClosedPosition[] = [];
 
+/* ---------- 3c. Dividends, from the IBKR activity statement ---------- */
+
+/* activity.csv: the activity statement Radu exports from the IBKR portal (French or English). Only
+   three of its sections are read: dividends paid, withholding tax and the dividend accruals (rights
+   acquired, not paid yet). Its content is never printed: it also holds Radu's name and account number. */
+function readCsv(name: string): string[][] {
+  let text: string;
+  try {
+    text = readFileSync(resolve(IBKR_DIR, name), "utf8").replace(/^\uFEFF/, "");
+  } catch {
+    return fail(`cannot read ${name} in the IBKR export folder (see UPDATE.md)`);
+  }
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) rows.push([...row, cell]);
+  return rows;
+}
+const statement = readCsv("activity.csv");
+/** The data rows of a section, as objects keyed by the section's own header (French or English names). */
+function section(names: string[], columns: Record<string, string[]>): Record<string, string>[] {
+  const header = statement.find((r) => names.includes(r[0]!) && r[1] === "Header");
+  if (!header) return [];
+  const index: Record<string, number> = {};
+  for (const [key, aliases] of Object.entries(columns)) {
+    const i = header.findIndex((h) => aliases.includes(h));
+    if (i < 0) fail(`activity.csv: column "${key}" missing in a section (export the statement in CSV, French or English)`);
+    index[key] = i;
+  }
+  return statement
+    .filter((r) => names.includes(r[0]!) && r[1] === "Data")
+    .map((r) => Object.fromEntries(Object.entries(index).map(([k, i]) => [k, (r[i] ?? "").trim()])));
+}
+const MONTHS: Record<string, number> = {
+  janvier: 1, février: 2, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, août: 8, aout: 8, septembre: 9, octobre: 10, novembre: 11, décembre: 12, decembre: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12
+};
+const statementDate = (s: string): string => {
+  const m = /^\s*([^\s\d,]+)\s+(\d{1,2}),\s*(\d{4})\s*$/.exec(s);
+  const month = m ? MONTHS[m[1]!.toLowerCase()] : undefined;
+  return m && month ? `${m[3]}-${String(month).padStart(2, "0")}-${m[2]!.padStart(2, "0")}` : fail("activity.csv: unreadable statement period");
+};
+const periodRow = statement.find((r) => (r[0] === "Statement" || r[0] === "Relevé") && r[1] === "Data" && r[2] === "Period");
+const [periodFrom, periodTo] = (periodRow?.[3] ?? fail("activity.csv: no statement period")).split(" - ").map(statementDate) as [string, string];
+if (periodTo < daysBefore(valuation, 10)) fail(`activity.csv ends on ${periodTo}, too long before the valuation date ${valuation}: export a recent statement (see UPDATE.md)`);
+
+const isoDay = (s: string, what: string) => (/^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : fail(`activity.csv: ${what} is not a date`));
+const amount = (s: string, what: string) => {
+  const x = Number(s);
+  return Number.isFinite(x) && s !== "" ? x : fail(`activity.csv: ${what} is not a number`);
+};
+interface DividendEvent {
+  ticker: string;
+  exDate: string;
+  payDate: string;
+  shares: number;
+  net: number;
+  currency: string;
+  paid: boolean;
+}
+const accruals = section(["Variation des dividendes accumulés", "Change in Dividend Accruals"], {
+  currency: ["Devise", "Currency"],
+  ticker: ["Symbole", "Symbol"],
+  exDate: ["Date ex", "Ex Date"],
+  payDate: ["Date de paiement", "Pay Date"],
+  shares: ["Quantité", "Quantity"],
+  gross: ["Montant brut", "Gross Amount"],
+  net: ["Montant net", "Net Amount"],
+  code: ["Code"]
+}).filter((r) => /^[A-Z0-9.]{1,8}$/.test(r.ticker!));
+const dividendEvents = new Map<string, DividendEvent & { gross: number }>();
+for (const r of accruals) {
+  const key = `${r.ticker}:${isoDay(r.exDate!, "an ex-date")}`;
+  const reversal = /\bRe\b/.test(r.code!);
+  const ev = dividendEvents.get(key);
+  if (!reversal) {
+    if (ev) fail(`activity.csv: ${r.ticker} has two accruals for the same ex-date`);
+    dividendEvents.set(key, {
+      ticker: r.ticker!,
+      exDate: isoDay(r.exDate!, "an ex-date"),
+      payDate: isoDay(r.payDate!, "a payment date"),
+      shares: amount(r.shares!, `${r.ticker} quantity`),
+      gross: amount(r.gross!, `${r.ticker} gross dividend`),
+      net: amount(r.net!, `${r.ticker} net dividend`),
+      currency: r.currency!,
+      paid: false
+    });
+  }
+}
+/* a reversal ("Re") closes the accrual on the day the dividend is paid */
+for (const r of accruals.filter((r) => /\bRe\b/.test(r.code!))) {
+  const ev = dividendEvents.get(`${r.ticker}:${isoDay(r.exDate!, "an ex-date")}`);
+  if (!ev) fail(`activity.csv: ${r.ticker} dividend paid without its accrual (export the statement from the opening of the account)`);
+  ev!.paid = true;
+}
+/* every dividend paid in cash must match an accrual, for the same gross amount */
+const paidRows = section(["Dividendes", "Dividends"], { currency: ["Devise", "Currency"], date: ["Date"], description: ["Description"], gross: ["Montant", "Amount"] }).filter((r) =>
+  /^[A-Z]{3}$/.test(r.currency!)
+);
+for (const r of paidRows) {
+  const ticker = /^([A-Z0-9.]{1,8})\(/.exec(r.description!)?.[1] ?? fail("activity.csv: unreadable dividend line");
+  const date = isoDay(r.date!, "a dividend date");
+  const ev = [...dividendEvents.values()].find((e) => e.ticker === ticker && e.paid && e.payDate === date);
+  if (!ev || Math.abs(ev.gross - amount(r.gross!, `${ticker} dividend`)) > 0.011) fail(`activity.csv: the ${ticker} dividend paid does not match its accrual; check the statement`);
+}
+for (const ev of dividendEvents.values()) {
+  if (ev.paid && !paidRows.some((r) => r.description!.startsWith(`${ev.ticker}(`) && r.date!.startsWith(ev.payDate))) fail(`activity.csv: ${ev.ticker} accrual closed but no dividend paid on ${ev.payDate}`);
+  if (ev.currency !== "EUR" && ev.currency !== "USD") fail(`activity.csv: ${ev.ticker} dividend in an unsupported currency`);
+  if (ev.net < 0 || ev.shares <= 0) fail(`activity.csv: ${ev.ticker} dividend with an odd amount or quantity`);
+}
+const usedDividends = new Set<string>();
+/** Dividends of a ticker whose ex-date falls in a holding period (bought before, still held on the ex-date). */
+function dividendsFor(ticker: string, from: string, to: string | null, perShareCost: number, currency: string): Dividend[] {
+  const out: Dividend[] = [];
+  for (const [key, ev] of dividendEvents) {
+    if (ev.ticker !== ticker || ev.exDate <= from || (to !== null && ev.exDate > to)) continue;
+    usedDividends.add(key);
+    const perShare = ev.net / ev.shares;
+    const inLine = ev.currency === currency ? perShare : ev.currency === "USD" ? perShare / eurusd : perShare * eurusd;
+    out.push({ status: ev.paid ? "paid" : "due", exDate: ev.exDate, payDate: ev.payDate, net: round((100 * inLine) / perShareCost) });
+  }
+  return out.sort((a, b) => (a.exDate < b.exDate ? -1 : 1));
+}
+/** Dividends already published and older than the statement are kept as they are. */
+const keepOld = (old: Dividend[] | undefined, fresh: Dividend[]) =>
+  [...(old ?? []).filter((d) => d.exDate < periodFrom && !fresh.some((f) => f.exDate === d.exDate)), ...fresh].sort((a, b) => (a.exDate < b.exDate ? -1 : 1));
+
 interface Cycle {
   opened: string;
   partlySold: string | null;
@@ -269,6 +422,7 @@ function finish(ticker: string, c: Cycle, closed: string) {
   if (all.some((t) => t.currency !== currency)) fail(`${ticker}: trades in more than one currency`);
   const realized = c.sells.reduce((a, t) => a + t.realized, 0);
   let result: number;
+  let perShareCost: number;
   if (c.complete) {
     /* Radu's rule: (sales net of fees − purchase cost including fees) / purchase cost */
     const cost = positive(c.buys.reduce((a, t) => a + t.gross + t.fee, 0), `${ticker} purchase cost`);
@@ -276,11 +430,13 @@ function finish(ticker: string, c: Cycle, closed: string) {
     /* cross-check with the gain IBKR itself reports on the sales */
     if (Math.abs(proceeds - cost - realized) > 0.005 * cost) fail(`${ticker}: the trades and IBKR's realized gain disagree; check the export before publishing`);
     result = ((proceeds - cost) / cost) * 100;
+    perShareCost = cost / c.buys.reduce((a, t) => a + t.size, 0);
   } else {
     /* first purchase older than the export: IBKR's realized gain on the sales, against the cost of what was sold */
     if (c.partlySold && c.partlySold < coverStart) fail(`${ticker}: was partly sold before the period of trades.json, so the earlier sales are missing; tell Radu (see UPDATE.md)`);
     const costSold = positive(c.sells.reduce((a, t) => a + t.gross - t.fee - t.realized, 0), `${ticker} cost of the shares sold`);
     result = (realized / costSold) * 100;
+    perShareCost = costSold / c.sells.reduce((a, t) => a + t.size, 0);
   }
   closedNow.push({
     ticker,
@@ -290,7 +446,11 @@ function finish(ticker: string, c: Cycle, closed: string) {
     closed,
     result: round(result),
     currency,
-    reasons: oldReasons.get(`${ticker}:${c.opened}`) ?? placeholderReasons()
+    reasons: oldReasons.get(`${ticker}:${c.opened}`) ?? placeholderReasons(),
+    dividends: keepOld(
+      previous?.closed?.find((p) => p.ticker === ticker && p.opened === c.opened)?.dividends,
+      dividendsFor(ticker, c.opened, closed, perShareCost, currency)
+    )
   });
 }
 
@@ -336,7 +496,21 @@ for (const ticker of followed) {
 
 /* lines finished before this export stay as published; those seen again are recomputed */
 const closedKeys = new Set(closedNow.map((c) => `${c.ticker}:${c.opened}`));
-const closed: ClosedPosition[] = [...(previous?.closed ?? []).filter((c) => !closedKeys.has(`${c.ticker}:${c.opened}`)), ...closedNow].sort((a, b) =>
+/* their dividends keep their percentage; one still due is marked paid once the statement shows it paid */
+const keptClosed = (previous?.closed ?? [])
+  .filter((c) => !closedKeys.has(`${c.ticker}:${c.opened}`))
+  .map((c) => {
+    if (!c.dividends) return c;
+    const dividends = c.dividends.map((d) => {
+      const key = `${c.ticker}:${d.exDate}`;
+      const ev = dividendEvents.get(key);
+      if (!ev) return d;
+      usedDividends.add(key);
+      return ev.paid ? { ...d, status: "paid" as const, payDate: ev.payDate } : d;
+    });
+    return { ...c, dividends };
+  });
+const closed: ClosedPosition[] = [...keptClosed, ...closedNow].sort((a, b) =>
   a.closed !== b.closed ? (a.closed < b.closed ? 1 : -1) : a.opened < b.opened ? 1 : -1
 );
 
@@ -354,9 +528,19 @@ const positions: Position[] = lines
       performance: l.performance,
       thesis: ins.type === "cash" ? null : (oldThesis.get(l.ticker) ?? draft()),
       opened: ins.type === "cash" ? null : openInfo.get(l.ticker)!.opened,
-      partlySold: ins.type === "cash" ? null : openInfo.get(l.ticker)!.partlySold
+      partlySold: ins.type === "cash" ? null : openInfo.get(l.ticker)!.partlySold,
+      dividends:
+        ins.type === "cash"
+          ? []
+          : keepOld(
+              previous?.positions.find((p) => p.ticker === l.ticker)?.dividends,
+              dividendsFor(l.ticker, openInfo.get(l.ticker)!.opened, null, avgNow.get(l.ticker)!.price, avgNow.get(l.ticker)!.currency)
+            )
     };
   });
+
+/* a dividend of the statement that belongs to no line shown is reported, never dropped silently */
+const unusedDividends = [...dividendEvents.keys()].filter((k) => !usedDividends.has(k));
 
 /* rounding can leave the total at 99.99 or 100.01: put the difference on the largest line */
 const drift = round(100 - positions.reduce((a, p) => a + p.weight, 0));
@@ -406,4 +590,8 @@ console.log(`✔ portfolio.json written — valuation date ${out.updated}, ${ser
 console.log(`  Portfolio since inception (TWR): ${pct(lastPoint.portfolio - 100)}   MSCI World (IWDA): ${pct(lastPoint.benchmark - 100)}   S&P 500 (SXR8): ${pct(lastPoint.sp500 - 100)}`);
 console.log(`  Index shown by default (the weaker one): ${out.defaultIndex === "sp500" ? "S&P 500" : "MSCI World"}`);
 console.log(`  ${positions.length} lines; theses still to approve: ${positions.filter((p) => p.thesis && !p.thesis.approved).map((p) => p.ticker).join(", ") || "none"}`);
+const fmtDiv = (d: Dividend) => `${d.status === "paid" ? "paid" : "due"} ${d.payDate} (ex ${d.exDate}): +${d.net.toFixed(2)} %`;
+const withDividends = [...positions, ...closed].filter((p) => p.dividends?.length);
+console.log(`  Dividends (net, % of the average purchase price): ${withDividends.length ? "" : "none"}${withDividends.map((p) => `\n    ${p.ticker}${"closed" in p ? " (closed)" : ""}  ${p.dividends!.map(fmtDiv).join("; ")}`).join("")}`);
+if (unusedDividends.length) console.log(`  ⚠ dividends of the statement attached to no line: ${unusedDividends.join(", ")} — tell Radu`);
 console.log(`  Finished lines: ${closed.length}${closed.map((c) => `\n    ${c.ticker}  bought ${c.opened}, sold ${c.closed}: ${pct(c.result)} (${c.currency})${c.reasons.approved ? "" : "  — reasons to write and approve"}`).join("")}`);

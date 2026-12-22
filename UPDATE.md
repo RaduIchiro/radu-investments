@@ -29,6 +29,9 @@ Créer le dossier des exports, hors du projet (`mkdir -p -m 700 ~/.radu-ibkr`), 
 | `~/.radu-ibkr/sp500.json` | `get_price_history` | `contract_id: 75776072` (SXR8, iShares Core S&P 500, Xetra, EUR), `security_type: "STK"`, `step: "ONE_DAY"`, `period: "ONE_YEAR"`, `outside_rth: false` (sans `exchange` : l'accès direct à Xetra est refusé, SMART fonctionne) |
 | `~/.radu-ibkr/fx.json` | `get_price_history` | `contract_id: 12087792` (EUR.USD), `security_type: "CASH"`, `exchange: "IDEALPRO"`, `step: "ONE_DAY"`, `step_count: 5`, `outside_rth: false` |
 | `~/.radu-ibkr/trades.json` | `get_account_trades` | `period: "DAYS_90"` (achats et ventes des 90 derniers jours, pour les lignes terminées) |
+| `~/.radu-ibkr/activity.csv` | — (le connecteur ne donne pas les dividendes) | **Radu** exporte le relevé d'activité IBKR en CSV (portail IBKR → Rapports → Relevés → Activité, de l'ouverture du compte ou du 1er janvier à la veille de la mise à jour), puis le place dans `~/.radu-ibkr/activity.csv` (`chmod 600`). Il contient son nom et son numéro de compte : jamais dans le projet ni dans Git, jamais affiché. |
+
+Si `activity.csv` manque ou date de plus de 10 jours avant la date de valorisation, `compute-data` s'arrête : demander à Radu un relevé à jour.
 
 Vérifier dans `performance.json` que `portfolio_measure` vaut `"TWR"` (performance pondérée dans le temps).
 Si ce n'est pas le cas, s'arrêter et prévenir Radu.
@@ -52,6 +55,7 @@ Le script :
 - recalcule le poids de chaque ligne (valeurs converties en euros au dernier cours EUR.USD) et son évolution depuis l'achat (cours / prix d'achat moyen − 1) ;
 - recalcule la répartition par type, région et secteur ;
 - suit chaque ligne achat par achat et vente par vente (`trades.json`) : quand une ligne n'a plus aucune action, elle passe dans les **investissements terminés** (voir plus bas) ;
+- lit les dividendes du relevé d'activité (sections « Dividendes », « Retenues d'impôts », « Variation des dividendes accumulés ») et les rattache à la ligne qui était détenue à la date de détachement : **versés** (payés) ou **à recevoir** (droit acquis, pas encore payé), nets de retenue à la source, en pourcentage du prix d'achat moyen par action ; un dividende d'une ligne vendue après la date de détachement reste dû et apparaît dans les investissements terminés ;
 - garde la date du premier achat de chaque ligne en cours (`opened`) et celle d'une éventuelle vente partielle (`partlySold`), pour qu'une ligne vendue des années plus tard ait encore sa date d'achat ;
 - conserve les thèses existantes, les lignes terminées déjà publiées et leurs raisons ;
 - **s'arrête si une valeur manque ou paraît anormale** (rendement, cours, solde de liquidités…) : rien n'est jamais remplacé par zéro.
@@ -64,6 +68,7 @@ Cas particuliers :
 - **Une ligne a disparu** (vente) : elle sort du tableau des positions et le script l'ajoute tout seul aux investissements terminés, avec ses dates et son résultat. Ses raisons restent « À rédiger » non validées : voir « Investissements terminés » ci-dessous. Le signaler dans le rapport.
 - **« … is no longer held but trades.json has no sale of it »** : une ligne a disparu sans vente dans les opérations (opération sur titre, fusion, export incomplet). S'arrêter et prévenir Radu.
 - **« trades.json … no longer reach back to the last update »** ou **« its first purchase is older than trades.json »** ou **« was partly sold before the period of trades.json »** : les 90 jours d'opérations ne suffisent pas (mise à jour sautée depuis plus de trois mois, par exemple). S'arrêter et prévenir Radu : ne jamais compléter à la main.
+- **« activity.csv … »** (relevé manquant, trop ancien, dividende versé sans écriture correspondante ou de montant différent) : s'arrêter et prévenir Radu. Une ligne « ⚠ dividends of the statement attached to no line » dans la sortie : le signaler à Radu dans le rapport.
 - **« the trades and IBKR's realized gain disagree »** : le calcul à partir des opérations ne correspond pas au gain réalisé donné par IBKR. S'arrêter et prévenir Radu.
 - **« IBKR history no longer includes … »** : le dernier jour publié est trop ancien pour la période renvoyée. Prévenir Radu.
 - **« missing or invalid … »** : un export est incomplet. Relire l'outil une fois ; si le message revient, s'arrêter et prévenir Radu. Ne jamais corriger un export à la main.
@@ -75,7 +80,7 @@ Une ligne terminée = une ligne achetée puis **entièrement** vendue (plus aucu
 - Résultat = (ventes nettes de frais − coût d'achat frais compris) / coût d'achat, dans la devise de cotation, hors effet de change et hors dividendes.
   Quand le premier achat est dans les 90 jours de `trades.json`, le script le calcule à partir de toutes les opérations et le compare au gain réalisé d'IBKR ; sinon il prend le gain réalisé d'IBKR sur les ventes, rapporté au coût des actions vendues.
 - Dates : premier achat → dernière vente. La durée est calculée par le site.
-- Le connecteur ne donne pas les dividendes : le site ne les montre pas. Si Radu en veut un, il le donne lui-même, en pourcentage.
+- Dividendes : lus dans `activity.csv` (voir plus haut) et montrés à part du résultat, versés ou à recevoir, en pourcentage du prix d'achat.
 - La page montre la plus récente en premier, et en haut le nombre de lignes terminées, de gagnantes et de perdantes.
 - **Raisons** (une phrase pourquoi l'achat, une phrase pourquoi la vente, en anglais et en français) : une nouvelle ligne terminée arrive avec « À rédiger » et `"approved": false`, et la page affiche « Raisons bientôt en ligne ».
   Rédiger une proposition à partir de la thèse validée de la ligne et de ce que Radu a dit de la vente, **uniquement dans le rapport**. Ce n'est qu'après l'accord écrit de Radu qu'on écrit ses phrases dans `src/data/portfolio.json` (`closed[].reasons`) avec `"approved": true`.

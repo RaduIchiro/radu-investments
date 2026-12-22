@@ -4,7 +4,7 @@ import type { AssetType } from "../data/types";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx, type CSSVars } from "../lib/css";
-import { longDate, signedPct } from "../lib/format";
+import { dayMonth, longDate, signedPct } from "../lib/format";
 import { Window } from "./Window";
 import styles from "./Closed.module.css";
 
@@ -87,6 +87,17 @@ export function Closed() {
                     <dt>{t.closed.held}</dt>
                     <dd>{t.closed.duration(days)}</dd>
                   </div>
+                  {/* dividends earned while held, apart from the result (paid, or still to be received) */}
+                  {c.dividends && c.dividends.length > 0 && (
+                    <div className={styles.divItem}>
+                      <dt>{t.closed.dividend}</dt>
+                      {c.dividends.map((d) => (
+                        <dd key={d.exDate} className={d.status === "paid" ? styles.up : undefined}>
+                          {t.closed.dividendText(signedPct(d.net, lang), d.status === "paid", dayMonth(d.payDate, lang, PORTFOLIO.updated))}
+                        </dd>
+                      ))}
+                    </div>
+                  )}
                 </dl>
                 {c.reasons.approved ? (
                   <dl className={styles.reasons}>

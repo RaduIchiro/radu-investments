@@ -176,6 +176,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* the dividend runs across the strip, under the three dates */
+.divItem {
+  grid-column: 1 / -1;
+}
+
 .reasons {
   display: grid;
   gap: 12px;
@@ -299,6 +304,10 @@
 
   .dates dd {
     white-space: nowrap;
+  }
+
+  .divItem {
+    flex-basis: 100%;
   }
 
   .reasons,

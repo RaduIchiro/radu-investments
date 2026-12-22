@@ -68,6 +68,27 @@ function scanForMoney(x: unknown, path: string, errors: Errors): void {
   }
 }
 
+/** Dividends: a status, two dates and a percentage, nothing else. */
+function checkDividends(x: unknown, where: string, errors: Errors): void {
+  if (x === undefined) return;
+  if (!Array.isArray(x)) {
+    errors.push(`${where}: expected a list`);
+    return;
+  }
+  x.forEach((d, i) => {
+    const w = `${where}[${i}]`;
+    if (!isObj(d)) {
+      errors.push(`${w}: expected an object`);
+      return;
+    }
+    onlyKeys(d, ["status", "exDate", "payDate", "net"], w, errors);
+    if (d.status !== "paid" && d.status !== "due") errors.push(`${w}.status: expected paid or due`);
+    for (const k of ["exDate", "payDate"] as const) if (!isStr(d[k]) || !ISO_DATE.test(d[k] as string)) errors.push(`${w}.${k}: expected an ISO date`);
+    if (isStr(d.exDate) && isStr(d.payDate) && d.payDate < d.exDate) errors.push(`${w}: paid before the ex-date`);
+    if (!isNum(d.net) || d.net < 0 || d.net > 50) errors.push(`${w}.net: expected a percentage between 0 and 50`);
+  });
+}
+
 function sumCheck(weights: number[], where: string, errors: Errors): void {
   const total = weights.reduce((a, b) => a + b, 0);
   if (Math.abs(total - 100) > WEIGHT_TOLERANCE) errors.push(`${where}: weights add up to ${total.toFixed(2)} %, expected 100 % ± ${WEIGHT_TOLERANCE}`);
@@ -157,7 +178,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
         errors.push(`${w}: expected an object`);
         return;
       }
-      onlyKeys(p, ["ticker", "name", "type", "region", "sector", "weight", "performance", "thesis", "opened", "partlySold"], w, errors);
+      onlyKeys(p, ["ticker", "name", "type", "region", "sector", "weight", "performance", "thesis", "opened", "partlySold", "dividends"], w, errors);
       const name = isStr(p.ticker) && /^[A-Z0-9.]{1,8}$/.test(p.ticker) ? `${w} (${p.ticker})` : w;
       if (!isStr(p.ticker) || !/^[A-Z0-9.]{1,8}$/.test(p.ticker)) errors.push(`${w}.ticker: expected an upper-case ticker`);
       else if (tickers.has(p.ticker)) errors.push(`${name}: duplicate ticker`);
@@ -177,6 +198,8 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
         if (isCash ? v !== null : v !== null && (!isStr(v) || !ISO_DATE.test(v))) errors.push(`${name}.${k}: expected an ISO date or null${isCash ? " (null for cash)" : ""}`);
       }
       if (isStr(p.opened) && isStr(p.partlySold) && p.partlySold < p.opened) errors.push(`${name}.partlySold: before the purchase date`);
+      checkDividends(p.dividends, `${name}.dividends`, errors);
+      if (isCash && p.dividends !== undefined && !(Array.isArray(p.dividends) && p.dividends.length === 0)) errors.push(`${name}.dividends: cash has no dividends`);
       if (isCash) {
         if (p.thesis !== null) errors.push(`${name}.thesis: cash has no thesis (use null)`);
       } else if (!isObj(p.thesis)) {
@@ -228,7 +251,7 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
           errors.push(`${w}: expected an object`);
           return;
         }
-        onlyKeys(c, ["ticker", "name", "type", "opened", "closed", "result", "currency", "reasons"], w, errors);
+        onlyKeys(c, ["ticker", "name", "type", "opened", "closed", "result", "currency", "reasons", "dividends"], w, errors);
         const ok = isStr(c.ticker) && /^[A-Z0-9.]{1,8}$/.test(c.ticker);
         const name = ok ? `${w} (${c.ticker})` : w;
         if (!ok) errors.push(`${w}.ticker: expected an upper-case ticker`);
@@ -245,6 +268,10 @@ export function validatePortfolio(x: unknown): { ok: true; data: Portfolio } | {
           keys.add(key);
         }
         if (!isNum(c.result) || c.result <= -100 || c.result > 10000) errors.push(`${name}.result: expected a percentage above −100`);
+        checkDividends(c.dividends, `${name}.dividends`, errors);
+        /* only dividends earned while the line was held */
+        if (Array.isArray(c.dividends) && isStr(c.opened) && isStr(c.closed))
+          for (const d of c.dividends) if (isObj(d) && isStr(d.exDate) && (d.exDate <= c.opened || d.exDate > c.closed)) errors.push(`${name}.dividends: ex-date outside the holding period`);
         if (!isStr(c.currency) || !/^[A-Z]{3}$/.test(c.currency)) errors.push(`${name}.currency: expected a currency code`);
         if (!isObj(c.reasons)) errors.push(`${name}.reasons: missing`);
         else {

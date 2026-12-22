@@ -240,38 +240,38 @@
     },
     {
       "date": "2026-12-22",
-      "portfolio": 101.51,
-      "benchmark": 100.68,
-      "sp500": 100.57
+      "portfolio": 101.71,
+      "benchmark": 100.57,
+      "sp500": 100.52
     }
   ],
   "allocation": {
     "type": [
       {
         "key": "etf",
-        "weight": 46.23
+        "weight": 46.22
       },
       {
         "key": "stock",
-        "weight": 39.77
+        "weight": 39.82
       },
       {
         "key": "cash",
-        "weight": 14
+        "weight": 13.96
       }
     ],
     "region": [
       {
         "key": "global",
-        "weight": 41.79
+        "weight": 41.8
       },
       {
         "key": "northAmerica",
-        "weight": 33.12
+        "weight": 33.17
       },
       {
         "key": "europe",
-        "weight": 22.88
+        "weight": 22.82
       },
       {
         "key": "asia",
@@ -281,27 +281,27 @@
     "sector": [
       {
         "key": "diversified",
-        "weight": 37.53
+        "weight": 37.54
       },
       {
         "key": "technology",
-        "weight": 16.21
+        "weight": 16.28
       },
       {
         "key": "cash",
-        "weight": 14
+        "weight": 13.96
       },
       {
         "key": "healthcare",
-        "weight": 12.78
+        "weight": 12.74
       },
       {
         "key": "industrials",
-        "weight": 5.16
+        "weight": 5.18
       },
       {
         "key": "governmentBonds",
-        "weight": 4.44
+        "weight": 4.42
       },
       {
         "key": "gold",
@@ -327,8 +327,8 @@
       "type": "etf",
       "region": "global",
       "sector": "diversified",
-      "weight": 37.53,
-      "performance": 1.54,
+      "weight": 37.54,
+      "performance": 1.73,
       "thesis": {
         "approved": true,
         "points": [
@@ -368,7 +368,8 @@
         ]
       },
       "opened": "2026-11-02",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "ARGX",
@@ -379,7 +380,7 @@
       "type": "stock",
       "region": "europe",
       "sector": "healthcare",
-      "weight": 8.88,
+      "weight": 8.86,
       "performance": 28.2,
       "thesis": {
         "approved": true,
@@ -420,7 +421,8 @@
         ]
       },
       "opened": "2026-11-02",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "NVDA",
@@ -431,8 +433,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "technology",
-      "weight": 16.21,
-      "performance": -14.12,
+      "weight": 16.28,
+      "performance": -13.63,
       "thesis": {
         "approved": true,
         "points": [
@@ -472,7 +474,15 @@
         ]
       },
       "opened": "2026-11-02",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": [
+        {
+          "status": "due",
+          "exDate": "2026-12-02",
+          "payDate": "2026-12-23",
+          "net": 0.14
+        }
+      ]
     },
     {
       "ticker": "PEP",
@@ -484,7 +494,7 @@
       "region": "northAmerica",
       "sector": "consumerStaples",
       "weight": 3.41,
-      "performance": -1.8,
+      "performance": -1.79,
       "thesis": {
         "approved": true,
         "points": [
@@ -524,7 +534,15 @@
         ]
       },
       "opened": "2026-11-03",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": [
+        {
+          "status": "due",
+          "exDate": "2026-12-04",
+          "payDate": "2027-01-06",
+          "net": 0.89
+        }
+      ]
     },
     {
       "ticker": "KDDIY",
@@ -536,7 +554,7 @@
       "region": "asia",
       "sector": "communication",
       "weight": 2.21,
-      "performance": -1.25,
+      "performance": -1.19,
       "thesis": {
         "approved": true,
         "points": [
@@ -576,7 +594,8 @@
         ]
       },
       "opened": "2026-11-03",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "JNJ",
@@ -587,8 +606,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "healthcare",
-      "weight": 2.2,
-      "performance": -5.28,
+      "weight": 2.18,
+      "performance": -5.82,
       "thesis": {
         "approved": true,
         "points": [
@@ -628,7 +647,15 @@
         ]
       },
       "opened": "2026-11-03",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": [
+        {
+          "status": "paid",
+          "exDate": "2026-11-24",
+          "payDate": "2026-12-08",
+          "net": 0.42
+        }
+      ]
     },
     {
       "ticker": "PL",
@@ -639,8 +666,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "industrials",
-      "weight": 1.96,
-      "performance": 6.39,
+      "weight": 1.99,
+      "performance": 8.23,
       "thesis": {
         "approved": true,
         "points": [
@@ -680,7 +707,8 @@
         ]
       },
       "opened": "2026-11-04",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "KRMN",
@@ -691,8 +719,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "industrials",
-      "weight": 3.2,
-      "performance": -0.09,
+      "weight": 3.19,
+      "performance": -0.05,
       "thesis": {
         "approved": true,
         "points": [
@@ -732,7 +760,8 @@
         ]
       },
       "opened": "2026-11-06",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "VKTX",
@@ -744,7 +773,7 @@
       "region": "northAmerica",
       "sector": "healthcare",
       "weight": 1.7,
-      "performance": -0.52,
+      "performance": -0.01,
       "thesis": {
         "approved": true,
         "points": [
@@ -784,7 +813,8 @@
         ]
       },
       "opened": "2026-11-04",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "XEON",
@@ -795,7 +825,7 @@
       "type": "moneyMarket",
       "region": "europe",
       "sector": "cash",
-      "weight": 12.59,
+      "weight": 12.56,
       "performance": -0.42,
       "thesis": {
         "approved": true,
@@ -836,7 +866,8 @@
         ]
       },
       "opened": "2026-11-02",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "EGLN",
@@ -848,7 +879,7 @@
       "region": "global",
       "sector": "gold",
       "weight": 4.26,
-      "performance": -4.65,
+      "performance": -4.59,
       "thesis": {
         "approved": true,
         "points": [
@@ -888,7 +919,8 @@
         ]
       },
       "opened": "2026-11-03",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     },
     {
       "ticker": "IS04",
@@ -899,8 +931,8 @@
       "type": "etf",
       "region": "northAmerica",
       "sector": "governmentBonds",
-      "weight": 4.44,
-      "performance": -0.5,
+      "weight": 4.42,
+      "performance": -0.64,
       "thesis": {
         "approved": true,
         "points": [
@@ -940,7 +972,15 @@
         ]
       },
       "opened": "2026-11-06",
-      "partlySold": null
+      "partlySold": null,
+      "dividends": [
+        {
+          "status": "due",
+          "exDate": "2026-12-17",
+          "payDate": "2026-12-30",
+          "net": 2.54
+        }
+      ]
     },
     {
       "ticker": "CASH",
@@ -951,11 +991,12 @@
       "type": "cash",
       "region": "europe",
       "sector": "cash",
-      "weight": 1.41,
+      "weight": 1.4,
       "performance": null,
       "thesis": null,
       "opened": null,
-      "partlySold": null
+      "partlySold": null,
+      "dividends": []
     }
   ],
   "closed": [
@@ -980,7 +1021,15 @@
           "en": "Sold to add to Nvidia, much cheaper relative to its expected earnings.",
           "fr": "Vendue pour renforcer Nvidia, bien moins chère par rapport à ses bénéfices attendus."
         }
-      }
+      },
+      "dividends": [
+        {
+          "status": "due",
+          "exDate": "2026-12-21",
+          "payDate": "2026-12-31",
+          "net": 0.19
+        }
+      ]
     }
   ]
 }

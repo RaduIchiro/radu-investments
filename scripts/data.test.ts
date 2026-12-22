@@ -150,8 +150,28 @@ const fixtures = () => ({
       { trade_id: "fx1", symbol: "EUR.USD", sec_type: "CASH", side: "SELL", size: 100, net_amount: 110, commission: 0, realized_pnl: 0, trade_time: "2026-01-02T15:00:00Z", currency: "USD" }
     ]
   },
-  "allocation.json": { allocations: { FINANCIAL_INSTRUMENT: { long_positions: { items: [{ id: "CASH_BALANCE", nav: 100 }] } } } }
+  "allocation.json": { allocations: { FINANCIAL_INSTRUMENT: { long_positions: { items: [{ id: "CASH_BALANCE", nav: 100 }] } } } },
+  /* activity statement (French CSV): ARGX paid 3.30 net on 66 shares bought at 5 → +1 %; AVGO (sold on
+     the 3rd) still due 1.00 net on 2 shares bought at 100.50 → +0.5 % */
+  "activity.csv": activity()
 });
+
+function activity({ period = "Janvier 1, 2026 - Janvier 3, 2026", paidGross = "3.6" } = {}) {
+  return [
+    "\uFEFFStatement,Header,Nom champ,Valeur champ",
+    `Statement,Data,Period,"${period}"`,
+    "Informations du compte,Data,Compte,U9999999",
+    "Dividendes,Header,Devise,Date,Description,Montant",
+    `Dividendes,Data,USD,2026-01-03,ARGX(US0000000001) Dividende en espèces USD 0.05 par action (Dividende ordinaire),${paidGross}`,
+    "Dividendes,Data,Total,,,3.6",
+    "Variation des dividendes accumulés,Header,Catégorie d'actifs,Devise,Symbole,Date,Date ex,Date de paiement,Quantité,Fiscalité,Frais,Taux brut,Montant brut,Montant net,Code",
+    "Variation des dividendes accumulés,Data,Dividendes initiaux accumulés enEUR,,,,,,,,,,,0,",
+    "Variation des dividendes accumulés,Data,Actions,USD,ARGX,2026-01-02,2026-01-03,2026-01-03,66,0.3,0,0.0545,3.6,3.3,Po",
+    "Variation des dividendes accumulés,Data,Actions,USD,ARGX,2026-01-03,2026-01-03,2026-01-03,66,-0.3,0,0.0545,-3.6,-3.3,Re",
+    "Variation des dividendes accumulés,Data,Actions,USD,AVGO,2026-01-02,2026-01-02,2026-01-20,2,0.2,0,0.6,1.2,1,Po",
+    "Variation des dividendes accumulés,Data,Total,,,,,,,,,,4.8,4.3,"
+  ].join("\n");
+}
 
 function compute(change: (f: any) => void = () => {}, inside = false, published?: unknown) {
   const dir = mkdtempSync(join(tmpdir(), "radu-test-"));
@@ -227,7 +247,8 @@ test("a line sold entirely becomes a finished line, with Radu's formula and no a
       closed: "2026-01-03",
       result: 18.91,
       currency: "USD",
-      reasons: { approved: false, buy: { ...DRAFT_PLACEHOLDER }, sell: { ...DRAFT_PLACEHOLDER } }
+      reasons: { approved: false, buy: { ...DRAFT_PLACEHOLDER }, sell: { ...DRAFT_PLACEHOLDER } },
+      dividends: [{ status: "due", exDate: "2026-01-02", payDate: "2026-01-20", net: 0.5 }]
     }
   ]);
   assert.equal(out.positions[0].opened, "2026-01-02");
@@ -295,6 +316,31 @@ test("finished lines and their approved reasons are kept at the next update", ()
   const later = compute((f) => f["trades.json"].trades.splice(2, 2), false, published);
   assert.equal(later.status, 0, later.output);
   assert.deepEqual(output(later.project).closed, published.closed);
+});
+
+test("dividends: paid and still due, as a percentage of the purchase price, without any amount", () => {
+  const { status, output: log, project } = compute();
+  assert.equal(status, 0, log);
+  const out = output(project);
+  assert.deepEqual(out.positions.find((p: any) => p.ticker === "ARGX").dividends, [{ status: "paid", exDate: "2026-01-03", payDate: "2026-01-03", net: 1 }]);
+  assert.deepEqual(out.positions.find((p: any) => p.ticker === "IUSQ").dividends, []);
+  /* sold on the 3rd, but held on the ex-date: the dividend is still due to the finished line */
+  assert.deepEqual(out.closed[0].dividends, [{ status: "due", exDate: "2026-01-02", payDate: "2026-01-20", net: 0.5 }]);
+  const text = readFileSync(join(project, "src/data/portfolio.json"), "utf8");
+  for (const secret of ["3.3", "3.6", "U9999999", "0.0545"]) assert.ok(!text.includes(secret), secret);
+  assert.ok(!log.includes("U9999999"), "the account number is never printed");
+});
+
+test("a statement that is missing, too old or inconsistent stops the calculation", () => {
+  assert.equal(compute((f) => delete f["activity.csv"]).status, 1, "missing");
+  assert.equal(compute((f) => (f["activity.csv"] = activity({ period: "Janvier 1, 2025 - Décembre 1, 2025" }))).status, 1, "too old");
+  assert.equal(compute((f) => (f["activity.csv"] = activity({ paidGross: "9.9" }))).status, 1, "paid amount differs from the accrual");
+});
+
+test("a draft dividend field with an amount-like key or an odd percentage is refused", () => {
+  assert.notDeepEqual(errorsAfter((d) => (d.positions[0].dividends = [{ status: "paid", exDate: d.inception, payDate: d.updated, net: 0.4, amount: 1 }])), []);
+  assert.notDeepEqual(errorsAfter((d) => (d.positions[0].dividends = [{ status: "paid", exDate: d.inception, payDate: d.updated, net: 80 }])), []);
+  assert.notDeepEqual(errorsAfter((d) => (d.positions[0].dividends = [{ status: "maybe", exDate: d.inception, payDate: d.updated, net: 0.4 }])), []);
 });
 
 test("exports inside the project are refused", () => assert.equal(compute(() => {}, true).status, 1));

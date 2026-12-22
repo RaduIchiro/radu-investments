@@ -37,3 +37,8 @@ export function monthsBefore(iso: string, months: number): string {
   d.setUTCMonth(d.getUTCMonth() - months);
   return d.toISOString().slice(0, 10);
 }
+
+/** "8 Dec", or "6 Jan 2027" when the year differs from `refIso` (the valuation date). */
+export function dayMonth(iso: string, lang: Lang, refIso: string): string {
+  return iso.slice(0, 4) === refIso.slice(0, 4) ? shortDate(iso, lang) : new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(fromIso(iso));
+}
