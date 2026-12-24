@@ -1,0 +1,138 @@
+/* every piece moves with transform and opacity only */
+.cloud,
+.flock,
+.leaf {
+  position: absolute;
+}
+
+.cloud {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.slow {
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-28px);
+  }
+  to {
+    transform: translateX(44px);
+  }
+}
+
+.cloudArt {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgba(29, 60, 35, 0.18));
+}
+
+.flip {
+  scale: -1 1;
+}
+
+.paper {
+  fill: var(--l-cloud);
+  stroke: var(--l-cut);
+  stroke-width: 3;
+}
+
+.shade {
+  fill: var(--l-cloud2);
+  opacity: 0.8;
+}
+
+.flock {
+  animation: fly 32s ease-in-out infinite alternate;
+}
+
+@keyframes fly {
+  to {
+    transform: translate(min(24vw, 320px), -30px);
+  }
+}
+
+.bird {
+  fill: var(--l-bird);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.9s ease-in-out infinite;
+}
+
+@keyframes flap {
+  50% {
+    scale: 1 0.45;
+  }
+}
+
+/* a leaf comes loose, rocks from side to side like a scrap of paper, and lands on the grass */
+.leaf {
+  animation: fall 10s linear infinite;
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-30deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(26px, 38px) rotate(40deg);
+  }
+  50% {
+    transform: translate(-8px, 78px) rotate(-35deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(22px, 118px) rotate(30deg);
+  }
+  88% {
+    opacity: 1;
+    transform: translate(10px, 142px) rotate(80deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, 142px) rotate(80deg);
+  }
+}
+
+.leaf svg {
+  display: block;
+  overflow: visible;
+}
+
+.leafPaper {
+  stroke: var(--l-cut);
+  stroke-width: 1.6;
+  paint-order: stroke;
+}
+
+.vein {
+  fill: none;
+  stroke: var(--l-cut);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.tone0 {
+  fill: var(--l-autumn);
+}
+
+.tone1 {
+  fill: var(--l-sun1);
+}
+
+.tone2 {
+  fill: var(--l-leaf);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf {
+    display: none;
+  }
+}

@@ -1,13 +1,16 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useInView } from "../hooks/useInView";
+import { usePaperDepth } from "../hooks/usePaperDepth";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
+import { Birds, Cloud } from "./PaperSky";
 import styles from "./Village.module.css";
 
 /**
  * Where the trail ends: an imaginary village cut from coloured paper, houses of every shape around
  * a little square, bunting across the street, smoke from the chimneys. At dusk the windows and the
- * string lights come on. The trail (drawn by <Trail />) arrives at the square.
+ * string lights come on. The trail (drawn by <Trail />) arrives at the square. The two hills behind
+ * are separate sheets of paper that rise as the village comes on screen (see usePaperDepth).
  */
 
 type Roof = "gable" | "round" | "flat" | "spire" | "step";
@@ -131,14 +134,29 @@ function HouseArt({ h, i }: { h: House; i: number }) {
 const FLAGS = Array.from({ length: 13 }, (_, i) => i);
 const BUNT = ["var(--hl-yellow)", "var(--hl-pink)", "var(--hl-blue)", "var(--hl-green)", "var(--hl-lilac)"];
 
+/** one sheet of paper in the stack */
+function Layer({ rise, children }: { rise?: number; children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" className={styles.svg} data-rise={rise}>
+      {children}
+    </svg>
+  );
+}
+
 export function Village() {
   const { paused } = usePrefs();
   /* the smoke and bunting only move while the village is on screen */
   const ref = useRef<HTMLDivElement>(null);
   const live = useInView(ref);
+  usePaperDepth(ref);
   return (
     <div ref={ref} className={cx(styles.village, (paused || !live) && styles.still)} data-village aria-hidden="true">
-      <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" className={styles.svg}>
+      <div className={styles.sky} data-lag="0.16">
+        <Cloud left="3%" top="-5%" />
+        <Cloud left="70%" top="-10%" size={1.1} flip slow />
+        <Birds left="38%" top="2%" />
+      </div>
+      <Layer rise={0.14}>
         {/* the upper village, further up the hill: a church, a windmill, small houses */}
         <path className={cx(styles.far, styles.cut)} d="M-20 380 V170 C200 100 420 124 600 112 C700 106 760 106 840 112 C1040 124 1240 92 1460 134 V380 Z" />
         {[40, 90, 150, 1300, 1350, 1400].map((x, i) => (
@@ -159,6 +177,8 @@ export function Village() {
             <circle r="6" className={styles.hub} />
           </g>
         </g>
+      </Layer>
+      <Layer rise={0.06}>
         <g transform="translate(0 160)">
         <path className={cx(styles.hill, styles.cut)} d="M-20 340 V190 C160 140 360 170 560 156 C760 142 960 120 1160 140 C1300 152 1400 170 1460 176 V340 Z" />
         {[60, 96, 1300, 1340, 1384].map((x, i) => (
@@ -167,6 +187,10 @@ export function Village() {
         {BACK.map((h, i) => (
           <HouseArt key={`b${i}`} h={h} i={i} />
         ))}
+        </g>
+      </Layer>
+      <Layer>
+        <g transform="translate(0 160)">
         <path className={cx(styles.ground, styles.cut)} d="M-20 420 V300 C200 280 420 300 640 292 C700 290 740 290 800 292 C1020 300 1240 282 1460 296 V370 Z" />
         <ellipse cx="720" cy="300" rx="120" ry="26" className={cx(styles.square, styles.cut)} />
         <g transform="translate(634 298)">
@@ -195,7 +219,7 @@ export function Village() {
         ))}
         </g>
         <rect data-path-anchor x="720" y="460" width="1" height="1" fill="none" />
-      </svg>
+      </Layer>
     </div>
   );
 }

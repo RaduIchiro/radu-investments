@@ -1,13 +1,17 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useInView } from "../hooks/useInView";
+import { usePaperDepth } from "../hooks/usePaperDepth";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
+import { Birds, Cloud, Leaves } from "./PaperSky";
 import styles from "./Stop.module.css";
 
 /**
  * Places the trail goes through between two sections: a small forest, then a little tavern by the
  * road. Paper cut-outs on the page; <Trail /> crosses each one along its floor, at the height marked
  * by the `data-path-anchor` point, so the hiker walks in front of the trees and past the tavern door.
+ * Each scene is a stack of paper layers that move at their own pace (see usePaperDepth); the floor
+ * and the anchor stay still.
  */
 
 export type StopKind = "forest" | "tavern";
@@ -32,7 +36,7 @@ const TREES = (() => {
   const r = rand(11);
   const out: { x: number; h: number; base: number; round: boolean; tone: number }[] = [];
   for (let x = -20; x < 1470; x += 26 + r() * 30) {
-    out.push({ x, h: 90 + r() * 110, base: YC - 6 - r() * 18, round: r() < 0.3, tone: Math.floor(r() * 4) });
+    out.push({ x, h: 90 + r() * 110, base: YC + 4 - r() * 14, round: r() < 0.3, tone: Math.floor(r() * 4) });
   }
   return out.sort((a, b) => b.h - a.h);
 })();
@@ -74,19 +78,32 @@ function Fern({ x, y, flip = false }: { x: number; y: number; flip?: boolean }) 
   );
 }
 
+/** one sheet of paper in the stack */
+function Layer({ rise, children }: { rise?: number; children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" className={styles.svg} data-rise={rise}>
+      {children}
+    </svg>
+  );
+}
+
+function Tree({ t }: { t: (typeof TREES)[number] }) {
+  return t.round ? (
+    <g>
+      <rect x={t.x - 3} y={t.base - t.h * 0.45} width="6" height={t.h * 0.45} className={styles.trunk} />
+      <ellipse cx={t.x} cy={t.base - t.h * 0.62} rx={t.h * 0.24} ry={t.h * 0.3} className={cx(t.tone === 3 ? styles.autumn : styles.leaf, styles.cut)} />
+    </g>
+  ) : (
+    <path d={pine(t.x, t.base, t.h)} className={cx(TONES[t.tone], styles.cut)} />
+  );
+}
+
+const TALL = TREES.filter((t) => t.h >= 145);
+const SHORT = TREES.filter((t) => t.h < 145);
+
 function Forest() {
   return (
     <>
-      {TREES.map((t, i) =>
-        t.round ? (
-          <g key={i}>
-            <rect x={t.x - 3} y={t.base - t.h * 0.45} width="6" height={t.h * 0.45} className={styles.trunk} />
-            <ellipse cx={t.x} cy={t.base - t.h * 0.62} rx={t.h * 0.24} ry={t.h * 0.3} className={cx(t.tone === 3 ? styles.autumn : styles.leaf, styles.cut)} />
-          </g>
-        ) : (
-          <path key={i} d={pine(t.x, t.base, t.h)} className={cx(TONES[t.tone], styles.cut)} />
-        )
-      )}
       <Floor />
       <g className={styles.flies}>
         {FIREFLIES.map((f, i) => (
@@ -110,14 +127,21 @@ function Forest() {
   );
 }
 
-function Tavern({ fr }: { fr: boolean }) {
-  const base = YC - 12;
+function TavernHill() {
   return (
     <>
       <path className={cx(styles.hill, styles.cut)} d={`M-20 ${YC} C200 120 420 140 560 150 C700 160 780 150 900 140 C1100 120 1300 130 1460 160 V${YC + 20} H-20 Z`} />
       {[120, 170, 230, 1210, 1260, 1330].map((x, i) => (
         <path key={x} d={pine(x, YC - 4 - (i % 2) * 8, 110 + (i % 3) * 26)} className={cx(TONES[i % 3], styles.cut)} />
       ))}
+    </>
+  );
+}
+
+function Tavern({ fr }: { fr: boolean }) {
+  const base = YC - 12;
+  return (
+    <>
       <Floor />
       {/* the tavern */}
       <g>
@@ -184,15 +208,42 @@ function Tavern({ fr }: { fr: boolean }) {
 
 export function Stop({ kind }: { kind: StopKind }) {
   const { lang, paused } = usePrefs();
-  /* fireflies, smoke and sign only move while this stop is on screen */
+  /* leaves, clouds, fireflies, smoke and sign only move while this stop is on screen */
   const ref = useRef<HTMLDivElement>(null);
   const live = useInView(ref);
+  usePaperDepth(ref);
   return (
     <div ref={ref} className={cx(styles.stop, (paused || !live) && styles.still)} data-stop={kind} aria-hidden="true">
-      <svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" className={styles.svg}>
+      {kind === "forest" ? (
+        <>
+          <Layer rise={0.2}>
+            {TALL.map((t, i) => (
+              <Tree key={i} t={t} />
+            ))}
+          </Layer>
+          <Layer rise={0.1}>
+            {SHORT.map((t, i) => (
+              <Tree key={i} t={t} />
+            ))}
+          </Layer>
+        </>
+      ) : (
+        <>
+          <div className={styles.sky} data-lag="0.22">
+            <Cloud left="6%" top="-6%" />
+            <Cloud left="76%" top="-18%" size={0.8} flip slow />
+            <Birds left="30%" top="4%" />
+          </div>
+          <Layer rise={0.16}>
+            <TavernHill />
+          </Layer>
+        </>
+      )}
+      <Layer>
         {kind === "forest" ? <Forest /> : <Tavern fr={lang === "fr"} />}
         <rect data-path-anchor x="720" y={YC} width="1" height="1" fill="none" />
-      </svg>
+      </Layer>
+      {kind === "forest" && <Leaves />}
     </div>
   );
 }
