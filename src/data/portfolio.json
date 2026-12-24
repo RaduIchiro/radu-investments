@@ -1,6 +1,6 @@
 {
   "sample": false,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "inception": "2026-10-30",
   "method": "TWR",
   "source": "Interactive Brokers — PortfolioAnalyst",
@@ -240,24 +240,30 @@
     },
     {
       "date": "2026-12-22",
-      "portfolio": 101.71,
-      "benchmark": 100.57,
-      "sp500": 100.52
+      "portfolio": 101.26,
+      "benchmark": 100.45,
+      "sp500": 100.37
+    },
+    {
+      "date": "2026-12-23",
+      "portfolio": 102.69,
+      "benchmark": 101.22,
+      "sp500": 101.1
     }
   ],
   "allocation": {
     "type": [
       {
         "key": "etf",
-        "weight": 46.22
+        "weight": 46.19
       },
       {
         "key": "stock",
-        "weight": 39.82
+        "weight": 39.97
       },
       {
         "key": "cash",
-        "weight": 13.96
+        "weight": 13.84
       }
     ],
     "region": [
@@ -267,53 +273,53 @@
       },
       {
         "key": "northAmerica",
-        "weight": 33.17
+        "weight": 33.26
       },
       {
         "key": "europe",
-        "weight": 22.82
+        "weight": 22.77
       },
       {
         "key": "asia",
-        "weight": 2.21
+        "weight": 2.17
       }
     ],
     "sector": [
       {
         "key": "diversified",
-        "weight": 37.54
+        "weight": 37.55
       },
       {
         "key": "technology",
-        "weight": 16.28
+        "weight": 16.7
       },
       {
         "key": "cash",
-        "weight": 13.96
+        "weight": 13.84
       },
       {
         "key": "healthcare",
-        "weight": 12.74
+        "weight": 12.83
       },
       {
         "key": "industrials",
-        "weight": 5.18
+        "weight": 4.85
       },
       {
         "key": "governmentBonds",
-        "weight": 4.42
+        "weight": 4.39
       },
       {
         "key": "gold",
-        "weight": 4.26
+        "weight": 4.25
       },
       {
         "key": "consumerStaples",
-        "weight": 3.41
+        "weight": 3.42
       },
       {
         "key": "communication",
-        "weight": 2.21
+        "weight": 2.17
       }
     ]
   },
@@ -327,8 +333,8 @@
       "type": "etf",
       "region": "global",
       "sector": "diversified",
-      "weight": 37.54,
-      "performance": 1.73,
+      "weight": 37.55,
+      "performance": 2.79,
       "thesis": {
         "approved": true,
         "points": [
@@ -380,8 +386,8 @@
       "type": "stock",
       "region": "europe",
       "sector": "healthcare",
-      "weight": 8.86,
-      "performance": 28.2,
+      "weight": 8.93,
+      "performance": 30.1,
       "thesis": {
         "approved": true,
         "points": [
@@ -433,8 +439,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "technology",
-      "weight": 16.28,
-      "performance": -13.63,
+      "weight": 16.7,
+      "performance": -10.75,
       "thesis": {
         "approved": true,
         "points": [
@@ -493,8 +499,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "consumerStaples",
-      "weight": 3.41,
-      "performance": -1.79,
+      "weight": 3.42,
+      "performance": -0.75,
       "thesis": {
         "approved": true,
         "points": [
@@ -553,8 +559,8 @@
       "type": "stock",
       "region": "asia",
       "sector": "communication",
-      "weight": 2.21,
-      "performance": -1.19,
+      "weight": 2.17,
+      "performance": -2.19,
       "thesis": {
         "approved": true,
         "points": [
@@ -607,7 +613,7 @@
       "region": "northAmerica",
       "sector": "healthcare",
       "weight": 2.18,
-      "performance": -5.82,
+      "performance": -5.43,
       "thesis": {
         "approved": true,
         "points": [
@@ -666,8 +672,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "industrials",
-      "weight": 1.99,
-      "performance": 8.23,
+      "weight": 1.83,
+      "performance": 0.06,
       "thesis": {
         "approved": true,
         "points": [
@@ -719,8 +725,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "industrials",
-      "weight": 3.19,
-      "performance": -0.05,
+      "weight": 3.02,
+      "performance": -4.92,
       "thesis": {
         "approved": true,
         "points": [
@@ -772,8 +778,8 @@
       "type": "stock",
       "region": "northAmerica",
       "sector": "healthcare",
-      "weight": 1.7,
-      "performance": -0.01,
+      "weight": 1.72,
+      "performance": 1.76,
       "thesis": {
         "approved": true,
         "points": [
@@ -825,8 +831,8 @@
       "type": "moneyMarket",
       "region": "europe",
       "sector": "cash",
-      "weight": 12.56,
-      "performance": -0.42,
+      "weight": 12.45,
+      "performance": -0.38,
       "thesis": {
         "approved": true,
         "points": [
@@ -878,8 +884,8 @@
       "type": "etf",
       "region": "global",
       "sector": "gold",
-      "weight": 4.26,
-      "performance": -4.59,
+      "weight": 4.25,
+      "performance": -3.72,
       "thesis": {
         "approved": true,
         "points": [
@@ -931,8 +937,8 @@
       "type": "etf",
       "region": "northAmerica",
       "sector": "governmentBonds",
-      "weight": 4.42,
-      "performance": -0.64,
+      "weight": 4.39,
+      "performance": -0.38,
       "thesis": {
         "approved": true,
         "points": [
@@ -978,7 +984,7 @@
           "status": "due",
           "exDate": "2026-12-17",
           "payDate": "2026-12-30",
-          "net": 2.54
+          "net": 2.55
         }
       ]
     },
@@ -991,7 +997,7 @@
       "type": "cash",
       "region": "europe",
       "sector": "cash",
-      "weight": 1.4,
+      "weight": 1.39,
       "performance": null,
       "thesis": null,
       "opened": null,
