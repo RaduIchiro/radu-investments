@@ -1,4 +1,5 @@
 import { Allocation } from "./components/Allocation";
+import { Backdrop } from "./components/Backdrop";
 import { Closed } from "./components/Closed";
 import { Contents } from "./components/Contents";
 import { Dock } from "./components/Dock";
@@ -19,6 +20,7 @@ export function App() {
       <MenuBar />
       <main id="top">
         <Hero />
+        <Backdrop />
         <Contents />
         <Performance />
         <Stop kind="forest" />

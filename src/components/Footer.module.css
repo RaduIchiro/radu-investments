@@ -1,5 +1,30 @@
 .footer {
-  padding: clamp(40px, 7vw, 90px) 0 20px;
+  /* the paper runs down behind the dock, to the very end of the page */
+  margin-bottom: calc(-1 * (var(--dock-h) + 24px));
+  padding: clamp(40px, 7vw, 90px) 0 calc(var(--dock-h) + 44px);
+  background: var(--g-lake-c);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.still * {
+  animation-play-state: paused !important;
+}
+
+/* no room beside the text on small screens */
+@media (max-width: 860px) {
+  .sky {
+    display: none;
+  }
+}
+
+.footer > :global(.wrap) {
+  position: relative;
 }
 
 .cta {

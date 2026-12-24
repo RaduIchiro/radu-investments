@@ -1,14 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SETTINGS } from "../content";
 import { PORTFOLIO } from "../data/portfolio";
+import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
+import { cx } from "../lib/css";
 import { longDate } from "../lib/format";
 import { indexFund } from "../lib/indexes";
 import { ArrowLeftIcon } from "./Icons";
+import { Birds, Cloud } from "./PaperSky";
 import styles from "./Footer.module.css";
 
 export function Footer() {
-  const { t, lang, index } = usePrefs();
+  const { t, lang, index, paused } = usePrefs();
+  const sky = useRef<HTMLDivElement>(null);
+  const live = useInView(sky);
   const b = indexFund(index);
   /* a mailto link does nothing when no mail app is set up: the address is also copied, and said so */
   const [copied, setCopied] = useState(false);
@@ -22,6 +27,12 @@ export function Footer() {
   };
   return (
     <footer className={styles.footer}>
+      {/* the clouds follow the visitor out of the village */}
+      <div ref={sky} className={cx(styles.sky, (paused || !live) && styles.still)} aria-hidden="true">
+        <Cloud left="3%" top="16%" size={0.85} />
+        <Cloud left="80%" top="38%" size={0.9} flip slow />
+        <Birds left="84%" top="12%" />
+      </div>
       <div className="wrap">
         <div className={styles.cta}>
           <p className={styles.big}>{t.footer.ask}</p>

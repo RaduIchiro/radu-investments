@@ -1,0 +1,277 @@
+/* the sheets lie on the page, under the trail, the scenes and the sections */
+.back {
+  --k: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.ridge {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.ridge.live,
+.live [data-up] {
+  will-change: transform;
+}
+
+.edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--sheet);
+}
+
+.paper {
+  fill: var(--sheet);
+}
+
+.rim {
+  fill: none;
+  stroke: var(--l-cut);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the shadow the sheet casts on the one behind: two flat copies, cheaper than a blur */
+.shadow,
+.shadow2 {
+  fill: #1d2b1f;
+  opacity: 0.07;
+  transform: translateY(-6px);
+}
+
+.shadow2 {
+  opacity: 0.05;
+  transform: translateY(-12px);
+}
+
+:root[data-theme="dark"] .shadow {
+  fill: #000;
+  opacity: 0.16;
+}
+
+:root[data-theme="dark"] .shadow2 {
+  fill: #000;
+  opacity: 0.12;
+}
+
+.things {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* the foot of each thing is hidden by the hill in front of it */
+.stand {
+  position: absolute;
+  bottom: 0;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.cut {
+  stroke: var(--l-cut);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* ---------- the papers: three close tones for each country ---------- */
+
+.canyon {
+  --a: var(--g-canyon-a);
+  --b: var(--g-canyon-b);
+  --c: var(--g-canyon-c);
+}
+
+.lake {
+  --a: var(--g-lake-a);
+  --b: var(--g-lake-b);
+  --c: var(--g-lake-c);
+}
+
+.meadow {
+  --a: var(--g-meadow-a);
+  --b: var(--g-meadow-b);
+  --c: var(--g-meadow-c);
+}
+
+.sunset {
+  --a: var(--g-sunset-a);
+  --b: var(--g-sunset-b);
+  --c: var(--g-sunset-c);
+}
+
+.peaks {
+  --a: var(--g-peaks-a);
+  --b: var(--g-peaks-b);
+  --c: var(--g-peaks-c);
+}
+
+.orchard {
+  --a: var(--g-orchard-a);
+  --b: var(--g-orchard-b);
+  --c: var(--g-orchard-c);
+}
+
+.a {
+  --sheet: var(--a);
+}
+
+.b {
+  --sheet: var(--b);
+}
+
+.c {
+  --sheet: var(--c);
+}
+
+/* ---------- things ---------- */
+
+.pine {
+  fill: var(--l-pine);
+}
+
+.pine2 {
+  fill: var(--l-pine2);
+}
+
+.pine3 {
+  fill: var(--l-pine3);
+}
+
+.leaf {
+  fill: var(--l-leaf);
+}
+
+.autumn {
+  fill: var(--l-autumn);
+}
+
+.sunny {
+  fill: var(--l-flower3);
+}
+
+.trunk {
+  fill: var(--l-path2);
+}
+
+.rock {
+  fill: var(--l-rock);
+}
+
+.rock2 {
+  fill: var(--l-rock2);
+  opacity: 0.75;
+}
+
+.rock3 {
+  fill: var(--l-rock3);
+}
+
+.snow {
+  fill: var(--l-snow);
+}
+
+.snow2 {
+  fill: var(--l-snow2);
+}
+
+.snow3 {
+  fill: var(--l-snow3);
+  opacity: 0.6;
+}
+
+.bloom {
+  fill: var(--l-flower);
+}
+
+.bloom2 {
+  fill: var(--l-flower2);
+}
+
+.bloom3 {
+  fill: var(--l-flower3);
+}
+
+.day {
+  opacity: var(--l-day);
+}
+
+.night {
+  opacity: var(--l-night);
+}
+
+.rays {
+  transform-box: view-box;
+  transform-origin: 130px 130px;
+  animation: spin 90s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ray {
+  fill: var(--l-sun2);
+}
+
+.ray2,
+.disc {
+  fill: var(--l-sun1);
+}
+
+.disc {
+  stroke: var(--l-sun3);
+  stroke-width: 4;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--l-sun2);
+  stroke-width: 7;
+  opacity: 0.85;
+}
+
+.moon {
+  fill: var(--l-sun3);
+}
+
+.crater {
+  fill: var(--l-sun2);
+  opacity: 0.5;
+}
+
+/* loops run only for the hills on screen, and never when the visitor pressed pause */
+.ridge:not(.live) *,
+.still * {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 860px) {
+  .back {
+    --k: 0.5;
+  }
+}

@@ -198,12 +198,13 @@
   margin-top: clamp(-300px, -17vw, -40px);
 }
 
+/* under the trail, which comes down from the landscape across this edge */
 .foot {
   position: relative;
-  z-index: 2;
+  z-index: 0;
   height: 30px;
   margin-top: -22px;
-  background: var(--bg);
+  background: var(--g-canyon-a);
 }
 
 @media (max-width: 860px) {
