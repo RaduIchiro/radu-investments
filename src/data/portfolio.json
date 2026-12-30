@@ -513,7 +513,7 @@
       "partlySold": null,
       "dividends": [
         {
-          "status": "due",
+          "status": "paid",
           "exDate": "2026-12-02",
           "payDate": "2026-12-23",
           "net": 0.14
